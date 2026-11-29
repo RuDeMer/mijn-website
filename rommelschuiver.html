@@ -46,6 +46,8 @@ body > .kop { display: flex; align-items: center; gap: .6rem; padding: .4rem .8r
 @media (max-width: 700px) { .rs-lang { display: none; } .rs-kort { display: inline; } .kop button .rs-woord { display: none; } .rs-titel .rs-naam { display: none; } .kop button { padding: .38rem .55rem; } }
 #rs-veld { position: relative; flex: 1; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
 #rs-doek { display: block; width: 100%; height: 100%; outline: none; cursor: crosshair; }
+/* rustig: op een breed scherm een zachte schaduw langs de randen, zodat je blik vanzelf naar de kast in het midden gaat */
+@media (min-aspect-ratio: 11/10) { #rs-veld::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse 46% 78% at 50% 56%, rgba(6,3,12,0) 58%, rgba(6,3,12,.42) 82%, rgba(6,3,12,.72) 100%); } }
 #rs-doek:focus-visible { outline: 3px solid var(--goud); outline-offset: -3px; }
 :focus-visible { outline: 3px solid var(--blauw); outline-offset: 2px; }
 .rs-papier { background-color: var(--papier); background-image: radial-gradient(circle at 1px 1px, var(--stip) 1.4px, transparent 0); background-size: 22px 22px; color: var(--inkt); }
@@ -252,6 +254,14 @@ html[data-thema="donker"] .rs-ding.mis img { filter: brightness(0) invert(1) opa
 .ok-actief { margin: 0; display: flex; flex-wrap: wrap; gap: .3rem; }
 .ok-actief span { font: 700 .74rem/1 "Bricolage Grotesque", system-ui, sans-serif; color: var(--ar-tekst); background: rgba(0,0,0,.35); border-radius: 999px; padding: .26rem .55rem; box-shadow: inset 0 0 0 1.5px var(--gl); font-variant-numeric: tabular-nums; }
 .ok-actief span b { color: var(--gl); }
+/* rustig: Okke klapt dicht als hij niets te zeggen heeft (dan zie je alleen zijn gezicht, of zijn gezicht en de meters); de meters staan er pas als er iets in zit */
+#rs-okke.stil .ok-meters { display: none; }
+#rs-okke.dicht .ok-naam, #rs-okke.dicht .ok-ballon { display: none; }
+#rs-okke.dicht { width: auto; right: auto; align-items: center; }
+#rs-okke.dicht .ok-rechts { flex: none; width: 10.5rem; }
+#rs-okke.dicht.stil { background: none; box-shadow: none; padding: 0; }
+#rs-okke.dicht.stil .ok-rechts { display: none; }
+@media (prefers-reduced-motion: no-preference) { #rs-okke .ok-ballon { animation: ok-in .28s ease-out; } @keyframes ok-in { from { opacity: 0; transform: translateY(4px); } } }
 /* meldingen: rechtsonder, glas met een lichtrandje */
 #rs-toast { left: auto; right: .6rem; top: auto; bottom: calc(.6rem + env(safe-area-inset-bottom, 0px)); transform: none; justify-items: end; width: min(22rem, 46%); }
 .rs-melding { background: var(--ar-glas2); color: var(--ar-tekst); border-radius: 14px; padding: .45rem .75rem; font-size: .88rem; box-shadow: inset 0 0 0 1px var(--ar-rand), inset 3px 0 0 var(--ar-goud), 0 8px 22px rgba(0,0,0,.45); }
@@ -5045,23 +5055,21 @@ function zijPrint(w, h) {
   const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.wrapS = THREE.RepeatWrapping; t.repeat.set(2, 1); t.anisotropy = 4; return t;
 }
 function bandTekst(w, h, tekst, bg, fg) {
+  // een effen band met een dun lijntje boven en onder, en (als er een teken is) één teken in het midden (rustig: geen herhaalde tekst)
   const c = maakDoek(w, h), g = c.getContext('2d');
   g.fillStyle = bg; g.fillRect(0, 0, w, h);
-  g.fillStyle = fg; g.font = `800 ${h * 0.62}px "Bricolage Grotesque", system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-  const stap = g.measureText(tekst + '   ').width;
-  for (let x = stap / 2; x < w + stap; x += stap) g.fillText(tekst, x, h * 0.54);
+  g.fillStyle = fg; g.globalAlpha = 0.55; g.fillRect(0, h * 0.1, w, h * 0.06); g.fillRect(0, h * 0.84, w, h * 0.06); g.globalAlpha = 1;
+  const teken = (tekst || '').trim().split(' ')[0];
+  if (teken) { g.font = `800 ${h * 0.6}px "Bricolage Grotesque", system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(teken, w / 2, h * 0.54); }
   const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t;
 }
 function voorpaneel(w, h) {
-  // het verlichte paneel onder de bak
+  // het verlichte paneel onder de bak: alleen de tekst (rustig: zonder pijltjes en spikkels)
   const c = maakDoek(w, h), g = c.getContext('2d');
-  const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#3B0F57'); gr.addColorStop(1, '#14082A'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-  for (let k = 0; k < 40; k++) { g.fillStyle = `rgba(255,${180 + rnd() * 70},${80 + rnd() * 120},${0.2 + rnd() * 0.5})`; g.beginPath(); g.arc(rnd() * w, rnd() * h, 1 + rnd() * 2.5, 0, Math.PI * 2); g.fill(); }
-  g.font = `800 ${h * 0.36}px "Bricolage Grotesque", system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.lineJoin = 'round'; g.lineWidth = h * 0.07; g.strokeStyle = '#231A26'; g.strokeText('DUW ZE ERAF!', w / 2, h * 0.5);
-  const tg = g.createLinearGradient(0, h * 0.3, 0, h * 0.7); tg.addColorStop(0, '#FFF3B0'); tg.addColorStop(1, '#E9A83A'); g.fillStyle = tg; g.fillText('DUW ZE ERAF!', w / 2, h * 0.5);
-  g.fillStyle = '#FF6FB5';
-  for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const x = w / 2 + s * (w * 0.3 + k * h * 0.22); g.beginPath(); g.moveTo(x, h * 0.32); g.lineTo(x + s * h * 0.12, h * 0.5); g.lineTo(x, h * 0.68); g.lineTo(x - s * h * 0.05, h * 0.68); g.lineTo(x + s * h * 0.07, h * 0.5); g.lineTo(x - s * h * 0.05, h * 0.32); g.closePath(); g.fill(); }
+  const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#2E0D45'); gr.addColorStop(1, '#14082A'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  g.font = `800 ${h * 0.32}px "Bricolage Grotesque", system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.lineJoin = 'round'; g.lineWidth = h * 0.06; g.strokeStyle = '#231A26'; g.strokeText('DUW ZE ERAF!', w / 2, h * 0.5);
+  const tg = g.createLinearGradient(0, h * 0.3, 0, h * 0.7); tg.addColorStop(0, '#F6E6A8'); tg.addColorStop(1, '#D8A03E'); g.fillStyle = tg; g.fillText('DUW ZE ERAF!', w / 2, h * 0.5);
   const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
 }
 function neonBord(w, h, tekst) {
@@ -5540,7 +5548,7 @@ function bordPlaat(w, h) {
   g.fillStyle = '#1A0E33'; g.fillRect(0, 0, w, h);
   g.globalAlpha = 0.35; stralen(g, w / 2, h / 2, 40, w, '#2C1658', '#170C2E'); g.globalAlpha = 1;
   const vg = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w * 0.55); vg.addColorStop(0, 'rgba(120,40,140,.45)'); vg.addColorStop(1, 'rgba(5,2,12,.7)'); g.fillStyle = vg; g.fillRect(0, 0, w, h);
-  for (let k = 0; k < 60; k++) { g.fillStyle = `rgba(255,${200 + rnd() * 55},${200 + rnd() * 55},${0.15 + rnd() * 0.45})`; g.beginPath(); g.arc(rnd() * w, rnd() * h, 0.8 + rnd() * 1.8, 0, Math.PI * 2); g.fill(); }
+  for (let k = 0; k < 22; k++) { g.fillStyle = `rgba(255,${200 + rnd() * 55},${200 + rnd() * 55},${0.1 + rnd() * 0.3})`; g.beginPath(); g.arc(rnd() * w, rnd() * h, 0.8 + rnd() * 1.8, 0, Math.PI * 2); g.fill(); }
   g.strokeStyle = 'rgba(233,185,73,.8)'; g.lineWidth = h * 0.018; g.setLineDash([h * 0.03, h * 0.035]); g.strokeRect(h * 0.05, h * 0.06, w - h * 0.1, h - h * 0.12); g.setLineDash([]);
   const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
 }
@@ -5554,10 +5562,9 @@ function kopBand(w, h) {
     g.strokeStyle = '#C9CED6'; g.lineWidth = h * 0.06; g.beginPath(); g.arc(x, h / 2, r, 0, Math.PI * 2); g.stroke();
     g.fillStyle = '#4A4458'; for (let a = -r; a <= r; a += h * 0.085) for (let b = -r; b <= r; b += h * 0.085) if (a * a + b * b < (r * 0.82) ** 2) { g.beginPath(); g.arc(x + a, h / 2 + b, h * 0.022, 0, Math.PI * 2); g.fill(); }
   }
-  g.font = `800 ${h * 0.3}px "Bricolage Grotesque", system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-  const pw = g.measureText('★ ROMMELHOEKJE · KERMISKWALITEIT ★').width + h * 0.6;
-  g.fillStyle = '#E9B949'; g.beginPath(); g.roundRect ? g.roundRect(w / 2 - pw / 2, h * 0.22, pw, h * 0.56, h * 0.12) : g.rect(w / 2 - pw / 2, h * 0.22, pw, h * 0.56); g.fill();
-  g.fillStyle = '#3A1E10'; g.fillText('★ ROMMELHOEKJE · KERMISKWALITEIT ★', w / 2, h * 0.52);
+  // in het midden een dun gouden lijntje met een sterretje (rustig: geen tekstplaatje meer)
+  g.fillStyle = 'rgba(233,185,73,.6)'; g.fillRect(w * 0.2, h * 0.49, w * 0.6, h * 0.035);
+  g.fillStyle = '#E9B949'; g.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, q = k % 2 ? h * 0.07 : h * 0.17; g.lineTo(w / 2 + Math.cos(a) * q, h * 0.505 + Math.sin(a) * q); } g.fill();
   const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t;
 }
 function zijKunst(w, h) {
@@ -5578,7 +5585,7 @@ function tapijt(w, h) {
   const kl = ['#FF3EA5', '#3EE6FF', '#FFC23E', '#B06BFF', '#4DFF9A'];
   for (let k = 0; k < 90; k++) {
     const x = rnd() * w, y = rnd() * h, r = w * (0.01 + rnd() * 0.025), soort = (rnd() * 4) | 0;
-    g.strokeStyle = g.fillStyle = kl[(rnd() * kl.length) | 0]; g.globalAlpha = 0.32; g.lineWidth = w * 0.005;
+    g.strokeStyle = g.fillStyle = kl[(rnd() * kl.length) | 0]; g.globalAlpha = 0.11; g.lineWidth = w * 0.005;
     g.beginPath();
     if (soort === 0) { g.arc(x, y, r, 0, Math.PI * 2); g.stroke(); }
     else if (soort === 1) { g.moveTo(x, y - r); g.lineTo(x + r, y + r); g.lineTo(x - r, y + r); g.closePath(); g.fill(); }
@@ -5593,9 +5600,9 @@ function glijPrint(w, h) {
   const c = maakDoek(w, h), g = c.getContext('2d');
   const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#5E6672'); gr.addColorStop(1, '#2B303A'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
   for (let k = 0; k < h * 3; k++) { g.fillStyle = `rgba(${rnd() < 0.5 ? '255,255,255' : '0,0,0'},${0.03 + rnd() * 0.05})`; g.fillRect(0, rnd() * h, w, 1); }
-  for (let r = 0; r < 2; r++) for (let x = w / 24; x < w; x += w / 12) {
-    const y = h * (0.28 + r * 0.36), b = w / 40;
-    g.fillStyle = r ? 'rgba(255,214,74,.55)' : 'rgba(255,214,74,.85)';
+  for (let r = 0; r < 1; r++) for (let x = w / 16; x < w; x += w / 8) {
+    const y = h * 0.46, b = w / 48;
+    g.fillStyle = 'rgba(255,214,74,.38)';
     g.beginPath(); g.moveTo(x - b, y - b * 0.6); g.lineTo(x, y + b * 0.4); g.lineTo(x + b, y - b * 0.6); g.lineTo(x + b, y - b * 0.05); g.lineTo(x, y + b * 0.95); g.lineTo(x - b, y - b * 0.05); g.closePath(); g.fill();
   }
   g.fillStyle = 'rgba(200,50,60,.8)'; g.fillRect(0, 0, w, h * 0.06);
@@ -5753,7 +5760,7 @@ function maakMaterialen() {
   MAT.binnen = new THREE.MeshStandardMaterial({ color: lin('#231a33'), metalness: 0.3, roughness: 0.5 });
   MAT.pinnenbord = new THREE.MeshStandardMaterial({ map: pinnenbord(1024, 512), metalness: 0, roughness: 0.55 });
   MAT.schuiverBand = new THREE.MeshStandardMaterial({ map: bandTekst(1024, 64, TH.band, TH.bandKl[0], TH.bandKl[1]), metalness: 0.2, roughness: 0.35 });
-  MAT.achterBand = new THREE.MeshStandardMaterial({ map: bandTekst(1024, 64, '◄ DUW ►', '#1B2A6B', '#FFD36A'), metalness: 0.1, roughness: 0.4, emissive: lin('#1B2A6B'), emissiveIntensity: 0.25 });
+  MAT.achterBand = new THREE.MeshStandardMaterial({ map: bandTekst(1024, 64, '', '#1B2A6B', '#FFD36A'), metalness: 0.1, roughness: 0.4, emissive: lin('#1B2A6B'), emissiveIntensity: 0.25 });
   MAT.voorpaneel = new THREE.MeshBasicMaterial({ map: voorpaneel(1024, 256) });
   MAT.glas = new THREE.MeshStandardMaterial({ color: lin('#E8F2FF'), metalness: 0, roughness: 0.04, transparent: true, opacity: 0.1, envMapIntensity: 1.6, depthWrite: false });
   MAT.vlek = new THREE.MeshBasicMaterial({ color: lin('#FFFFFF'), alphaMap: vlekjes(1024, 512), transparent: true, opacity: 0.07, depthWrite: false, blending: THREE.AdditiveBlending });
@@ -5766,7 +5773,7 @@ function maakMaterialen() {
   MAT.zijKunst = KW.glas && KWNAAM === 'mooi'
     ? new THREE.MeshPhysicalMaterial({ map: zk, metalness: 0, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.06 })
     : new THREE.MeshStandardMaterial({ map: zk, metalness: 0.1, roughness: 0.25 });
-  MAT.tapijt = new THREE.MeshStandardMaterial({ map: tapijt(512, 512), color: new THREE.Color(0.45, 0.42, 0.5), roughness: 0.95, metalness: 0 });
+  MAT.tapijt = new THREE.MeshStandardMaterial({ map: tapijt(512, 512), color: new THREE.Color(0.34, 0.32, 0.38), roughness: 0.95, metalness: 0 });
   // de neonbuizen langs de zijkanten: de kleur loopt langzaam rond (zie updateLampen)
   MAT.neonKern = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.9, 0.5, 1.3) });
   MAT.neonGloed = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.9, 0.2, 0.6), transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false });
@@ -6329,17 +6336,17 @@ function bouwKast() {
   { const p = bordG.attributes.position, u = bordG.attributes.uv; for (let k = 0; k < p.count; k++) u.setXY(k, (p.getX(k) + bax) / (2 * bax), (p.getY(k) + bay) / (2 * bay)); }
   const bordM = new THREE.Mesh(bordG, [MAT.bord, MAT.zwart]); bordM.position.set(0, 690, 40); kast.add(bordM);
   kast.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(omtrek.map(([x, y]) => new THREE.Vector3(x, 690 + y, 56.5)), true, 'centripetal'), omtrek.length * 2, 4.2, 8, true), MAT.chroom));
-  G.neon = new THREE.Mesh(new THREE.PlaneGeometry(2 * XW, 120), new THREE.MeshBasicMaterial({ map: nb.buis, transparent: true, color: new THREE.Color(1.6, 1.6, 1.6) }));
+  G.neon = new THREE.Mesh(new THREE.PlaneGeometry(2 * XW, 120), new THREE.MeshBasicMaterial({ map: nb.buis, transparent: true, color: new THREE.Color(1.25, 1.25, 1.25) }));
   G.neon.position.set(0, 700, 57); kast.add(G.neon);
   if (KW.gloed) {
-    G.neonGloed = new THREE.Mesh(new THREE.PlaneGeometry(2 * XW + 80, 190), new THREE.MeshBasicMaterial({ map: nb.gloed, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.9 }));
+    G.neonGloed = new THREE.Mesh(new THREE.PlaneGeometry(2 * XW + 80, 190), new THREE.MeshBasicMaterial({ map: nb.gloed, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.55 }));
     G.neonGloed.position.set(0, 700, 58); kast.add(G.neonGloed);
   }
   // de ledlampjes: om het bord, langs de zijkanten en om het pinnenbord
   const lampPos = [];
-  for (const [x, y] of langsOmtrek(omtrek, 13, 21)) lampPos.push([x, 690 + y, 58]);
-  for (let y = -90; y <= 860; y += 24) { const z = voorZ(y) + 10, x = XW + 44 + ZV(y) / 2; lampPos.push([-x, y, z], [x, y, z]); }
-  for (let x = -XW + 10; x <= XW - 10; x += 24) lampPos.push([x, 362, ZW + 4]);
+  for (const [x, y] of langsOmtrek(omtrek, 13, 30)) lampPos.push([x, 690 + y, 58]);
+  for (let y = -90; y <= 860; y += 36) { const z = voorZ(y) + 10, x = XW + 44 + ZV(y) / 2; lampPos.push([-x, y, z], [x, y, z]); }
+  for (let x = -XW + 10; x <= XW - 10; x += 36) lampPos.push([x, 362, ZW + 4]);
   // bovenop: per kast een eigen kop
   const KB = 320, KH = 40, KS = 128, KR = (KB * KB + KS * KS) / (2 * KS), KC = KH + KS - KR, ka = Math.atan2(KH - KC, KB);
   doos(2 * KB + 20, 12, 52, MAT.chroom, 0, 886, 26, false);
@@ -6572,7 +6579,7 @@ function bouwKast() {
     const gg = new THREE.BufferGeometry();
     gg.setAttribute('position', new THREE.Float32BufferAttribute(lampPos.flat(), 3));
     gg.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(lampPos.length * 3).fill(1), 3));
-    G.lampGloed = new THREE.Points(gg, new THREE.PointsMaterial({ size: KW.gloed > 1 ? 34 : 26, map: gloedVlek(), vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true, opacity: 0.55 }));
+    G.lampGloed = new THREE.Points(gg, new THREE.PointsMaterial({ size: KW.gloed > 1 ? 34 : 26, map: gloedVlek(), vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true, opacity: 0.4 }));
     kast.add(G.lampGloed);
     if (G.zwaai) {
       const zg = new THREE.BufferGeometry();
@@ -7088,7 +7095,11 @@ function vrijeRuimte() {
   const k = Math.round(breed) + 'x' + Math.round(hoog);
   if (k === vrijeRuimteK) return vrijeRuimteW;
   const v = doek.getBoundingClientRect(), hud = $('#rs-hud'), ok = $('#rs-okke');
+  // Okke klapt dicht als hij niets te zeggen heeft: meet hem open (met ballon en meters), dan verspringt de kast niet als hij weer praat
+  const was = ok ? ok.className : '';
+  if (ok) ok.classList.remove('dicht', 'stil');
   const b = hud ? Math.max(0, hud.getBoundingClientRect().bottom - v.top) : 0, o = ok ? Math.max(0, v.bottom - ok.getBoundingClientRect().top) : 0;
+  if (ok) ok.className = was;
   vrijeRuimteK = k; vrijeRuimteW = [Math.round(b * 0.75), Math.round(o * 0.85)];
   return vrijeRuimteW;
 }
@@ -7628,14 +7639,15 @@ function luikPrijs(so) {
 }
 function updateLampen(t) {
   const show = MINDER ? null : SP.toon();
-  const f = MINDER ? 0 : Math.floor(t / (show ? 60 : 110));
+  // gewoon: rustig (een stapje per kwart seconde, zacht verschil tussen aan en uit); bij een gebeurtenis snel en fel
+  const f = MINDER ? 0 : Math.floor(t / (show ? 60 : 240));
   if (f === lampFase) return false;
   lampFase = f;
   const n = G.lampPos.length, kl = new THREE.Color();
   const gc = G.lampGloed ? G.lampGloed.geometry.attributes.color : null;
   const flits = !MINDER && (S.tij || performance.now() < (G.flitsTot || 0));
   for (let k = 0; k < n; k++) {
-    const aan = MINDER ? 1 : ((k + f) % 6 < 3 ? 1 : 0.25);
+    const aan = MINDER ? 1 : ((k + f) % 8 < 4 ? 1 : 0.55);
     // de lichtshow van een gebeurtenis: onweer (storm), rood knipperen (aardschok), een gouden looplicht (reuzenmunt), een regenboog (koorts)
     if (show && show.soort === 'storm') kl.setRGB(1.5, 1.7, 2.2).multiplyScalar(((k * 7 + f) % 11 === 0 || Math.random() < 0.05) ? 1.4 : 0.12);
     else if (show && show.soort === 'schok') kl.setRGB(2.2, 0.25, 0.2).multiplyScalar(f % 2 ? 1.2 : 0.12);
@@ -7665,7 +7677,7 @@ function updateLampen(t) {
   if (G.sterren) G.sterren.forEach((m, k) => m.color.setScalar(MINDER ? 1.5 : ((k * 7 + f) % 11 < 2 ? 0.7 : (k + f) % 5 === 0 ? 2.4 : 1.5)));
   // de lampjes op de tweede schuiver van de Fichebank lopen heen en weer
   if (G.balkLamp) {
-    const n = G.balkLamp.count, p = Math.floor(t / 120) % (2 * n - 2), aan = p < n ? p : 2 * n - 2 - p;
+    const n = G.balkLamp.count, p = Math.floor(t / 220) % (2 * n - 2), aan = p < n ? p : 2 * n - 2 - p;
     for (let k = 0; k < n; k++) { kl.copy(LAMPKLEUR[k % 4]).multiplyScalar(MINDER ? 1 : k === aan ? 1.6 : 0.4); G.balkLamp.setColorAt(k, kl); }
     G.balkLamp.instanceColor.needsUpdate = true;
   }
@@ -8298,7 +8310,7 @@ function lus(t) {
     }
     if (veranderd) G.paalKap.instanceColor.needsUpdate = true;
   }
-  if (G.neon && !MINDER) { const fl = 1.45 + 0.15 * Math.sin(t / 170) + (Math.random() < 0.004 ? -0.6 : 0); G.neon.material.color.setScalar(fl); }
+  if (G.neon && !MINDER) { const fl = 1.2 + 0.05 * Math.sin(t / 900); G.neon.material.color.setScalar(fl); }
   if (renderer.shadowMap.enabled) renderer.shadowMap.needsUpdate = true;
   renderer.render(scene, camera);
   SP.tekenOver();
@@ -8627,11 +8639,13 @@ function verbergHint() { if (hintWeg) return; hintWeg = true; setTimeout(() => $
 // de arcadehal om de kast heen (hoofdstuk 33): andere muntenschuivers naast je, een grijpkraan, rijen speelkasten,
 // neonborden aan de muur, een plafond met lampen en een tapijt. Alles eigen ontwerp, geen echte merken.
 // Zuinig: weinig tekenopdrachten (alles wat stilstaat per materiaal samengevoegd), de lichtjes zijn puntjes (Points).
+// Rustig (hoofdstuk 37): de hal is achtergrond. Alles is gedimd (DIM), de lichtjes lopen niet rond, en de kast zelf is het felst.
 // ---------------------------------------------------------------------------------------------
 const HAL = (() => {
   const Y0 = -700;   // de vloer van de hal (de onderkant van de kast)
   const r = (() => { let z = 98765; return () => ((z = (Math.imul(z, 1103515245) + 12345) >>> 0) / 4294967296); })();
   const NEON = ['#FF3EA5', '#3EE6FF', '#B06BFF', '#FFC23E', '#4DFF9A', '#FF6A3D'];
+  const DIM = 0.3;   // hoe fel de hal is (1 = zo fel als de kast)
   // een tekst in neon op een doekje (met gloed eromheen); als plaatje voor een vlak dat zelf licht geeft
   function neonTekst(tekst, kl, w, h, opt) {
     opt = opt || {};
@@ -8661,12 +8675,22 @@ const HAL = (() => {
     const key = lak + kl; if (zijkunsten.has(key)) return zijkunsten.get(key);
     const c = maakDoek(128, 256), g = c.getContext('2d');
     const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, lak); gr.addColorStop(0.55, '#1A1026'); gr.addColorStop(1, '#0C0814'); g.fillStyle = gr; g.fillRect(0, 0, 128, 256);
-    g.globalAlpha = 0.35; for (let k = 0; k < 7; k++) { g.fillStyle = k % 2 ? kl : '#FFFFFF'; g.save(); g.translate(64, 40 + k * 18); g.rotate(-0.5); g.fillRect(-120, -3, 240, 6); g.restore(); } g.globalAlpha = 1;
-    for (let k = 0; k < 16; k++) { const x = r() * 128, y = r() * 150, s2 = 1.5 + r() * 3; g.fillStyle = k % 3 ? '#FFFFFF' : kl; g.beginPath(); for (let q = 0; q < 8; q++) { const a = q * Math.PI / 4, rr = q % 2 ? s2 * 0.35 : s2; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.fill(); }
+    g.globalAlpha = 0.12; for (let k = 0; k < 7; k++) { g.fillStyle = k % 2 ? kl : '#FFFFFF'; g.save(); g.translate(64, 40 + k * 18); g.rotate(-0.5); g.fillRect(-120, -3, 240, 6); g.restore(); } g.globalAlpha = 1;
+    for (let k = 0; k < 4; k++) { const x = r() * 128, y = r() * 150, s2 = 1.5 + r() * 3; g.fillStyle = k % 3 ? '#FFFFFF' : kl; g.beginPath(); for (let q = 0; q < 8; q++) { const a = q * Math.PI / 4, rr = q % 2 ? s2 * 0.35 : s2; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.fill(); }
     g.fillStyle = kl; g.fillRect(0, 0, 4, 256); g.fillRect(124, 0, 4, 256);
     const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
-    const m = new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: new THREE.Color(1, 1, 1), emissiveIntensity: 0.32, roughness: 0.4, metalness: 0.2 });
+    const m = new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: new THREE.Color(1, 1, 1), emissiveIntensity: 0.12, roughness: 0.5, metalness: 0.2, color: new THREE.Color(0.55, 0.55, 0.55) });
     zijkunsten.set(key, m); return m;
+  }
+  // de kop van een speelkast in de verte: een lichtbak in zijn kleur, zonder woorden
+  const lichtbakken = new Map();
+  function lichtbak(kl) {
+    if (lichtbakken.has(kl)) return lichtbakken.get(kl);
+    const c = maakDoek(128, 32), g = c.getContext('2d');
+    g.fillStyle = '#0A0612'; g.fillRect(0, 0, 128, 32);
+    const gr = g.createLinearGradient(0, 0, 0, 32); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.5, kl); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.globalAlpha = 0.7; g.fillStyle = gr; g.fillRect(6, 4, 116, 24); g.globalAlpha = 1;
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; lichtbakken.set(kl, t); return t;
   }
   // een scherm van een speelkast: een pixelspelletje (eigen, verzonnen)
   function schermDoek(k) {
@@ -8674,7 +8698,7 @@ const HAL = (() => {
     const kl = NEON[k % NEON.length];
     g.fillStyle = '#05030C'; g.fillRect(0, 0, 128, 96);
     g.fillStyle = kl; g.globalAlpha = 0.25; g.fillRect(0, 70, 128, 26); g.globalAlpha = 1;
-    for (let q = 0; q < 18; q++) { g.fillStyle = NEON[(k + q) % NEON.length]; g.fillRect((q * 23 + k * 7) % 120, (q * 13 + k * 11) % 60 + 4, 6, 6); }
+    for (let q = 0; q < 7; q++) { g.fillStyle = NEON[(k + q) % NEON.length]; g.fillRect((q * 23 + k * 7) % 120, (q * 13 + k * 11) % 60 + 4, 6, 6); }
     g.fillStyle = '#FFFFFF'; g.fillRect(56, 74, 16, 8); g.fillRect(62, 68, 4, 6);
     g.fillStyle = 'rgba(255,255,255,.06)'; for (let y = 0; y < 96; y += 3) g.fillRect(0, y, 128, 1);
     const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.magFilter = THREE.NearestFilter; return t;
@@ -8715,56 +8739,52 @@ const HAL = (() => {
     for (const s of [-1, 1]) leg(new THREE.PlaneGeometry(9000, 4200), muur, s * 5200, Y0 + 2100, 600, -s * Math.PI / 2);
     leg(new THREE.PlaneGeometry(12000, 9000), new THREE.MeshBasicMaterial({ color: lin('#0D0918') }), 0, Y0 + 4000, 600, 0, Math.PI / 2);
     // de lampen in het plafond: lange lichtstroken
-    const plafLicht = new THREE.MeshBasicMaterial({ color: lin('#FFE6C8').multiplyScalar(2.2) });
+    const plafLicht = new THREE.MeshBasicMaterial({ color: lin('#FFE6C8').multiplyScalar(1.1) });
     for (let k = -2; k <= 2; k++) for (let j = 0; j < 4; j++) leg(new THREE.PlaneGeometry(900, 70), plafLicht, k * 1900, Y0 + 3990, -2800 + j * 1300, 0, Math.PI / 2);
     // ---- neonborden aan de achtermuur
     const bord = (tekst, kl, w, h, x, y, z, ry) => {
       const t = neonTekst(tekst, kl, 1024, Math.round(1024 * h / w));
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: new THREE.Color(1.4, 1.4, 1.4) }));
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: new THREE.Color(1.4 * DIM, 1.4 * DIM, 1.4 * DIM) }));
       m.position.set(x, y, z); m.rotation.y = ry || 0; scene.add(m); return m;
     };
     const naam = bord('ROMMELHAL', '#FF3EA5', 3400, 760, 0, Y0 + 3150, -3560);
     const borden = [naam, bord('★ JACKPOT ★', '#FFC23E', 1700, 360, -3200, Y0 + 1800, -3540), bord('PRIJZEN', '#3EE6FF', 1500, 360, 3300, Y0 + 1800, -3540),
       bord('KERMIS', '#4DFF9A', 1500, 380, -5150, Y0 + 1300, -600, Math.PI / 2), bord('SPEELHAL', '#B06BFF', 1700, 380, 5150, Y0 + 1300, -600, -Math.PI / 2)];
     // neonbuizen langs de muren
-    const buis = (kl) => new THREE.MeshBasicMaterial({ color: lin(kl).multiplyScalar(1.6) });
+    const buis = (kl) => new THREE.MeshBasicMaterial({ color: lin(kl).multiplyScalar(1.6 * DIM) });
     const buizen = NEON.map(buis);
     for (let k = 0; k < 7; k++) leg(new THREE.CylinderGeometry(9, 9, 1400, 8), buizen[k % 6], -4800 + k * 1600, Y0 + 2150 + (k % 2) * 180, -3550, 0, 0) || 0;
     for (let k = 0; k < 7; k++) { const g = new THREE.CylinderGeometry(9, 9, 1400, 8); g.rotateZ(Math.PI / 2); leg(g, buizen[(k + 2) % 6], -4800 + k * 1600, Y0 + 2150 + (k % 2) * 180, -3550); }
     // ---- andere muntenschuivers naast je kast (twee aan elke kant, iets naar je toe gedraaid)
     const NAMEN = [['GOUDKOORTS', '#FFC23E', '#7A1E86'], ['MUNTENMEER', '#3EE6FF', '#0F4F8A'], ['SUPERSCHUIF', '#4DFF9A', '#1E6A3A'], ['KERMISKOERS', '#FF6A3D', '#8A1E2E']];
-    const posities = [[-1750, -1050, 0.45], [1750, -1050, -0.45], [-3000, -1650, 0.6], [3000, -1650, -0.6]];
+    const posities = [[-1900, -1300, 0.45], [1900, -1300, -0.45], [-3200, -1900, 0.6], [3200, -1900, -0.6]];
     const lijf = lijf0;
     posities.forEach(([x, z, ry], k) => {
       const [tekst, kl, lak] = NAMEN[k];
-      const lakM = zijKunst(lak, kl), rand = new THREE.MeshBasicMaterial({ color: lin(kl).multiplyScalar(1.3) });
+      const lakM = zijKunst(lak, kl), rand = new THREE.MeshBasicMaterial({ color: lin(kl).multiplyScalar(1.3 * DIM) });
       const c = Math.cos(ry), sn = Math.sin(ry), P = (lx, ly, lz) => [x + lx * c + lz * sn, ly, z - lx * sn + lz * c];
       const doos = (w, h, d, mat, lx, ly, lz) => { const [X, Y, Z] = P(lx, ly, lz); leg(new THREE.BoxGeometry(w, h, d), mat, X, Y, Z, ry); };
       doos(720, 760, 700, lakM, 0, Y0 + 380, 0);                       // de onderkast
-      // een lichtbord met de naam op de onderkast (dat zie je ook als de kop buiten beeld is)
-      const nb = new THREE.Mesh(new THREE.PlaneGeometry(600, 150), new THREE.MeshBasicMaterial({ map: neonTekst(tekst, kl, 1024, 256, { grootte: 120 }), transparent: true, color: new THREE.Color(1.4, 1.4, 1.4) }));
-      nb.position.set(...P(0, Y0 + 560, 352)); nb.rotation.y = ry; scene.add(nb);
-      const nbA = new THREE.Mesh(new THREE.PlaneGeometry(640, 180), new THREE.MeshBasicMaterial({ color: lin('#07040E') })); nbA.position.set(...P(0, Y0 + 560, 351)); nbA.rotation.y = ry; scene.add(nbA);
-      for (let q = 0; q <= 14; q++) LAMP.push([...P(-320 + q * 45.7, Y0 + 650, 356), q % 2 ? '#FFFFFF' : kl, k], [...P(-320 + q * 45.7, Y0 + 470, 356), q % 2 ? kl : '#FFFFFF', k]);
+      // (geen lichtbord met de naam op de onderkast meer: dat was de felste tekst in beeld, vlak naast je eigen kast)
       doos(760, 30, 720, chroom, 0, Y0 + 775, 10);                      // de rand
       for (const s of [-1, 1]) { doos(50, 760, 680, lakM, s * 345, Y0 + 1160, -20); doos(14, 1950, 14, rand, s * 374, Y0 + 975, 352); }   // de zijkanten van het glas, met een lichtrand
       doos(748, 12, 14, rand, 0, Y0 + 788, 360); doos(748, 12, 14, rand, 0, Y0 + 1590, 200);
       doos(720, 60, 680, donker, 0, Y0 + 1560, -20);                    // het dak
       doos(760, 300, 260, lakM, 0, Y0 + 1740, -160);                    // de kop
       // het glas met de munten erachter, en het lichtbord in de kop (geven zelf licht)
-      const binnen = new THREE.Mesh(new THREE.PlaneGeometry(640, 720), new THREE.MeshBasicMaterial({ map: binnenDoek(kl), color: new THREE.Color(0.8, 0.78, 0.75) }));
+      const binnen = new THREE.Mesh(new THREE.PlaneGeometry(640, 720), new THREE.MeshBasicMaterial({ map: binnenDoek(kl), color: new THREE.Color(0.8 * DIM, 0.78 * DIM, 0.75 * DIM) }));
       binnen.position.set(...P(0, Y0 + 1160, 150)); binnen.rotation.y = ry; scene.add(binnen);
-      const kop = new THREE.Mesh(new THREE.PlaneGeometry(700, 230), new THREE.MeshBasicMaterial({ map: neonTekst(tekst, kl, 1024, 336, { grootte: 150 }), transparent: true, color: new THREE.Color(1.5, 1.5, 1.5) }));
+      const kop = new THREE.Mesh(new THREE.PlaneGeometry(700, 230), new THREE.MeshBasicMaterial({ map: neonTekst(tekst, kl, 1024, 336, { grootte: 150 }), transparent: true, color: new THREE.Color(1.5 * DIM, 1.5 * DIM, 1.5 * DIM) }));
       kop.position.set(...P(0, Y0 + 1745, -28)); kop.rotation.y = ry; scene.add(kop);
       const kopAchter = new THREE.Mesh(new THREE.PlaneGeometry(720, 250), new THREE.MeshBasicMaterial({ color: lin('#0A0612') })); kopAchter.position.set(...P(0, Y0 + 1745, -30)); kopAchter.rotation.y = ry; scene.add(kopAchter);
       // lichtjes langs de randen van het glas en de kop
-      for (let q = 0; q <= 18; q++) for (const s of [-1, 1]) LAMP.push([...P(s * 372, Y0 + 800 + q * 42, 330), kl, k]);
-      for (let q = 0; q <= 16; q++) LAMP.push([...P(-340 + q * 42.5, Y0 + 1890, -20), q % 2 ? '#FFFFFF' : kl, k]);
+      for (let q = 0; q <= 18; q += 2) for (const s of [-1, 1]) LAMP.push([...P(s * 372, Y0 + 800 + q * 42, 330), kl, k]);
+      for (let q = 0; q <= 16; q += 2) LAMP.push([...P(-340 + q * 42.5, Y0 + 1890, -20), kl, k]);
       // een gloed op het tapijt eronder
-      const gl = new THREE.Mesh(new THREE.PlaneGeometry(1300, 900), new THREE.MeshBasicMaterial({ map: gloedVlek(), color: lin(kl).multiplyScalar(0.6), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+      const gl = new THREE.Mesh(new THREE.PlaneGeometry(1300, 900), new THREE.MeshBasicMaterial({ map: gloedVlek(), color: lin(kl).multiplyScalar(0.6 * DIM), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
       gl.rotation.x = -Math.PI / 2; gl.position.set(...P(0, Y0 + 3, 380)); scene.add(gl);
       // een gloed om het lichtbord (zoals neon in een donkere zaal)
-      const kg = new THREE.Mesh(new THREE.PlaneGeometry(1300, 700), new THREE.MeshBasicMaterial({ map: gloedVlek(), color: lin(kl).multiplyScalar(0.55), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+      const kg = new THREE.Mesh(new THREE.PlaneGeometry(1300, 700), new THREE.MeshBasicMaterial({ map: gloedVlek(), color: lin(kl).multiplyScalar(0.55 * DIM), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
       kg.position.set(...P(0, Y0 + 1745, -40)); kg.rotation.y = ry; scene.add(kg);
     });
     // ---- achterin: een rij speelkasten met schermen, en een grijpkraan
@@ -8773,13 +8793,13 @@ const HAL = (() => {
       const x = -4050 + k * 900, z = -2650, h = 1400;
       leg(new THREE.BoxGeometry(600, h, 560), zijKunst(LAKKEN[k % 6], NEON[k % 6]), x, Y0 + h / 2, z);
       for (const s of [-1, 1]) leg(new THREE.BoxGeometry(12, h, 12), buizen[k % 6], x + s * 300, Y0 + h / 2, z + 282);
-      const sg = new THREE.Mesh(new THREE.PlaneGeometry(900, 700), new THREE.MeshBasicMaterial({ map: gloedVlek(), color: lin(NEON[k % 6]).multiplyScalar(0.45), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+      const sg = new THREE.Mesh(new THREE.PlaneGeometry(900, 700), new THREE.MeshBasicMaterial({ map: gloedVlek(), color: lin(NEON[k % 6]).multiplyScalar(0.45 * DIM), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
       sg.position.set(x, Y0 + 1000, z + 270); scene.add(sg);
-      const sch = new THREE.Mesh(new THREE.PlaneGeometry(470, 360), new THREE.MeshBasicMaterial({ map: schermDoek(k), color: new THREE.Color(1.6, 1.6, 1.6) }));
+      const sch = new THREE.Mesh(new THREE.PlaneGeometry(470, 360), new THREE.MeshBasicMaterial({ map: schermDoek(k), color: new THREE.Color(1.6 * DIM, 1.6 * DIM, 1.6 * DIM) }));
       sch.position.set(x, Y0 + 880, z + 284); scene.add(sch);
-      const kop = new THREE.Mesh(new THREE.PlaneGeometry(560, 150), new THREE.MeshBasicMaterial({ map: neonTekst(['RACE', 'RAKET', 'ROBOT', 'DRAAK', 'PIRAAT', 'SPOOK'][k % 6], NEON[k % 6], 512, 140, { grootte: 90 }), transparent: false, color: new THREE.Color(1.3, 1.3, 1.3) }));
+      const kop = new THREE.Mesh(new THREE.PlaneGeometry(560, 150), new THREE.MeshBasicMaterial({ map: lichtbak(NEON[k % 6]), color: new THREE.Color(1.3 * DIM, 1.3 * DIM, 1.3 * DIM) }));
       kop.position.set(x, Y0 + 1250, z + 284); scene.add(kop);
-      for (let q = 0; q < 6; q++) LAMP.push([x - 250 + q * 100, Y0 + 1345, z + 290, NEON[(k + q) % 6], 5]);
+      for (let q = 0; q < 6; q += 2) LAMP.push([x - 250 + q * 100, Y0 + 1345, z + 290, NEON[k % 6], 5]);
     }
     // de grijpkraan: een glazen kast met knuffels (bolletjes in vrolijke kleuren) en een klauwtje
     {
@@ -8787,50 +8807,47 @@ const HAL = (() => {
       leg(new THREE.BoxGeometry(900, 800, 900), new THREE.MeshStandardMaterial({ color: lin('#C8323C'), roughness: 0.35 }), x, Y0 + 400, z);
       const glasDoos = new THREE.Mesh(new THREE.BoxGeometry(880, 900, 880), glas); glasDoos.position.set(x, Y0 + 1250, z); scene.add(glasDoos);
       leg(new THREE.BoxGeometry(920, 160, 920), new THREE.MeshStandardMaterial({ color: lin('#FFC23E'), roughness: 0.35 }), x, Y0 + 1780, z);
-      const kn = NEON.map((kl) => new THREE.MeshStandardMaterial({ color: lin(kl), roughness: 0.85 }));
+      const kn = NEON.map((kl) => new THREE.MeshStandardMaterial({ color: lin(kl).multiplyScalar(0.55), roughness: 0.85 }));
       for (let q = 0; q < 26; q++) leg(new THREE.SphereGeometry(70 + r() * 30, 12, 8), kn[q % 6], x - 340 + r() * 680, Y0 + 860 + r() * 120, z - 340 + r() * 680);
       leg(new THREE.CylinderGeometry(6, 6, 300, 6), chroom, x, Y0 + 1550, z);
       for (let q = 0; q < 3; q++) { const g = new THREE.BoxGeometry(14, 90, 14); g.rotateZ(0.5); g.rotateY(q * Math.PI * 2 / 3); leg(g, chroom, x, Y0 + 1380, z); }
-      for (let q = 0; q < 22; q++) LAMP.push([x - 450 + q * 43, Y0 + 1860, z + 465, q % 2 ? '#FFFFFF' : '#FFC23E', 6]);
+      for (let q = 0; q < 22; q += 2) LAMP.push([x - 450 + q * 43, Y0 + 1860, z + 465, '#FFC23E', 6]);
     }
     // een prijzenkraam aan de linkerkant: planken vol knuffels en prijzen, met een lichtrand
     {
       const x = -3500, z = -1300;
       leg(new THREE.BoxGeometry(1500, 1800, 300), new THREE.MeshStandardMaterial({ color: lin('#3A2216'), roughness: 0.8 }), x, Y0 + 900, z - 150);
       for (let p = 0; p < 4; p++) leg(new THREE.BoxGeometry(1500, 30, 340), new THREE.MeshStandardMaterial({ color: lin('#7A4E2D'), roughness: 0.7 }), x, Y0 + 300 + p * 420, z + 20);
-      const kn = NEON.map((kl) => new THREE.MeshStandardMaterial({ color: lin(kl), roughness: 0.8 }));
+      const kn = NEON.map((kl) => new THREE.MeshStandardMaterial({ color: lin(kl).multiplyScalar(0.55), roughness: 0.8 }));
       for (let p = 0; p < 4; p++) for (let q = 0; q < 7; q++) leg(new THREE.SphereGeometry(70 + r() * 25, 10, 8), kn[(p + q) % 6], x - 600 + q * 200, Y0 + 400 + p * 420, z + 40);
-      for (let q = 0; q < 30; q++) LAMP.push([x - 750 + q * 51.7, Y0 + 1830, z + 30, q % 2 ? '#FFC23E' : '#FF3EA5', 7]);
+      for (let q = 0; q < 30; q += 2) LAMP.push([x - 750 + q * 51.7, Y0 + 1830, z + 30, '#FFC23E', 7]);
     }
     plak(scene);
     // ---- de lichtjes van de hal (één tekenopdracht); ze lopen rond in hun eigen groepje
     const pos = new Float32Array(LAMP.length * 3), kleur = new Float32Array(LAMP.length * 3);
-    LAMP.forEach((l, k) => { pos.set([l[0], l[1], l[2]], k * 3); const c = lin(l[3]); kleur.set([c.r, c.g, c.b], k * 3); });
+    LAMP.forEach((l, k) => { pos.set([l[0], l[1], l[2]], k * 3); const c = lin(l[3]).multiplyScalar(DIM * 1.2); kleur.set([c.r, c.g, c.b], k * 3); });
     const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); gg.setAttribute('color', new THREE.BufferAttribute(kleur.slice(), 3));
-    const punten = new THREE.Points(gg, new THREE.PointsMaterial({ size: 46, map: gloedVlek(), vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true }));
+    const punten = new THREE.Points(gg, new THREE.PointsMaterial({ size: 34, map: gloedVlek(), vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true }));
     scene.add(punten);
     // ---- onscherpe lichtjes ver weg (diepte), zoals op een foto van een speelhal
     const bn = KWNAAM === 'zuinig' ? 30 : 60, bp = new Float32Array(bn * 3), bk = new Float32Array(bn * 3);
-    for (let k = 0; k < bn; k++) { const a = -Math.PI * 0.9 + r() * Math.PI * 0.8; bp.set([Math.cos(a) * (3800 + r() * 900), Y0 + 600 + r() * 2600, Math.sin(a) * (3200 + r() * 800) - 400], k * 3); const c = lin(NEON[k % 6]).multiplyScalar(0.35 + r() * 0.3); bk.set([c.r, c.g, c.b], k * 3); }
+    for (let k = 0; k < bn; k++) { const a = -Math.PI * 0.9 + r() * Math.PI * 0.8; bp.set([Math.cos(a) * (3800 + r() * 900), Y0 + 600 + r() * 2600, Math.sin(a) * (3200 + r() * 800) - 400], k * 3); const c = lin(NEON[k % 6]).multiplyScalar((0.35 + r() * 0.3) * DIM); bk.set([c.r, c.g, c.b], k * 3); }
     const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.BufferAttribute(bp, 3)); bg.setAttribute('color', new THREE.BufferAttribute(bk, 3));
-    scene.add(new THREE.Points(bg, new THREE.PointsMaterial({ size: 380, map: gloedVlek(), vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true, opacity: 0.7 })));
+    scene.add(new THREE.Points(bg, new THREE.PointsMaterial({ size: 380, map: gloedVlek(), vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true, opacity: 0.5 })));
     // ---- de vloer: het tapijt, met een lichte glans
     const vloer = new THREE.Mesh(new THREE.PlaneGeometry(12000, 9000), MAT.tapijt); vloer.rotation.x = -Math.PI / 2; vloer.position.set(0, Y0, 300); scene.add(vloer);
     // nevel: hoe verder weg, hoe meer in de schemer (de kast zelf staat er vóór)
-    scene.fog = new THREE.Fog(lin('#120A20'), 3000, 8200);
+    scene.fog = new THREE.Fog(lin('#0C0716'), 3200, 6800);
     return { punten, kleur, borden, naam };
   }
   let H = null, fase = -1;
-  // elke 140 ms lopen de lichtjes een stapje rond (bij minder beweging staan ze stil); het grote bord flikkert heel af en toe
-  function stap(t) {
-    if (!H) return false;
-    const f = MINDER ? 0 : Math.floor(t / 140);
-    if (f === fase) return false;
-    fase = f;
+  // de lichtjes van de hal lopen niet rond en het grote bord flikkert niet: de hal is rustige achtergrond (de kast zelf beweegt genoeg)
+  function stap() {
+    if (!H || fase === 0) return false;
+    fase = 0;
     const c = H.punten.geometry.attributes.color;
-    for (let k = 0; k < LAMP.length; k++) { const aan = MINDER ? 1 : ((k + f + LAMP[k][4] * 3) % 5 < 3 ? 1.2 : 0.25); c.setXYZ(k, H.kleur[k * 3] * aan, H.kleur[k * 3 + 1] * aan, H.kleur[k * 3 + 2] * aan); }
+    for (let k = 0; k < LAMP.length; k++) c.setXYZ(k, H.kleur[k * 3], H.kleur[k * 3 + 1], H.kleur[k * 3 + 2]);
     c.needsUpdate = true;
-    if (!MINDER) H.naam.material.opacity = Math.random() < 0.02 ? 0.45 : 1;
     return true;
   }
   return { bouw(scene) { H = bouw(scene); return H; }, stap, Y0 };
@@ -9628,6 +9645,7 @@ const SP = (() => {
   function zeg(tekst, ms, stil) {
     if (!OK.tekst) return;
     OK.tekst.textContent = tekst; OK.tot = nu() + (ms || 4200);
+    OK.el.classList.remove('dicht');
     OK.el.classList.remove('praat'); void OK.el.offsetWidth; OK.el.classList.add('praat');
     clearTimeout(OK.klok); OK.klok = setTimeout(() => OK.el.classList.remove('praat'), Math.min(1800, (ms || 4200)));
     if (!stil) geluid.praat(3 + Math.min(4, Math.floor(tekst.length / 14)));
@@ -10231,6 +10249,7 @@ const SP = (() => {
   function zetKoorts(nuMeteen) {
     const el = $('#rs-koorts'); if (!el) return;
     const aan = nu() < st.koortsTot, f = aan ? (st.koortsTot - nu()) / (st.koortsSec * 1000) : eco.rg.km / RG.KOORTS_VOL;
+    st.koortsIets = aan || f > 0.005;
     const tekst = aan ? '×2 · ' + Math.ceil((st.koortsTot - nu()) / 1000) + ' s' : Math.floor(f * 100) + '%';
     if (tekst === koortsTekst && !nuMeteen) return;
     koortsTekst = tekst;
@@ -10238,6 +10257,12 @@ const SP = (() => {
     el.querySelector('.rs-laad i').style.width = Math.round(f * 100) + '%';
     el.classList.toggle('aan', aan); el.classList.toggle('bijna', !aan && f > 0.9);
     el.setAttribute('aria-label', aan ? 'Koorts: elke munt telt dubbel, nog ' + Math.ceil((st.koortsTot - nu()) / 1000) + ' seconden.' : 'Koortsmeter: ' + Math.floor(f * 100) + ' procent vol. Elke munt die je wint vult hem.');
+  }
+  // Okke klapt dicht als hij niets te zeggen heeft (dan zie je alleen zijn gezicht), en zijn meters staan er pas als er iets in zit
+  function zetOkke() {
+    if (!OK.el) return;
+    OK.el.classList.toggle('stil', !(OK.lampN > 0 || st.koortsIets));
+    OK.el.classList.toggle('dicht', nu() > OK.tot + 1200 && !st.actief.length);
   }
   function zetSpanning() {
     const f = TEST ? 0 : RG.spanning(regie), n = nu() < st.bezig ? 5 : Math.min(5, Math.floor(f * 5 + 0.0001));
@@ -10431,7 +10456,7 @@ const SP = (() => {
         if (speelt && regie.droog > (ECO.rec(eco, KAST).t < 200 ? 8 : 25) && RG.help(regie)) { S.zetjes.push([(Math.random() - 0.5) * 300, -24, 70, 16]); if (regie.droog > 30 && nu() > OK.tot) zeg(kies(ZIN.droog), 2800, true); }
         if (!speelt) { st.stilSinds += d; if (st.stilSinds > 25 && st.stilSinds - d <= 25 && nu() > OK.tot) zeg(kies(ZIN.rust), 3000, true); }
       }
-      kijkBijna(); kijkTovers(); zetKoorts(); zetSpanning(); tekenActief();
+      kijkBijna(); kijkTovers(); zetKoorts(); zetSpanning(); tekenActief(); zetOkke();
       if (st.multiTot > nu() && G.paalFlits && !MINDER) for (let k = 0; k < G.paalFlits.length; k++) G.paalFlits[k] = Math.max(G.paalFlits[k], Math.random() < 0.5 ? 1 : 0);
       if (D.ballon && D.ballon.tot && nu() > D.ballon.tot && D.ballon.grp.visible) { D.ballon.weg = nu(); D.ballon.tot = 0; stopActief('ballon'); zeg('Weg is de ballon… Volgende keer beter!', 2600, true); }
     }

@@ -520,6 +520,7 @@ Dit is de persoonlijke website van Ruben, gehost met GitHub Pages vanaf de main-
 - Commitberichten in het Nederlands, kort en duidelijk, bijvoorbeeld "Winkel overzichtelijker gemaakt".
 - Zeg na afloop in één of twee zinnen wat er veranderd is en wat Ruben moet doen om het live te zetten.
 - Geeft GitHub bij het samenvoegen een foutmelding ("The server is currently unable to perform this operation"), kijk dan eerst of de samenvoeging toch op main staat. Op 13 november 2026 (pull request 45) stond hij er wel, maar bleef de pull request open en begon de update van de site niet. Druk dan niet nog een keer op samenvoegen; een kleine commit op main start de update van de site.
+- **Account even vastgezet (28 november 2026)**: GitHub liet Ruben zijn wachtwoord opnieuw instellen wegens verdachte activiteit. Zolang dat duurde, gaven de site en de repository 404 (niets was weg), en werd de koppeling van Claude met GitHub geweigerd (403). Na het nieuwe wachtwoord kwam de site vanzelf terug; de koppeling moest Ruben opnieuw aanzetten in de instellingen van Claude, en de sleutel van de werkplaats moet mogelijk opnieuw. De update van de site voor pull request 77 (samengevoegd terwijl het account vastzat) bleef op queued staan, ook na Re-run; een nieuwe kleine commit op main start dan een nieuwe update.
 
 ## Homepage 0.8 (in homepage-onderdelen.js)
 

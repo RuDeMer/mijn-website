@@ -3639,6 +3639,46 @@ html[data-thema="donker"] .rm-bel, html[data-thema="donker"] .rm-toast { backgro
 .tg-feest { margin: 0 0 2.6rem; }
 .tg-feest[hidden] { display: none; }
 @media (max-width: 640px) { .tg-feest { margin-bottom: 2rem; } }
+/* nieuw in het rommelhoekje: een kaartje onder het briefje voor het nieuwste spel (maakNieuw) */
+.tg-nieuwtje { margin: 0 0 2.6rem; }
+.tg-nw-kaart { position: relative; }
+.tg-nw-link { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1.3rem 1.9rem; align-items: center; padding: 1.05rem 3.4rem 1.05rem 1.15rem; border-radius: 1.3rem; border: 3px solid var(--tg-rand); background: linear-gradient(90deg, var(--nw-kleur) 0, var(--nw-kleur) 7.3rem, var(--tg-knop) 7.3rem); color: var(--tg-tekst); text-decoration: none; box-shadow: 0 5px 0 rgba(35,26,38,.15); }
+html[data-thema="donker"] .tg-nw-link { box-shadow: var(--tg-schaduw); }
+.tg-nw-link:focus-visible, .tg-nw-weg:focus-visible { outline: 3px solid var(--tg-focus); outline-offset: 3px; }
+.tg-nw-ico { position: relative; display: grid; place-items: center; width: 5.1rem; height: 5.1rem; border-radius: 1.2rem; border: 3px solid var(--tg-rand); background: var(--nw-kleur); }
+.tg-nw-ico > svg { width: 80%; height: auto; }
+.tg-nw-ster { position: absolute; top: -.8rem; right: -1.1rem; background: #C8323C; color: #FFFFFF; font-weight: 800; font-size: .78rem; line-height: 1.2; padding: 4px 9px; border-radius: 999px; border: 2px solid #231A26; transform: rotate(9deg); white-space: nowrap; }
+.tg-nw-tekst { display: block; min-width: 0; }
+.tg-nw-boven { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; }
+.tg-nw-tape { display: inline-block; font-size: .74rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; background: #23252B; color: #F4F1EC; padding: .28rem .6rem .24rem; border-radius: 4px; transform: rotate(-1.5deg); }
+html[data-thema="donker"] .tg-nw-tape { background: #FBF6E9; color: #231A26; }
+.tg-nw-sinds { font-size: .84rem; font-weight: 700; color: var(--tg-zacht); }
+.tg-nw-kort { display: none; }
+.tg-nw-naam { display: block; font-size: 1.75rem; font-weight: 800; line-height: 1.1; margin: .4rem 0 .25rem; overflow-wrap: break-word; }
+.tg-nw-zin { display: block; color: var(--tg-zacht); font-size: 1rem; line-height: 1.4; }
+.tg-nw-knop { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; padding: .7rem 1.2rem; border-radius: 999px; border: 2.5px solid #231A26; background: #C8323C; color: #FFFFFF; font-weight: 800; font-size: 1rem; white-space: nowrap; box-shadow: 0 3px 0 rgba(35,26,38,.25); }
+.tg-nw-knop svg { width: 1.1em; height: 1.1em; flex: none; }
+.tg-nw-link:hover .tg-nw-knop, .tg-nw-link:focus-visible .tg-nw-knop { background: #A8162B; }
+.tg-nw-weg { position: absolute; top: .45rem; right: .45rem; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--tg-zacht); cursor: pointer; }
+.tg-nw-weg svg { width: 18px; height: 18px; }
+.tg-nw-weg:hover { color: var(--tg-tekst); }
+@media (prefers-reduced-motion: no-preference) {
+  .tg-nw-ster { animation: tg-nw-plak .55s cubic-bezier(.3, 1.6, .5, 1); }
+  @keyframes tg-nw-plak { 0% { transform: rotate(9deg) scale(2.4); opacity: 0; } 100% { transform: rotate(9deg) scale(1); opacity: 1; } }
+}
+@media (max-width: 640px) {
+  .tg-nieuwtje { margin-bottom: 2rem; }
+  .tg-nw-link { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "ico naam" "ico sinds" "zin zin" "knop knop"; gap: .1rem .95rem; padding: 1rem 2.9rem 1rem 1rem; background: var(--tg-knop); }
+  .tg-nw-tekst, .tg-nw-boven { display: contents; }
+  .tg-nw-tape { display: none; }
+  .tg-nw-kort { display: inline; }
+  .tg-nw-ico { grid-area: ico; width: 3.8rem; height: 3.8rem; border-radius: 1rem; }
+  .tg-nw-ster { font-size: .7rem; right: -.95rem; }
+  .tg-nw-naam { grid-area: naam; align-self: end; margin: 0; font-size: 1.35rem; }
+  .tg-nw-sinds { grid-area: sinds; align-self: start; }
+  .tg-nw-zin { grid-area: zin; margin-top: .75rem; font-size: .93rem; }
+  .tg-nw-knop { grid-area: knop; margin-top: .85rem; }
+}
 `;
 
   // ================= de puzzels van vandaag: elke dag nieuw, met je reeks
@@ -3781,6 +3821,55 @@ html[data-thema="donker"] .rm-bel, html[data-thema="donker"] .rm-toast { backgro
     return { l: left, t: top, r: left + 160, b: top + 618 };
   }
 
+  // ================= nieuw in het rommelhoekje: een kaartje onder het briefje voor het nieuwste spel. Welk spel en sinds wanneer staat
+  // in banners.json (sinds; de werkplaats zet dat bij een nieuw spel op vandaag). Het kaartje staat er hooguit NIEUW_DAGEN dagen, en is weg
+  // zodra je het spel speelde (de voortgang op zijn tegel) of met het kruisje (per apparaat, rommelhoekje-nieuw-weg, bewust niet in
+  // SLEUTELS; komt er een nieuwer spel, dan staat het kaartje er weer). Met ?nieuw achter het adres staat het er altijd (om te bekijken).
+  const NIEUW_DAGEN = 14, NIEUW_WEG = 'rommelhoekje-nieuw-weg';
+  const NW_PIJL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const NW_KRUIS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
+  function maakNieuw(tegels, voortgang) {
+    const altijd = /[?&]nieuw(=|&|$)/.test(location.search);
+    let weg = ''; try { weg = localStorage.getItem(NIEUW_WEG) || ''; } catch (e) {}
+    const data = window.__rbData ? Promise.resolve(window.__rbData) : fetch('banners.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null);
+    data.then(D => {
+      if (!D || !D.spellen || $('#nieuwtje')) return;
+      const fv = window.__feestVoorbeeld, nu = fv && fv.moment ? new Date(String(fv.moment).replace(' ', 'T')) : new Date();
+      const vandaag = Math.floor((nu.getTime() - nu.getTimezoneOffset() * 60000) / 864e5);
+      const dagVan = s => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ''); return m ? Math.floor(Date.UTC(+m[1], m[2] - 1, +m[3]) / 864e5) : null; };
+      let beste = null;
+      tegels.forEach((t, i) => {
+        const s = D.spellen[t.href]; if (!s || s.aan === false) return;
+        const d = dagVan(s.sinds); if (d == null || d > vandaag || (!altijd && vandaag - d >= NIEUW_DAGEN)) return;
+        if (!beste || d > beste.d) beste = { t, i, s, d };
+      });
+      if (!beste) return;
+      const t = beste.t, s = beste.s, oud = vandaag - beste.d, vg = voortgang[t.href];
+      if (!altijd && (weg === t.href || (vg && vg.tekst))) return;
+      const plek = $('#feest') || $('#vandaag') || $('#spellen'); if (!plek) return;
+      const naam = t.naam, zin = s.zin || ONDERSCHRIFT[t.href] || kort(t.uitleg), knop = s.knop || 'Probeer het';
+      const sinds = oud === 0 ? 'sinds vandaag' : oud === 1 ? 'sinds gisteren' : 'sinds ' + new Date(beste.d * 864e5).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+      const sec = document.createElement('section'); sec.className = 'tg-nieuwtje'; sec.id = 'nieuwtje'; sec.setAttribute('aria-label', 'Nieuw in het rommelhoekje');
+      sec.innerHTML = `<div class="tg-nw-kaart" style="--nw-kleur:${KLEUREN[beste.i % KLEUREN.length]}">
+          <a class="tg-nw-link" href="${veilig(t.href)}" aria-label="${veilig('Nieuw in het rommelhoekje, ' + sinds + ': ' + naam + '. ' + zin + ' ' + knop)}">
+            <span class="tg-nw-ico" aria-hidden="true">${t.icoon}<span class="tg-nw-ster">Nieuw!</span></span>
+            <span class="tg-nw-tekst" aria-hidden="true"><span class="tg-nw-boven"><span class="tg-nw-tape">Nieuw in het rommelhoekje</span><span class="tg-nw-sinds"><span class="tg-nw-kort">Nieuw spel, </span>${veilig(sinds)}</span></span><span class="tg-nw-naam">${veilig(naam)}</span><span class="tg-nw-zin">${veilig(zin)}</span></span>
+            <span class="tg-nw-knop" aria-hidden="true">${veilig(knop)}${NW_PIJL}</span>
+          </a>
+          <button type="button" class="tg-nw-weg" aria-label="${veilig('Verberg dit bericht over ' + naam)}">${NW_KRUIS}</button>
+        </div>`;
+      plek.before(sec);
+      const opnieuw = () => setTimeout(() => { const R = window.__rommeltjes; if (R && R.bouwWereld) { R.bouwWereld(); R.teken(1); } plaatsHoog(); }, 60);
+      opnieuw();
+      sec.querySelector('.tg-nw-weg').addEventListener('click', e => {
+        const toets = e.detail === 0;   // met het toetsenbord: de focus gaat daarna naar het volgende stuk van de pagina
+        try { localStorage.setItem(NIEUW_WEG, t.href); } catch (er) {}
+        const na = sec.nextElementSibling; sec.remove(); opnieuw();
+        if (toets) { const k = (na && na.querySelector('a[href], button:not([disabled])')) || $('#vandaag a'); if (k) k.focus(); }
+      });
+    }).catch(() => {});
+  }
+
   // ================= opbouwen (zodra home_v8 de categorieën heeft gezet)
   function bouw() {
     if (window.__v6) return; const v8 = $('.v8'); if (!v8) return;
@@ -3823,6 +3912,7 @@ html[data-thema="donker"] .rm-bel, html[data-thema="donker"] .rm-toast { backgro
     try { maakDag(tegels, blok); } catch (e) {}
     try { maakFeestPlek(blok); } catch (e) {}
     try { maakReclame(blok); } catch (e) {}
+    try { maakNieuw(tegels, voortgang); } catch (e) {}
     // de coulissen staan na de eerste rij kaartjes, dus in de oude weergave van home_v8: eerst eruit halen, dan pas verbergen
     const coul = $('.coulissen'); if (coul && v8.contains(coul)) blok.after(coul);
     // filteren
@@ -4899,6 +4989,7 @@ html[data-thema="donker"] .rm-bel, html[data-thema="donker"] .rm-toast { backgro
       const st = $('.sticker'); if (zichtbaar(st) && getComputedStyle(st).visibility !== 'hidden') stickerVast(st);
       const brief = $('.briefje'); if (zichtbaar(brief)) vastVan(brief, { schuin: 3, naam: 'briefje', anker: 'briefje', tik: true });
       const blad = $('.tg-blad'); if (zichtbaar(blad)) vastVan(blad, { schuin: 6, naam: 'blad', anker: 'blad', tik: true });
+      const nw = $('.tg-nw-link'); if (zichtbaar(nw)) vastVan(nw, { schuin: 12, hoek: 0, naam: 'nieuw', anker: 'nieuw', el: nw.parentNode });
       const fb = $('.tg-feest-bord'); if (zichtbaar(fb)) vastVan(fb, { schuin: 12, hoek: 0, naam: 'feest', anker: 'feest' });
       // de advertenties (die rouleren, dus het blok hangt aan de vaste plek eromheen)
       const rb = $('.tg-reclame'), ra = rb && rb.querySelector('.ra'); if (zichtbaar(ra)) vastVan(ra, { hoek: 0, naam: 'reclame', anker: 'reclame', el: rb });

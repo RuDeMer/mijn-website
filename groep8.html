@@ -30,21 +30,23 @@ body > .kop :focus-visible, .ar-kop :focus-visible, .rl-kop :focus-visible, .rr-
 </style>
 <style>
 /* Terug naar groep 8: een tv-studio die ook een klaslokaal is. De 3D-studio ligt achter alles; de vraag, de knoppen en de ladder
-   zijn gewone HTML erbovenop (goed te lezen, met het toetsenbord en met een schermlezer). Licht en donker volgen de homepage. */
+   zijn tv-graphics erbovenop: glanzend glas met neon, zoals een zaterdagavondshow (goed te lezen, met het toetsenbord en met een
+   schermlezer). Licht is een zaterdagmiddagshow (koningsblauw glas), donker een zaterdagavondshow (paars glas). */
 :root {
-  --inkt: #231A26; --zacht: #5A4A3C; --paneel: rgba(255, 253, 246, .95); --paneel2: #F4EEDC; --rand: #231A26; --lijn: rgba(35,26,38,.16);
-  --neon: #E83E8C; --neon2: #1FA3C9; --goud: #E9A800; --focus: #2F6FB5; --krijt: #26443A; --schaduw: rgba(30, 16, 50, .28);
-  --a: #E2483D; --b: #2F6FB5; --c: #F2B23A; --d: #2E9A52; --goed: #2E9A52; --fout: #D0302F;
+  --tv1: #2B5BD6; --tv2: #142A80; --tv3: #0D1C5C; --tvrand: rgba(170, 205, 255, .75); --tvzacht: #CFE0FF; --tvlijn: rgba(255,255,255,.18);
+  --neon: #FF4FA3; --neon2: #3FD8FF; --goud: #FFC93C; --goud2: #FF9F1C; --focus: #FFE45C;
+  --a: #FF4B4B; --b: #3D8BFF; --c: #FFC21A; --d: #22C766; --goed: #22C766; --fout: #FF4B4B;
+  --vloer1: #1F3D9E; --vloer2: #0E1E5E; --vloergloed: rgba(90, 140, 255, .45);
   --kop-h: 2.9rem;
 }
 html[data-thema="donker"] {
-  --inkt: #F6F2EA; --zacht: #CFC5B4; --paneel: rgba(28, 22, 54, .94); --paneel2: #2A2350; --rand: #0B0818; --lijn: rgba(246,242,234,.16);
-  --neon: #FF6FB0; --neon2: #5CE1FF; --goud: #FFD84A; --focus: #FFE76A; --schaduw: rgba(0, 0, 0, .5); --goed: #5CD67A; --fout: #FF7070;
+  --tv1: #4A2BA8; --tv2: #241462; --tv3: #150B3E; --tvrand: rgba(214, 180, 255, .7); --tvzacht: #DCCBFF;
+  --vloer1: #22144F; --vloer2: #0C0824; --vloergloed: rgba(150, 90, 255, .4);
   color-scheme: dark;
 }
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: #120E26; color: var(--inkt); font-family: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #120E26; color: #fff; font-family: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif; }
 html[data-thema="licht"] body { background: #B7C6E2; }
 body { display: flex; flex-direction: column; padding-top: env(safe-area-inset-top, 0px); }
 body > .kop { display: flex; align-items: center; gap: .6rem; padding: .35rem .8rem; z-index: 6; min-height: var(--kop-h); flex: none; }
@@ -59,7 +61,7 @@ body > .kop { display: flex; align-items: center; gap: .6rem; padding: .35rem .8
 .q-kort { display: none; }
 @media (max-width: 560px) { .q-lang { display: none; } .q-kort { display: inline; } .q-titel { font-size: .92rem; } .q-titel .q-proef { display: none; } }
 
-/* ---------- de app: de studio achter, de panelen erover */
+/* ---------- de app: de studio achter, de graphics erover */
 #q-app { position: relative; flex: 1; min-height: 0; overflow: hidden; }
 #q-scene { position: absolute; inset: 0; }
 #q-doek { display: block; width: 100%; height: 100%; }
@@ -69,183 +71,274 @@ html[data-thema="licht"] #q-2d { background: linear-gradient(180deg, #F3E3B8 0 5
 #q-tv { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 62%, rgba(10,6,30,.38) 100%); }
 #q-flits { position: absolute; inset: 0; pointer-events: none; background: #fff; opacity: 0; z-index: 4; }
 
-/* ---------- het paneel (onderaan; op een staande telefoon onder de studio; op een liggende telefoon rechts) */
-#q-paneel { position: absolute; z-index: 3; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(860px, calc(100% - 28px));
-  max-height: calc(100% - 28px); overflow: auto; background: var(--paneel); border: 3px solid var(--rand); border-radius: 22px; box-shadow: 0 10px 0 var(--schaduw), 0 0 0 4px var(--neon) inset;
-  padding: 1rem 1.15rem 1.1rem; scrollbar-width: thin; }
-html[data-thema="donker"] #q-paneel { box-shadow: 0 10px 0 var(--schaduw), 0 0 0 3px var(--neon) inset, 0 0 26px rgba(255,111,176,.35); }
+/* ---------- het glas: de basis van alle graphics */
+.glas, #q-ladder, .vraagbalk, .antw, .kindkaart, .wist, .statje, dialog, .tegelglas {
+  position: relative; color: #fff; background: linear-gradient(180deg, var(--tv1), var(--tv2) 62%, var(--tv3));
+  border: 2px solid var(--tvrand); box-shadow: 0 0 0 2px rgba(6, 4, 24, .55), 0 10px 26px rgba(6, 4, 24, .45), inset 0 1px 0 rgba(255,255,255,.45);
+}
+/* de glans over de bovenste helft */
+.glas::before, #q-ladder::before, .vraagbalk::before, .kindkaart::before, .wist::before, dialog::before {
+  content: ""; position: absolute; inset: 2px 2px 52% 2px; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,.2), rgba(255,255,255,.04)); border-bottom-left-radius: 40% 14px; border-bottom-right-radius: 40% 14px;
+}
+
+/* ---------- het paneel: onderaan, de graphics zweven boven de studio */
+#q-paneel { position: absolute; z-index: 3; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(900px, calc(100% - 24px));
+  max-height: calc(100% - 24px); overflow: auto; padding: .4rem .4rem .5rem; scrollbar-width: thin; scrollbar-color: var(--tvrand) transparent; }
+#q-app::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 46%; z-index: 2; pointer-events: none;
+  background: linear-gradient(180deg, rgba(8, 5, 28, 0), rgba(8, 5, 28, .5)); }
 .scherm { animation: q-in .35s ease both; }
-@keyframes q-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes q-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 h1, h2, h3 { margin: 0; line-height: 1.12; }
-.q-display { font-family: "Lilita One", "Bricolage Grotesque", sans-serif; font-weight: 400; letter-spacing: .01em; }
+.q-display { font-family: "Lilita One", "Bricolage Grotesque", sans-serif; font-weight: 400; letter-spacing: .02em; }
 p { margin: .4rem 0; line-height: 1.42; }
-.klein { font-size: .86rem; color: var(--zacht); }
+.klein { font-size: .88rem; color: var(--tvzacht); }
 .rij { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
-.knop { font: inherit; font-weight: 800; font-size: 1rem; cursor: pointer; border: 3px solid var(--rand); border-radius: 999px; padding: .65rem 1.25rem; background: var(--paneel2); color: var(--inkt);
-  box-shadow: 0 4px 0 var(--rand); transition: transform .08s ease, box-shadow .08s ease; min-height: 44px; }
-.knop:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--rand); }
-.knop.hoofd { background: linear-gradient(180deg, #FF7FB8, #E83E8C); color: #fff; text-shadow: 0 1px 0 rgba(0,0,0,.25); }
-.knop.goud { background: linear-gradient(180deg, #FFE27A, #F2B23A); color: #231A26; }
-.knop:disabled { opacity: .45; cursor: default; transform: none; box-shadow: 0 4px 0 var(--rand); }
+.midden { justify-content: center; }
+
+/* glanzende knoppen */
+.knop { font: inherit; font-family: "Lilita One", "Bricolage Grotesque", sans-serif; letter-spacing: .03em; font-size: 1.08rem; cursor: pointer; border: 2px solid rgba(255,255,255,.75); border-radius: 999px;
+  padding: .62rem 1.35rem; color: #fff; min-height: 46px; position: relative; overflow: hidden; text-shadow: 0 2px 0 rgba(0,0,0,.28);
+  background: linear-gradient(180deg, #5B6BD8, #2D3797); box-shadow: 0 0 0 2px rgba(6,4,24,.6), 0 5px 0 rgba(6,4,24,.55), inset 0 1px 0 rgba(255,255,255,.5); transition: box-shadow .12s ease, filter .12s ease; }
+.knop::before { content: ""; position: absolute; left: 6%; right: 6%; top: 2px; height: 46%; border-radius: 999px; background: linear-gradient(180deg, rgba(255,255,255,.42), rgba(255,255,255,.05)); pointer-events: none; }
+.knop:hover { filter: brightness(1.1); box-shadow: 0 0 0 2px rgba(6,4,24,.6), 0 5px 0 rgba(6,4,24,.55), 0 0 18px rgba(255,255,255,.35), inset 0 1px 0 rgba(255,255,255,.5); }
+.knop:active { filter: brightness(.95); box-shadow: 0 0 0 2px rgba(6,4,24,.6), 0 2px 0 rgba(6,4,24,.55), inset 0 1px 0 rgba(255,255,255,.5); }
+.knop.hoofd { background: linear-gradient(180deg, #FF7DBE, #E3207C 70%, #B5125F); }
+.knop.goud { background: linear-gradient(180deg, #FFE27A, #FFB21E 70%, #E08600); color: #3A1F00; text-shadow: 0 1px 0 rgba(255,255,255,.4); }
+.knop:disabled { opacity: .45; cursor: default; filter: none; }
+a.knop { text-decoration: none; display: inline-flex; align-items: center; }
 :focus-visible { outline: 3px solid var(--focus) !important; outline-offset: 3px; }
 [tabindex="-1"]:focus, [tabindex="-1"]:focus-visible { outline: none !important; }
 
-/* titelscherm */
-.logo { text-align: center; margin: .2rem 0 .5rem; }
-.logo .boven { display: inline-block; font-size: clamp(1.05rem, 3.6vw, 1.5rem); background: #231A26; color: #FFE6F2; padding: .15rem .7rem; border-radius: 8px; transform: rotate(-2deg); }
-.logo .groot { display: block; font-size: clamp(2.6rem, 11vw, 4.6rem); color: var(--neon); line-height: 1; text-shadow: 0 4px 0 var(--rand); margin-top: .15rem; }
-html[data-thema="donker"] .logo .groot { text-shadow: 0 0 18px rgba(255,111,176,.7), 0 4px 0 #000; }
-.logo + p { text-align: center; }
-.titel-knoppen { justify-content: center; margin: .8rem 0 .4rem; }
-.statjes { display: flex; justify-content: center; gap: .5rem; flex-wrap: wrap; margin-top: .5rem; }
-.statje { background: var(--paneel2); border: 2px solid var(--lijn); border-radius: 999px; padding: .2rem .7rem; font-size: .86rem; font-weight: 700; }
-.proef-uitleg { text-align: center; font-size: .82rem; color: var(--zacht); margin-top: .6rem; }
-.inst { display: flex; flex-wrap: wrap; gap: .4rem 1rem; justify-content: center; margin-top: .5rem; font-size: .9rem; }
-.inst label { display: inline-flex; gap: .35rem; align-items: center; cursor: pointer; }
-.inst input { width: 1.1rem; height: 1.1rem; accent-color: var(--neon); }
+/* ---------- de titel */
+.titelkaart { border-radius: 26px; padding: 1.1rem 1.2rem 1.1rem; text-align: center; max-width: 640px; margin: 0 auto; }
+.logo { margin: .1rem 0 .3rem; line-height: 1; }
+.logo .boven { display: inline-block; font-size: clamp(1rem, 3.4vw, 1.4rem); background: linear-gradient(180deg, #FF7DBE, #D61C74); color: #fff; padding: .2rem .9rem .25rem; border-radius: 999px;
+  border: 2px solid #fff; box-shadow: 0 0 0 2px rgba(6,4,24,.55), 0 0 18px rgba(255,79,163,.6); transform: rotate(-2deg); letter-spacing: .06em; }
+.logo .groot { display: block; font-size: clamp(3rem, 12vw, 5.2rem); margin-top: .1rem; letter-spacing: .04em;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFF2A8 38%, #FFC21A 52%, #FF8A00 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  -webkit-text-stroke: 2px #3A1F00; filter: drop-shadow(0 4px 0 rgba(6,4,24,.75)) drop-shadow(0 0 16px rgba(255,190,40,.55)); }
+.titelkaart > p { margin: .5rem auto; max-width: 30rem; }
+.titel-knoppen { justify-content: center; margin: .9rem 0 .5rem; }
+.statjes { display: flex; justify-content: center; gap: .45rem; flex-wrap: wrap; margin-top: .55rem; }
+.statje { border-radius: 999px; padding: .18rem .75rem; font-size: .84rem; font-weight: 800; }
+.proef-uitleg { font-size: .8rem; color: var(--tvzacht); margin-top: .7rem; }
+.inst { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; justify-content: center; margin-top: .55rem; font-size: .9rem; font-weight: 700; }
+.inst label { display: inline-flex; gap: .4rem; align-items: center; cursor: pointer; }
+.inst input { width: 1.15rem; height: 1.15rem; accent-color: var(--neon); }
 
-/* de klas */
-.klas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin-top: .6rem; }
-.kindkaart { font: inherit; text-align: left; cursor: pointer; border: 3px solid var(--rand); border-radius: 16px; background: var(--paneel2); color: var(--inkt); padding: 0; overflow: hidden; box-shadow: 0 4px 0 var(--rand); min-width: 0; }
-.kindkaart:hover, .kindkaart:focus-visible { transform: translateY(-2px); }
-.kindkaart[aria-pressed="true"] { box-shadow: 0 0 0 4px var(--goud), 0 4px 0 var(--rand); }
-.kindkaart .kop2 { padding: .45rem .65rem; color: #fff; display: flex; align-items: baseline; gap: .4rem; flex-wrap: wrap; }
-.kindkaart .kop2 b { font-family: "Lilita One", sans-serif; font-weight: 400; font-size: 1.25rem; }
-.kindkaart .kop2 span { font-size: .8rem; font-weight: 700; opacity: .95; }
-.kindkaart .zin { font-size: .8rem; padding: .35rem .65rem 0; margin: 0; color: var(--zacht); }
-.rapport { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .1rem .7rem; padding: .4rem .65rem .55rem; font-size: .76rem; }
-.rapport span { display: flex; justify-content: space-between; gap: .2rem; white-space: nowrap; }
-.rapport b { font-weight: 800; }
-.rapport .sterk b { color: var(--goed); } .rapport .zwak b { color: var(--fout); }
+/* koppen als tv-banner */
+.kopbalk { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; margin: 0 0 .55rem; font-size: clamp(1.25rem, 3.4vw, 1.6rem); text-shadow: 0 3px 0 rgba(6,4,24,.6); }
+.kopbalk .label { font-size: .62em; background: linear-gradient(180deg, #FF7DBE, #D61C74); border: 2px solid #fff; border-radius: 999px; padding: .12rem .7rem .18rem; box-shadow: 0 0 0 2px rgba(6,4,24,.55), 0 0 14px rgba(255,79,163,.55); letter-spacing: .05em; }
+.uitlegregel { margin: -.2rem 0 .65rem; font-size: .9rem; color: #fff; background: rgba(6, 4, 24, .72); border: 2px solid rgba(255,255,255,.22); border-radius: 14px; padding: .35rem .75rem; }
 
-/* het bord */
-.bord { display: grid; gap: .4rem; margin-top: .6rem; }
-.bordrij { display: grid; grid-template-columns: 5.2rem 1fr 1fr; gap: .45rem; align-items: center; }
-.bordrij .gr { font-weight: 800; font-size: .92rem; }
-.bordrij.dicht { opacity: .4; }
-.vakje { font: inherit; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: .5rem; min-height: 46px; padding: .4rem .7rem; border: 3px solid var(--rand); border-radius: 14px; background: var(--paneel2); color: var(--inkt); box-shadow: 0 3px 0 var(--rand); text-align: left; }
-.vakje i { width: 1.6rem; height: 1.6rem; border-radius: 8px; flex: none; display: grid; place-items: center; color: #fff; font-style: normal; }
-.vakje i svg { width: 1.05rem; height: 1.05rem; }
-.vakje.nu { animation: q-puls 1.4s ease-in-out infinite; }
-@keyframes q-puls { 50% { box-shadow: 0 3px 0 var(--rand), 0 0 0 4px var(--goud); } }
-.vakje:disabled { cursor: default; }
-.vakje .st { margin-left: auto; font-size: 1.1rem; }
-.vakje.goed .st { color: var(--goed); } .vakje.fout .st { color: var(--fout); }
-.hulpbalk { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .6rem; }
-.hulp { font: inherit; font-size: .86rem; font-weight: 800; display: inline-flex; align-items: center; gap: .35rem; border: 2px solid var(--rand); border-radius: 999px; padding: .35rem .75rem; background: var(--paneel2); color: var(--inkt); cursor: pointer; min-height: 40px; }
-.hulp svg { width: 18px; height: 18px; }
-.hulp:disabled, .hulp.op { opacity: .45; cursor: default; }
-.hulp.op { text-decoration: line-through; }
+/* ---------- de klas */
+.klas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; }
+.kindkaart { font: inherit; text-align: left; cursor: pointer; border-radius: 18px; padding: 0; overflow: hidden; min-width: 0; transition: box-shadow .12s ease; }
+.kindkaart:hover { box-shadow: 0 0 0 2px rgba(6,4,24,.55), 0 0 0 5px rgba(255,255,255,.55), 0 10px 26px rgba(6,4,24,.45); }
+.kindkaart[aria-pressed="true"] { box-shadow: 0 0 0 2px rgba(6,4,24,.55), 0 0 0 5px var(--goud), 0 0 20px rgba(255,201,60,.6); }
+.kindkaart .kop2 { position: relative; padding: .42rem .7rem; display: flex; align-items: baseline; gap: .45rem; flex-wrap: wrap; border-bottom: 2px solid rgba(255,255,255,.5); text-shadow: 0 2px 0 rgba(0,0,0,.3); }
+.kindkaart .kop2 b { font-family: "Lilita One", sans-serif; font-weight: 400; font-size: 1.3rem; letter-spacing: .02em; }
+.kindkaart .kop2 span { font-size: .8rem; font-weight: 800; }
+.kindkaart .zin { font-size: .8rem; padding: .4rem .7rem 0; margin: 0; color: var(--tvzacht); position: relative; }
+.rapport { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .1rem .8rem; padding: .4rem .7rem .6rem; font-size: .78rem; }
+.rapport span { display: flex; justify-content: space-between; gap: .2rem; white-space: nowrap; color: var(--tvzacht); }
+.rapport b { font-weight: 800; color: #fff; }
+.rapport .sterk b { color: #6CFF9E; } .rapport .zwak b { color: #FF9C9C; }
+
+/* ---------- het bord: de groepen bovenin, en de vier vakken van nu */
+.groepen { display: flex; gap: .35rem; margin: 0 0 .6rem; flex-wrap: wrap; }
+.gp { display: inline-flex; align-items: center; gap: .3rem; border-radius: 999px; padding: .16rem .55rem .16rem .4rem; font-weight: 800; font-size: .82rem; background: rgba(6,4,24,.55); border: 2px solid rgba(255,255,255,.25); color: var(--tvzacht); }
+.gp b { font-family: "Lilita One", sans-serif; font-weight: 400; font-size: .95rem; }
+.gp i { width: .62rem; height: .62rem; border-radius: 50%; background: rgba(255,255,255,.22); }
+.gp i.goed { background: var(--goed); box-shadow: 0 0 6px var(--goed); } .gp i.hulp { background: var(--goud); } .gp i.fout { background: var(--fout); }
+.gp.nu { background: linear-gradient(180deg, #FF7DBE, #D61C74); border-color: #fff; color: #fff; box-shadow: 0 0 12px rgba(255,79,163,.6); }
+.gp.klaar { color: #fff; }
+.vaktegels { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; }
+.vaktegel { font: inherit; cursor: pointer; position: relative; overflow: hidden; min-width: 0; min-height: 112px; border-radius: 18px; padding: .65rem .5rem .55rem; color: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; text-align: center;
+  background: var(--vk); background: linear-gradient(180deg, var(--vk1) 0%, var(--vk) 48%, var(--vk3) 100%);
+  border: 2px solid rgba(255,255,255,.8); box-shadow: 0 0 0 2px rgba(6,4,24,.6), 0 6px 0 rgba(6,4,24,.5), inset 0 1px 0 rgba(255,255,255,.6); transition: box-shadow .12s ease, filter .12s ease; }
+.vaktegel::before { content: ""; position: absolute; left: 4px; right: 4px; top: 3px; height: 44%; border-radius: 14px 14px 40% 40% / 14px 14px 12px 12px; background: linear-gradient(180deg, rgba(255,255,255,.4), rgba(255,255,255,.04)); pointer-events: none; }
+.vaktegel .ic { position: relative; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.22); border: 2px solid rgba(255,255,255,.7); }
+.vaktegel .ic svg { width: 26px; height: 26px; filter: drop-shadow(0 1px 0 rgba(0,0,0,.35)); }
+.vaktegel .tk { position: relative; display: flex; flex-direction: column; align-items: center; gap: .3rem; min-width: 0; }
+.vaktegel .nm { position: relative; font-family: "Lilita One", sans-serif; font-size: 1.08rem; letter-spacing: .02em; text-shadow: 0 2px 0 rgba(0,0,0,.35); line-height: 1.05; overflow-wrap: anywhere; }
+.vaktegel .maat { position: relative; font-size: .74rem; font-weight: 800; background: rgba(6,4,24,.42); border-radius: 999px; padding: .05rem .5rem; }
+.vaktegel.nu:hover { filter: brightness(1.12); box-shadow: 0 0 0 2px rgba(6,4,24,.6), 0 6px 0 rgba(6,4,24,.5), 0 0 22px var(--vk1), inset 0 1px 0 rgba(255,255,255,.6); }
+.vaktegel.nu { animation: q-gloei 1.8s ease-in-out infinite; }
+@keyframes q-gloei { 50% { box-shadow: 0 0 0 2px rgba(6,4,24,.6), 0 6px 0 rgba(6,4,24,.5), 0 0 20px var(--vk1), inset 0 1px 0 rgba(255,255,255,.6); } }
+.vaktegel:disabled { cursor: default; animation: none; }
+.vaktegel.goed, .vaktegel.fout { filter: saturate(.55) brightness(.8); }
+.vaktegel .st { position: absolute; right: .45rem; top: .35rem; font-size: 1.15rem; font-weight: 900; width: 1.7rem; height: 1.7rem; border-radius: 50%; display: grid; place-items: center; border: 2px solid #fff; }
+.vaktegel.goed .st { background: var(--goed); } .vaktegel.fout .st { background: var(--fout); }
+
+/* de hulpmiddelen: ronde knoppen, zoals in een tv-quiz */
+.hulpbalk { display: flex; flex-wrap: wrap; gap: .5rem .9rem; margin-top: .75rem; justify-content: center; align-items: flex-start; }
+.hulp { font: inherit; display: inline-flex; flex-direction: column; align-items: center; gap: .2rem; background: none; border: 0; padding: 0; color: #fff; cursor: pointer; min-width: 4.6rem; font-size: .74rem; font-weight: 800; text-shadow: 0 1px 2px rgba(6,4,24,.9); }
+.hulp .rond { position: relative; width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; overflow: hidden;
+  background: radial-gradient(circle at 50% 30%, #8FD8FF, #2F8FE0 55%, #134C9A); border: 2px solid #fff; box-shadow: 0 0 0 2px rgba(6,4,24,.6), 0 4px 0 rgba(6,4,24,.5), 0 0 14px rgba(63,216,255,.45); }
+.hulp .rond::before { content: ""; position: absolute; left: 12%; right: 12%; top: 3px; height: 42%; border-radius: 50%; background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0)); }
+.hulp .rond svg { position: relative; width: 24px; height: 24px; filter: drop-shadow(0 1px 0 rgba(0,0,0,.3)); }
+.hulp:not(:disabled):not(.status):hover .rond { box-shadow: 0 0 0 2px rgba(6,4,24,.6), 0 4px 0 rgba(6,4,24,.5), 0 0 22px rgba(63,216,255,.9); }
 .hulp.status { cursor: default; }
+.hulp.status .rond { background: radial-gradient(circle at 50% 30%, #FFE27A, #F2A900 55%, #A86A00); box-shadow: 0 0 0 2px rgba(6,4,24,.6), 0 4px 0 rgba(6,4,24,.5), 0 0 12px rgba(255,201,60,.4); }
+.hulp:disabled { cursor: default; }
+.hulp:disabled .rond { filter: saturate(.35); opacity: .7; }
+.hulp.op .rond { filter: grayscale(1) brightness(.6); }
+.hulp.op .rond::after { content: ""; position: absolute; inset: 0; background: linear-gradient(45deg, transparent 45%, #FF4B4B 45% 55%, transparent 55%), linear-gradient(-45deg, transparent 45%, #FF4B4B 45% 55%, transparent 55%); }
+.hulp.op .wat { text-decoration: line-through; opacity: .7; }
 
-/* de vraag */
-.vraagkop { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
-.chip { display: inline-flex; align-items: center; gap: .35rem; color: #fff; font-weight: 800; font-size: .85rem; padding: .2rem .7rem; border-radius: 999px; border: 2px solid var(--rand); }
-.chip svg { width: 15px; height: 15px; }
-.vraagtekst { font-size: clamp(1.12rem, 2.6vw, 1.45rem); font-weight: 800; margin: .55rem 0 .65rem; line-height: 1.28; }
-.plaatje { display: flex; justify-content: center; margin: .2rem 0 .6rem; }
-.plaatje svg { width: 120px; height: auto; }
-.antwoorden { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; }
-.antw { font: inherit; font-size: 1rem; font-weight: 700; text-align: left; cursor: pointer; display: flex; align-items: stretch; gap: 0; padding: 0; border: 3px solid var(--rand); border-radius: 14px; background: var(--paneel2); color: var(--inkt); overflow: hidden; box-shadow: 0 4px 0 var(--rand); min-height: 54px; position: relative; }
-.antw .lt { flex: none; width: 3.2rem; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; font-family: "Lilita One", sans-serif; font-size: 1.2rem; line-height: 1; gap: .1rem; text-shadow: 0 1px 0 rgba(0,0,0,.3); }
-.antw .lt small { font-size: .85rem; }
-.antw[data-i="0"] .lt { background: var(--a); } .antw[data-i="1"] .lt { background: var(--b); } .antw[data-i="2"] .lt { background: var(--c); color: #231A26; text-shadow: none; } .antw[data-i="3"] .lt { background: var(--d); }
-.antw .tx { padding: .5rem .75rem; display: flex; align-items: center; flex: 1; }
-.antw { overflow: visible; }
-.antw .lt { border-radius: 11px 0 0 11px; }
-.antw .kindje { position: absolute; right: .5rem; top: -.75rem; z-index: 1; font-size: .72rem; font-weight: 800; background: var(--goud); color: #231A26; border-radius: 999px; padding: .05rem .45rem; border: 2px solid var(--rand); }
+/* ---------- de vraag */
+.vraagbalk { border-radius: 22px; padding: 1.15rem 1.1rem .9rem; margin-top: 1.2rem; text-align: center; }
+.vraagbalk.eind { border-color: var(--goud); box-shadow: 0 0 0 2px rgba(6,4,24,.55), 0 0 24px rgba(255,201,60,.55), inset 0 1px 0 rgba(255,255,255,.45); }
+.vraagtab { position: absolute; left: 1rem; top: 0; transform: translateY(-58%); display: inline-flex; align-items: center; gap: .35rem; padding: .18rem .8rem .22rem .6rem; border-radius: 999px;
+  background: var(--vk); background: linear-gradient(180deg, var(--vk1), var(--vk) 55%, var(--vk3)); border: 2px solid #fff; box-shadow: 0 0 0 2px rgba(6,4,24,.6);
+  font-family: "Lilita One", sans-serif; font-size: .92rem; letter-spacing: .04em; text-shadow: 0 1px 0 rgba(0,0,0,.35); white-space: nowrap; }
+.vraagtab svg { width: 16px; height: 16px; }
+.vraagtekst { position: relative; font-size: clamp(1.14rem, 2.6vw, 1.5rem); font-weight: 800; margin: 0; line-height: 1.26; text-shadow: 0 2px 0 rgba(6,4,24,.45); }
+.plaatje { position: relative; display: flex; justify-content: center; margin: .6rem 0 .1rem; }
+.plaatje svg { width: 110px; height: auto; filter: drop-shadow(0 3px 0 rgba(6,4,24,.5)); }
+.klok { position: absolute; right: .8rem; top: 0; transform: translateY(-50%); display: inline-flex; align-items: center; gap: .3rem; font-family: "Lilita One", sans-serif; font-size: 1.15rem; font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, var(--tv1), var(--tv3)); border: 2px solid var(--goud); border-radius: 999px; padding: .1rem .6rem .1rem .2rem; box-shadow: 0 0 0 2px rgba(6,4,24,.6); }
+.klok svg { width: 30px; height: 30px; color: var(--goud); }
+.klok.krap { border-color: var(--fout); } .klok.krap svg { color: var(--fout); }
+.antwoorden { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem .7rem; margin-top: .75rem; }
+.antw { font: inherit; font-size: 1.04rem; font-weight: 800; text-align: left; cursor: pointer; display: flex; align-items: center; gap: .6rem; padding: .35rem .9rem .35rem .35rem; min-height: 58px;
+  border-radius: 999px; border: 3px solid var(--kl); transition: box-shadow .12s ease, filter .12s ease; animation: q-klap .38s cubic-bezier(.2,.9,.3,1.3) backwards; animation-delay: calc(var(--n) * 90ms + 120ms); }
+@keyframes q-klap { from { opacity: 0; transform: scaleY(.2); } to { opacity: 1; transform: none; } }
+.antw[data-i="0"] { --kl: var(--a); --kl1: #FF9A9A; --kl3: #A81F1F; } .antw[data-i="1"] { --kl: var(--b); --kl1: #9CC4FF; --kl3: #1A4FAE; }
+.antw[data-i="2"] { --kl: var(--c); --kl1: #FFE38A; --kl3: #B07C00; } .antw[data-i="3"] { --kl: var(--d); --kl1: #8FF0B4; --kl3: #0D7A3A; }
+.antw .lt { flex: none; width: 46px; height: 46px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; gap: 1px;
+  background: var(--kl); background: radial-gradient(circle at 50% 28%, var(--kl1), var(--kl) 58%, var(--kl3)); border: 2px solid #fff;
+  font-family: "Lilita One", sans-serif; font-size: 1.15rem; text-shadow: 0 1px 0 rgba(0,0,0,.35); box-shadow: 0 0 0 2px rgba(6,4,24,.5); }
+.antw .lt small { font-size: .7rem; }
+.antw[data-i="2"] .lt { color: #3A2600; text-shadow: none; }
+.antw .tx { flex: 1; text-shadow: 0 1px 0 rgba(6,4,24,.5); line-height: 1.22; padding: .2rem 0; }
+.antw:not(:disabled):hover { filter: brightness(1.12); box-shadow: 0 0 0 2px rgba(6,4,24,.55), 0 0 20px var(--kl1), inset 0 1px 0 rgba(255,255,255,.45); }
+.antw .kindje { position: absolute; right: 1rem; top: 0; transform: translateY(-60%); z-index: 1; font-size: .74rem; font-weight: 800; background: var(--goud); color: #3A1F00; border-radius: 999px; padding: .06rem .5rem; border: 2px solid #fff; box-shadow: 0 0 0 2px rgba(6,4,24,.55); }
 .antw:disabled { cursor: default; }
-.antw.gekozen { box-shadow: 0 0 0 4px var(--goud), 0 4px 0 var(--rand); }
-.antw.wacht { animation: q-puls 0.7s ease-in-out infinite; }
-.antw.goed { background: var(--goed); color: #fff; } .antw.goed .tx::after { content: "✓"; margin-left: auto; padding-left: .5rem; font-size: 1.3rem; }
-.antw.fout { background: var(--fout); color: #fff; } .antw.fout .tx::after { content: "✗"; margin-left: auto; padding-left: .5rem; font-size: 1.3rem; }
-.antw.uit { opacity: .5; }
-.wist { margin-top: .75rem; border: 3px dashed var(--lijn); border-radius: 14px; padding: .55rem .8rem; background: var(--paneel2); }
-.wist b { color: var(--neon); }
-.uitslag { font-weight: 800; font-size: 1.05rem; margin-top: .6rem; }
-.verder { margin-top: .7rem; }
-.klok { display: inline-flex; align-items: center; gap: .4rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-.klok svg { width: 34px; height: 34px; }
-.klok.krap { color: var(--fout); }
+.antw.gekozen { border-color: var(--goud); background: linear-gradient(180deg, #FFB84A, #E07A00 62%, #A65500); }
+.antw.wacht { animation: q-wacht .55s ease-in-out infinite; }
+@keyframes q-wacht { 50% { box-shadow: 0 0 0 2px rgba(6,4,24,.55), 0 0 26px rgba(255,201,60,.95); } }
+.antw.goed { border-color: #fff; background: linear-gradient(180deg, #5BF08F, #16A24C 62%, #0C6E33); box-shadow: 0 0 0 2px rgba(6,4,24,.55), 0 0 26px rgba(34,199,102,.85); }
+.antw.goed .tx::after { content: "✓"; margin-left: .5rem; font-size: 1.3rem; }
+.antw.fout { border-color: #fff; background: linear-gradient(180deg, #FF8A8A, #D92A2A 62%, #951515); }
+.antw.fout .tx::after { content: "✗"; margin-left: .5rem; font-size: 1.3rem; }
+.antw.uit { opacity: .42; }
+.wist { border-radius: 18px; padding: .75rem .9rem .65rem; margin-top: 1rem; border-color: var(--neon2); }
+.wist > b:first-child { position: absolute; left: .9rem; top: 0; transform: translateY(-55%); font-family: "Lilita One", sans-serif; font-weight: 400; letter-spacing: .05em; font-size: .85rem;
+  background: linear-gradient(180deg, #8CEBFF, #13A9D6); color: #052A38; padding: .08rem .65rem .12rem; border-radius: 999px; border: 2px solid #fff; }
+.wist p { position: relative; margin: .25rem 0; }
+.uitslag { display: table; font-family: "Lilita One", sans-serif; font-weight: 400; font-size: 1.2rem; letter-spacing: .02em; margin: .85rem auto 0; text-align: center; text-shadow: 0 2px 0 rgba(6,4,24,.65);
+  background: rgba(6, 4, 24, .72); border: 2px solid rgba(255,255,255,.22); border-radius: 999px; padding: .2rem 1rem .25rem; }
+.uitslag.goed { color: #7DFFAB; } .uitslag.fout { color: #FFA3A3; }
+.verder { margin-top: .85rem; justify-content: center; }
 
-/* de puntenladder (rechts; op kleine schermen een strook in het paneel) */
-#q-ladder { position: absolute; z-index: 3; right: 14px; top: 14px; width: 172px; background: var(--paneel); border: 3px solid var(--rand); border-radius: 18px; padding: .45rem; box-shadow: 0 6px 0 var(--schaduw); }
-#q-ladder h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; text-align: center; margin: .1rem 0 .3rem; color: var(--zacht); }
-#q-ladder ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column-reverse; gap: 2px; }
-#q-ladder li { display: flex; justify-content: space-between; align-items: center; font-size: .82rem; font-weight: 700; padding: .13rem .5rem; border-radius: 8px; font-variant-numeric: tabular-nums; }
-#q-ladder li .n { color: var(--zacht); font-size: .72rem; }
-#q-ladder li.veilig { background: rgba(233,168,0,.16); }
-#q-ladder li.veilig::after { content: "★"; color: var(--goud); margin-left: .25rem; }
-#q-ladder li.gehaald { color: var(--goed); }
-#q-ladder li.nu { background: var(--neon); color: #fff; }
-#q-ladder li.nu .n { color: #fff; }
-#q-ladder li.eindtoets { border: 2px dashed var(--goud); margin-bottom: 4px; }
+/* ---------- de puntenladder (rechts; op kleine schermen een strook in het paneel) */
+#q-ladder { position: absolute; z-index: 3; right: 14px; top: 14px; width: 176px; border-radius: 20px; padding: .55rem .45rem .45rem; }
+#q-ladder h2 { position: relative; font-family: "Lilita One", sans-serif; font-weight: 400; font-size: .86rem; text-transform: uppercase; letter-spacing: .08em; text-align: center; margin: 0 0 .35rem; color: var(--goud); }
+#q-ladder ol { position: relative; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column-reverse; gap: 2px; }
+#q-ladder li { display: flex; justify-content: space-between; align-items: center; font-size: .84rem; font-weight: 800; padding: .12rem .55rem; border-radius: 999px; font-variant-numeric: tabular-nums; color: var(--tvzacht); }
+#q-ladder li .n { font-size: .72rem; opacity: .8; }
+#q-ladder li.veilig { color: var(--goud); }
+#q-ladder li.veilig::after { content: "★"; margin-left: .25rem; }
+#q-ladder li.gehaald { color: #fff; }
+#q-ladder li.nu { background: linear-gradient(180deg, #FF7DBE, #D61C74); color: #fff; box-shadow: 0 0 12px rgba(255,79,163,.8); }
+#q-ladder li.eindtoets { border: 2px dashed var(--goud); margin-bottom: 4px; color: var(--goud); }
 .ladderstrook { display: none; }
 
-/* de tekstballon van Hans (en de anderen) */
-#q-ballon { position: absolute; z-index: 5; max-width: min(360px, 70vw); background: #FFFDF6; color: #231A26; border: 3px solid #231A26; border-radius: 18px; padding: .45rem .75rem .55rem; box-shadow: 0 5px 0 rgba(0,0,0,.25); pointer-events: none; transition: opacity .2s ease; }
-#q-ballon b { display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: #B8306E; }
+/* ---------- de tekstballon van Hans (en de anderen) */
+#q-ballon { position: absolute; z-index: 5; max-width: min(340px, 72vw); background: #FFFDF6; color: #231A26; border: 3px solid #231A26; border-radius: 18px; padding: .45rem .75rem .55rem;
+  box-shadow: 0 5px 0 rgba(0,0,0,.28); pointer-events: none; transition: opacity .2s ease; }
+#q-ballon b { display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: #C2186B; }
 #q-ballon p { margin: .1rem 0 0; font-size: .98rem; font-weight: 700; line-height: 1.3; }
-#q-ballon::after { content: ""; position: absolute; width: 16px; height: 16px; background: #FFFDF6; border: 3px solid #231A26; border-top: 0; border-left: 0; transform: rotate(45deg); bottom: -10px; left: var(--staart, 26px); }
-#q-ballon.boven::after { bottom: auto; top: -10px; transform: rotate(-135deg); }
+#q-ballon::after { content: ""; position: absolute; width: 16px; height: 16px; background: #FFFDF6; border: 3px solid #231A26; border-top: 0; border-left: 0; display: none; }
+#q-ballon.s-onder::after { display: block; bottom: -10px; left: var(--staart, 26px); transform: rotate(45deg); }
+#q-ballon.s-links::after { display: block; left: -10px; top: var(--staart, 20px); transform: rotate(135deg); }
+#q-ballon.s-rechts::after { display: block; right: -10px; top: var(--staart, 20px); transform: rotate(-45deg); }
 #q-ballon.weg { opacity: 0; }
-#q-ballon.zonder::after { display: none; }
+/* op kleine schermen een ondertitel bovenin de studio; die strook houdt de camera vrij, dus hij komt nooit voor een gezicht */
+#q-ballon.ondertitel { max-width: none; border-radius: 14px; padding: .32rem .6rem .38rem; border-width: 2px; color: #fff; background: linear-gradient(180deg, rgba(30, 20, 80, .94), rgba(12, 8, 40, .94));
+  border-color: rgba(255,255,255,.6); box-shadow: 0 0 0 2px rgba(6,4,24,.45); }
+#q-ballon.ondertitel b { color: #FF8CC6; font-size: .66rem; }
+#q-ballon.ondertitel p { font-size: .88rem; line-height: 1.24; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
-/* getuigschrift en diploma */
-.papier { position: relative; background: #FFFBEE; color: #231A26; border: 2px solid #C9B98F; border-radius: 6px; padding: 1rem 1.1rem 1.2rem; box-shadow: 0 6px 0 rgba(0,0,0,.18);
+/* ---------- getuigschrift en diploma (een echt papiertje) */
+.papier { position: relative; background: #FFFBEE; color: #231A26; border: 2px solid #C9B98F; border-radius: 6px; padding: 1rem 1.1rem 1.2rem; box-shadow: 0 0 0 2px rgba(6,4,24,.4), 0 10px 24px rgba(6,4,24,.45);
   background-image: repeating-linear-gradient(180deg, transparent 0 27px, rgba(47,111,181,.18) 27px 28px); }
 .papier h2 { font-family: "Lilita One", sans-serif; font-weight: 400; font-size: clamp(1.6rem, 5vw, 2.2rem); text-align: center; letter-spacing: .04em; color: #2F4C8F; }
 .papier .onder { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin-top: .8rem; flex-wrap: wrap; }
+.papier .klein { color: #5A4A3C; }
 .papier .handtekening { font-family: "Lilita One", sans-serif; font-size: 1.2rem; color: #2F4C8F; transform: rotate(-4deg); }
 .stempel { position: absolute; right: 1rem; top: .7rem; border: 4px solid currentColor; border-radius: 10px; padding: .1rem .6rem; font-family: "Lilita One", sans-serif; font-size: 1.25rem; transform: rotate(9deg); opacity: .85; }
 .stempel.rood { color: #C8323C; } .stempel.groen { color: #2E8A4A; } .stempel.blauw { color: #2F6FB5; }
-.punten-groot { font-family: "Lilita One", sans-serif; font-size: 2rem; color: var(--neon); text-align: center; margin: .4rem 0; }
-.rijtje { font-size: 1.05rem; letter-spacing: .04em; background: var(--paneel2); border-radius: 12px; padding: .5rem .7rem; margin-top: .6rem; overflow-wrap: anywhere; }
-.misging { margin-top: .7rem; }
-.melding { font-size: .86rem; font-weight: 700; color: var(--goed); min-height: 1.2em; }
+.punten-groot { font-family: "Lilita One", sans-serif; font-size: 2rem; color: #C2186B; text-align: center; margin: .4rem 0; }
+.rijtje { font-size: 1.05rem; letter-spacing: .04em; border-radius: 14px; padding: .55rem .8rem; margin-top: .75rem; overflow-wrap: anywhere; text-align: center; }
+.misging { margin-top: 1.1rem; }
+.melding { display: table; margin: .5rem auto 0; font-size: .9rem; font-weight: 800; color: #7DFFAB; text-align: center; }
+.melding:not(:empty) { background: rgba(6, 4, 24, .72); border-radius: 999px; padding: .15rem .8rem; }
 .onzichtbaar { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-dialog { max-width: min(560px, calc(100vw - 2rem)); border: 3px solid var(--rand); border-radius: 18px; background: var(--paneel); color: var(--inkt); padding: 1rem 1.2rem; }
-dialog::backdrop { background: rgba(10, 6, 30, .55); }
-dialog h2 { font-family: "Lilita One", sans-serif; font-weight: 400; }
-dialog ul { padding-left: 1.2rem; margin: .4rem 0; } dialog li { margin: .2rem 0; }
+dialog { max-width: min(560px, calc(100vw - 2rem)); border-radius: 22px; padding: 1.1rem 1.25rem; }
+dialog::backdrop { background: rgba(10, 6, 30, .6); }
+dialog h2 { position: relative; font-family: "Lilita One", sans-serif; font-weight: 400; color: var(--goud); letter-spacing: .03em; }
+dialog ul { position: relative; padding-left: 1.2rem; margin: .5rem 0; } dialog li { margin: .3rem 0; line-height: 1.4; }
+dialog .klein, dialog .rij { position: relative; }
 
-/* ---------- staande telefoon: de studio boven, het paneel eronder */
+/* ---------- middelgrote schermen: de ladder als strook */
 @media (max-width: 899px), (max-height: 559px) {
   #q-ladder { display: none; }
-  #q-paneel { max-height: 62%; }
-  .ladderstrook { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; font-size: .8rem; font-weight: 800; margin: 0 0 .5rem; }
-  .ladderstrook span { background: var(--paneel2); border: 2px solid var(--lijn); border-radius: 999px; padding: .1rem .55rem; font-variant-numeric: tabular-nums; }
-  .ladderstrook .nu { background: var(--neon); color: #fff; border-color: transparent; }
+  #q-paneel { max-height: 64%; }
+  .ladderstrook { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; justify-content: center; font-size: .8rem; font-weight: 800; margin: 0 0 .55rem; }
+  .ladderstrook span { background: rgba(6,4,24,.55); border: 2px solid rgba(255,255,255,.28); border-radius: 999px; padding: .08rem .6rem; font-variant-numeric: tabular-nums; }
+  .ladderstrook .nu { background: linear-gradient(180deg, #FF7DBE, #D61C74); border-color: #fff; }
+  .ladderstrook .vl { color: var(--goud); }
 }
+/* staande telefoon: de studio boven, de graphics op de studiovloer eronder */
 @media (max-width: 699px) and (orientation: portrait), (max-width: 599px) {
-  #q-scene { bottom: auto; height: 38%; }
-  #q-paneel { position: absolute; left: 0; right: 0; bottom: 0; top: 38%; transform: none; width: auto; max-height: none; border-radius: 22px 22px 0 0; border-bottom: 0; padding: .9rem .9rem calc(1rem + env(safe-area-inset-bottom)); }
+  #q-scene { bottom: auto; height: 40%; }
+  #q-app::after { display: none; }
+  #q-paneel { position: absolute; left: 0; right: 0; bottom: 0; top: 40%; transform: none; width: auto; max-height: none; padding: .8rem .75rem calc(1rem + env(safe-area-inset-bottom));
+    background: radial-gradient(ellipse at 50% -10%, var(--vloergloed), transparent 60%), linear-gradient(180deg, var(--vloer1), var(--vloer2));
+    border-top: 3px solid var(--neon); box-shadow: 0 -4px 18px rgba(255,79,163,.45); }
   .klas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .kindkaart .zin { display: none; }
-  .bordrij { grid-template-columns: 4.3rem 1fr 1fr; }
+  .vaktegels { grid-template-columns: 1fr 1fr; }
+  .vaktegel { min-height: 92px; flex-direction: row; justify-content: flex-start; text-align: left; padding: .55rem .6rem; }
+  .vaktegel .ic { width: 38px; height: 38px; flex: none; } .vaktegel .ic svg { width: 21px; height: 21px; }
+  .vaktegel .tk { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem; min-width: 0; }
+  .vraagbalk { padding: 1rem .8rem .75rem; }
 }
 @media (max-width: 520px) {
-  .antwoorden { grid-template-columns: 1fr; }
+  .antwoorden { grid-template-columns: 1fr; gap: .5rem; }
+  .antw { min-height: 52px; } .antw .lt { width: 40px; height: 40px; font-size: 1.02rem; }
   .stempel { position: static; display: inline-block; margin: 0 0 .3rem; font-size: 1rem; }
   .papier { text-align: left; }
-  .bordrij { grid-template-columns: 1fr 1fr; } .bordrij .gr { grid-column: 1 / -1; font-size: .8rem; margin-bottom: -.2rem; }
-  .vakje { font-size: .9rem; padding: .35rem .55rem; }
+  .gp { padding: .12rem .45rem .12rem .35rem; font-size: .76rem; }
 }
-/* liggende telefoon: de studio links, het paneel rechts */
+/* liggende telefoon: de studio links, de graphics rechts */
 @media (orientation: landscape) and (max-height: 559px) {
   #q-scene { right: 50%; }
-  #q-paneel { left: auto; right: 0; top: 0; bottom: 0; transform: none; width: 50%; max-height: none; border-radius: 22px 0 0 22px; border-right: 0; padding: .7rem .8rem calc(.8rem + env(safe-area-inset-bottom)); }
+  #q-app::after { display: none; }
+  #q-paneel { left: auto; right: 0; top: 0; bottom: 0; transform: none; width: 50%; max-height: none; padding: .9rem .7rem calc(.8rem + env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, var(--vloer1), var(--vloer2)); border-left: 3px solid var(--neon); box-shadow: -4px 0 18px rgba(255,79,163,.4); }
   .klas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .kindkaart .zin { display: none; }
-  .antwoorden { grid-template-columns: 1fr 1fr; gap: .4rem; }
-  .antw { font-size: .9rem; min-height: 46px; } .antw .lt { width: 2.4rem; font-size: 1rem; } .antw .tx { padding: .35rem .5rem; }
-  .vraagtekst { font-size: 1.05rem; margin: .4rem 0 .5rem; }
-  .logo .groot { font-size: 2.4rem; }
+  .vaktegels { grid-template-columns: 1fr 1fr; gap: .45rem; }
+  .vaktegel { min-height: 70px; flex-direction: row; justify-content: flex-start; text-align: left; padding: .4rem .55rem; }
+  .vaktegel .ic { width: 34px; height: 34px; flex: none; } .vaktegel .ic svg { width: 19px; height: 19px; }
+  .vaktegel .tk { display: flex; flex-direction: column; align-items: flex-start; gap: .2rem; min-width: 0; }
+  .antwoorden { grid-template-columns: 1fr 1fr; gap: .45rem; }
+  .antw { font-size: .9rem; min-height: 46px; padding: .25rem .55rem .25rem .25rem; gap: .4rem; } .antw .lt { width: 34px; height: 34px; font-size: .95rem; }
+  .vraagtekst { font-size: 1.04rem; }
+  .vraagbalk { padding: .9rem .7rem .6rem; }
+  .logo .groot { font-size: 2.8rem; }
+  .hulp .rond { width: 42px; height: 42px; } .hulpbalk { margin-top: .55rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .scherm { animation: none; } .vakje.nu, .antw.wacht { animation: none; }
-  .knop, .kindkaart { transition: none; }
+  .scherm, .antw { animation: none; } .vaktegel.nu, .antw.wacht { animation: none; }
+  .knop, .kindkaart, .vaktegel, .antw { transition: none; }
 }
 </style>
 </head>
@@ -269,7 +362,7 @@ dialog ul { padding-left: 1.2rem; margin: .4rem 0; } dialog li { margin: .2rem 0
 <dialog id="q-uitleg" aria-labelledby="u-kop">
   <h2 id="u-kop">Hoe werkt het?</h2>
   <ul>
-    <li><b>Het bord</b>: zes rijen, van groep 3 tot en met groep 8, met twee vakjes per rij. Je kiest zelf welk vakje eerst. Een groep gaat open als je de groep eronder hebt gehaald.</li>
+    <li><b>Het bord</b>: zes rijen, van groep 3 tot en met groep 8. Per groep staan er vier vakken, en jij kiest er twee: bijvoorbeeld je beste vak, of het vak waar je klasgenoot goed in is (het cijfer staat erbij). Een groep gaat open als je de groep eronder hebt gehaald.</li>
     <li><b>Je klasgenoot</b> zit naast je. Je hebt drie hulpmiddelen, elk één keer: <b>spieken</b> (je ziet wat hij of zij kiest), <b>overschrijven</b> (zijn of haar antwoord wordt het jouwe) en <b>gered worden</b> (bij je eerste fout: had je klasgenoot het goed, dan ben je gered).</li>
     <li><b>De puntenladder</b>: na elke goede vraag stop je met je punten, of je gaat door. Fout? Dan val je terug naar de laatste veilige stap: 0, 500 of 5.000 punten.</li>
     <li><b>De eindtoets</b>: na twaalf goede vragen één heel moeilijke vraag, zonder hulp. Je kunt niets verliezen: goed is 50.000 punten extra en een diploma.</li>
@@ -1854,7 +1947,7 @@ dialog ul { padding-left: 1.2rem; margin: .4rem 0; } dialog li { margin: .2rem 0
 <script>
 // ==== MOTOR begin
 // Terug naar groep 8: de regels, zonder pagina (in Node te testen door dit stuk uit de pagina te knippen).
-// Een show: een bord van zes rijen (groep 3 tot en met 8) met twee vakjes per rij, een puntenladder met twee veilige stappen,
+// Een show: een bord van zes rijen (groep 3 tot en met 8) met vier vakjes per rij, waarvan je er twee kiest, een puntenladder met twee veilige stappen,
 // een klasgenoot met drie hulpmiddelen (spieken, overschrijven, gered worden) en een eindtoets als bonus.
 const QM = (() => {
   'use strict';
@@ -1880,27 +1973,11 @@ const QM = (() => {
       a: ['18', '21', '24', '36'], k: 1,
       w: 'De stippen aan de overkant van elkaar tellen altijd samen 7: de 1 zit tegenover de 6, de 2 tegenover de 5 en de 3 tegenover de 4. Drie keer 7 is 21.',
       b: 'Nagerekend; overkant samen 7: nl.wikipedia.org/wiki/Dobbelsteen' },
-    { id: 'p02', vak: 'taal', g: 3, m: 1, v: 'In hoeveel stukjes (lettergrepen) hak je het woord ‘appeltaart’?',
-      a: ['2', '3', '4', '5'], k: 1,
-      w: 'In groep 3 klap je de stukjes: ap-pel-taart. Zo zie je ook waar je een woord mag afbreken aan het eind van een regel.',
-      b: 'Woordenlijst Nederlandse Taal (woordenlijst.org): ap·pel·taart' },
-    { id: 'p03', vak: 'natuur', g: 3, m: 1, v: 'Hoeveel poten heeft een spin?',
-      a: ['6', '8', '10', '12'], k: 1,
-      w: 'Een spin is geen insect. Insecten, zoals een mier of een vlieg, hebben zes poten. Een spin hoort bij de spinachtigen, net als een teek.',
-      b: 'nl.wikipedia.org/wiki/Spinachtigen' },
-    { id: 'p04', vak: 'eng', g: 3, m: 1, v: 'Welk getal is ‘twelve’?',
-      a: ['2', '11', '12', '20'], k: 2,
-      w: 'Vanaf dertien krijgen de Engelse getallen er ‘-teen’ achter: thirteen, fourteen, fifteen. Daarom heet een tiener in het Engels een ‘teenager’.',
-      b: 'Cambridge Dictionary: twelve, teenager' },
     { id: 'p05', vak: 'verk', g: 3, m: 2, v: 'Je wilt bij een zebrapad oversteken. Hoe kijk je, voordat je de weg op gaat?',
       a: ['Rechts, links en nog een keer rechts', 'Links, rechts en nog een keer links', 'Alleen naar links', 'Recht vooruit, naar de overkant'], k: 1,
       w: 'Je kijkt twee keer naar links, omdat het verkeer op de helft van de weg die het dichtst bij je is, van links komt. Ook op een zebrapad wacht je tot de auto’s echt stoppen.',
       b: 'VVN, Handleiding Veilig Oversteken en kinderfolder (vvn.nl)' },
 
-    { id: 'p06', vak: 'topo', g: 4, m: 1, v: 'Je kijkt op een kaart met het noorden bovenaan. Waar ligt het oosten?',
-      a: ['Links', 'Rechts', 'Onderaan', 'Bovenaan'], k: 1,
-      w: 'Met de klok mee heb je noord, oost, zuid en west. Een ezelsbruggetje: Nooit Opstaan Zonder Wekker.',
-      b: 'KNMI, windroos; ezelsbruggetje uit Het hemelboek (rijketeksten.org)' },
     { id: 'p07', vak: 'taal', g: 4, m: 2, v: 'Welk woord komt het eerst in het woordenboek?',
       a: ['aap', 'aardbei', 'aal', 'aas'], k: 2,
       w: 'Zijn de eerste letters gelijk, dan kijk je naar de tweede letter, en daarna naar de derde: aal, aap, aardbei, aas.',
@@ -1909,14 +1986,6 @@ const QM = (() => {
       a: ['Dat je altijd moet stoppen, ook als er niemand aankomt', 'Dat je voorrang moet geven aan het verkeer op de weg die je kruist', 'Dat jij voorrang hebt', 'Dat je daar niet mag parkeren'], k: 1,
       w: 'Bij haaientanden hoef je alleen te stoppen als er verkeer aankomt. Bij een stopbord moet je wél altijd helemaal stilstaan.',
       b: 'RVV 1990, artikel 80 en bijlage 1 (B6, B7); ANWB, Voorrang' },
-    { id: 'p09', vak: 'gesch', g: 4, m: 1, v: 'Waar schreven kinderen rond 1900 in de klas vaak op?',
-      a: ['Op een lei, met een griffel', 'Op een whiteboard, met een stift', 'In een schrift, met een balpen', 'Op een rol papyrus, met een ganzenveer'], k: 0,
-      w: 'Een lei is een plankje van leisteen. Met een nat sponsje veegde je hem schoon, zodat je hem steeds opnieuw kon gebruiken. Papier was toen nog duur.',
-      b: 'Onderwijsmuseum, School is van alle tijden; Van wastafeltje tot tablet (rijketeksten.org)' },
-    { id: 'p10', vak: 'muz', g: 4, m: 1, v: 'Hoeveel snaren heeft een gewone gitaar?',
-      a: ['4', '5', '6', '8'], k: 2,
-      w: 'Een basgitaar heeft er meestal vier. Die snaren zijn dikker, en klinken daardoor lager.',
-      b: 'nl.wikipedia.org/wiki/Gitaar en /Basgitaar' },
 
     { id: 'p11', vak: 'taal', g: 5, m: 2, v: 'Welke zin is goed geschreven?',
       a: ['We gaan op Maandag 3 Maart naar de dierentuin.', 'We gaan op maandag 3 maart naar de dierentuin.', 'We gaan op maandag 3 Maart naar de dierentuin.', 'We gaan op Maandag 3 maart naar de dierentuin.'], k: 1,
@@ -1930,19 +1999,11 @@ const QM = (() => {
       a: ['De Romeinen', 'De Vikingen', 'Boeren van de trechterbekercultuur', 'De Bataven'], k: 2,
       w: 'De hunebedden zijn ruim 5000 jaar oud, en daarmee ouder dan de piramides van Gizeh. Het zijn graven: onder de grote stenen werden doden begraven.',
       b: 'Canon van Nederland, venster Hunebedden; Bakker, Palaeohistoria (ca. 3400–2850 v.Chr.)' },
-    { id: 'p14', vak: 'natuur', g: 5, m: 2, v: 'Wat is een vleermuis?',
-      a: ['Een vogel', 'Een knaagdier, net als een muis', 'Een zoogdier', 'Een insect'], k: 2,
-      w: 'Vleermuizen zijn de enige zoogdieren die echt kunnen vliegen. Met muizen zijn ze geen familie, ondanks hun naam. De jongen drinken melk bij hun moeder, zoals bij alle zoogdieren.',
-      b: 'Zoogdiervereniging; nl.wikipedia.org/wiki/Vleermuizen' },
     { id: 'p15', vak: 'verk', g: 5, m: 2, p: 'g11', v: 'Wat betekent een rond blauw bord met een witte fiets erop?',
       a: ['Hier is een fietsenstalling', 'Hier mogen geen fietsen komen', 'Een fietspad: fietsers moeten hier fietsen', 'Een fietsroute, maar je mag ook ergens anders fietsen'], k: 2,
       w: 'Ronde blauwe borden zeggen wat je móét doen. Ronde borden met een rode rand zeggen wat níét mag.',
       b: 'RVV 1990, bijlage 1, bord G11 Verplicht fietspad; VVN, Verkeersborden' },
 
-    { id: 'p16', vak: 'rek', g: 6, m: 2, v: 'Een rechthoek is 5 cm lang en 3 cm breed. Hoe groot is de omtrek?',
-      a: ['8 cm', '15 cm', '16 cm', '30 cm'], k: 2,
-      w: 'De omtrek is de lengte van de hele rand: 5 + 3 + 5 + 3. De oppervlakte is iets anders: 5 × 3 = 15 vierkante centimeter.',
-      b: 'Nagerekend' },
     { id: 'p17', vak: 'topo', g: 6, m: 2, v: 'Welk Waddeneiland ligt tussen Vlieland en Ameland?',
       a: ['Texel', 'Terschelling', 'Schiermonnikoog', 'Rottumeroog'], k: 1,
       w: 'Van west naar oost: Texel, Vlieland, Terschelling, Ameland en Schiermonnikoog. Verder naar het oosten liggen nog kleine eilandjes waar niemand woont, zoals Rottumeroog.',
@@ -1955,10 +2016,6 @@ const QM = (() => {
       a: ['Van aarde, die hij met zijn wortels opzuigt', 'Van water en koolstofdioxide, met de energie van zonlicht', 'Van regenwater en mest', 'Van zuurstof en stikstof uit de lucht'], k: 1,
       w: 'Dat heet fotosynthese. Het meeste hout van een boom is dus gemaakt van koolstofdioxide uit de lucht, en niet van aarde. Met zijn wortels haalt een plant vooral water en een beetje mineralen.',
       b: 'nl.wikipedia.org/wiki/Fotosynthese' },
-    { id: 'p20', vak: 'eng', g: 6, m: 2, v: 'Hoe schrijf je ‘woensdag’ in het Engels?',
-      a: ['Wensday', 'Wednesday', 'Wendsday', 'Wedensday'], k: 1,
-      w: 'Wednesday komt van ‘Woden’s day’: de dag van de god Wodan. Ons woord woensdag komt van dezelfde god.',
-      b: 'Etymonline, Wednesday; Etymologiebank, woensdag' },
 
     { id: 'p21', vak: 'rek', g: 7, m: 2, v: 'Hoeveel is 6 + 4 × 3?',
       a: ['13', '18', '24', '30'], k: 1,
@@ -2002,6 +2059,118 @@ const QM = (() => {
       w: 'De naam ‘De Nachtwacht’ kreeg het schilderij pas veel later, toen het door vergeeld vernis zo donker was geworden dat mensen dachten dat het nacht was. Rembrandt maakte het in 1642.',
       b: 'Rijksmuseum; NOS, Vernis verwijderen mag, maar Nachtwacht wordt beslist niet overgeschilderd' },
 
+    // ---- erbij in december 2026: lastiger dan de eerste voorbeeldvragen
+    { id: 'p33', vak: 'taal', g: 3, m: 2, v: 'In hoeveel klanken hak je het woord ‘schoen’?',
+      a: ['3', '4', '5', '6'], k: 1,
+      w: 'In groep 3 hak je een woord in klanken, niet in letters: s-ch-oe-n. ‘Ch’ en ‘oe’ zijn elk één klank. Zes letters, maar vier klanken.',
+      b: 'Veilig leren lezen (Zwijsen): hakken en plakken, s-ch' },
+    { id: 'p34', vak: 'natuur', g: 3, m: 2, v: 'Je tilt een steen op en ziet een pissebed. Hoeveel poten heeft hij?',
+      a: ['6', '8', '10', '14'], k: 3,
+      w: 'Een pissebed is geen insect, maar familie van de kreeft en de krab. Hij heeft zeven paar poten, en ademt met een soort kieuwen. Daarom zit hij graag op vochtige plekjes: anders droogt hij uit.',
+      b: 'nl.wikipedia.org/wiki/Landpissebedden' },
+    { id: 'p35', vak: 'eng', g: 3, m: 2, v: 'Welke letter hoor je niet als je het Engelse woord ‘knee’ (knie) zegt?',
+      a: ['De k', 'De n', 'De eerste e', 'Je hoort ze allemaal'], k: 0,
+      w: 'In Engelse woorden die met kn- beginnen, zeg je de k niet: knee, knife, knock en know. Heel vroeger sprak je die k wel uit, net als in ons woord knie.',
+      b: 'Cambridge Dictionary, uitspraak van knee en know; Etymonline, knee' },
+    { id: 'p36', vak: 'muz', g: 3, m: 2, v: 'Uit hoeveel lijnen bestaat een notenbalk?',
+      a: ['4', '5', '6', '7'], k: 1,
+      w: 'Vijf lijnen, met vier ruimtes ertussen. Een noot staat op een lijn of in een ruimte. Past hij er niet op, dan krijgt hij een eigen streepje: een hulplijn.',
+      b: 'nl.wikipedia.org/wiki/Notenbalk' },
+
+    { id: 'p37', vak: 'topo', g: 4, m: 2, v: 'Je staat met je gezicht naar het noorden. Je draait een kwartslag naar rechts, en daarna nog een halve slag. Welke kant kijk je nu op?',
+      a: ['Noord', 'Oost', 'Zuid', 'West'], k: 3,
+      w: 'Een kwartslag naar rechts brengt je van noord naar oost. Een halve slag is omdraaien: van oost naar west. Met de klok mee: Nooit Opstaan Zonder Wekker.',
+      b: 'Nagerekend; KNMI, windroos' },
+    { id: 'p38', vak: 'gesch', g: 4, m: 3, v: 'Wat werd het eerst uitgevonden?',
+      a: ['De fiets', 'De stoomlocomotief', 'De auto', 'De telefoon'], k: 1,
+      w: 'De eerste stoomlocomotief reed in 1804 in Wales. De eerste fiets, een loopfiets zonder trappers, kwam pas in 1817. Daarna de telefoon (1876) en de auto met een benzinemotor (1886).',
+      b: 'nl.wikipedia.org/wiki/Richard_Trevithick, /Loopfiets, /Telefoon, /Benz_Patent-Motorwagen' },
+    { id: 'p39', vak: 'muz', g: 4, m: 2, v: 'Hoeveel toetsen heeft een gewone piano?',
+      a: ['64', '76', '88', '100'], k: 2,
+      w: '52 witte en 36 zwarte. De zwarte toetsen staan steeds in groepjes van twee en drie: zo vind je de goede toon snel terug.',
+      b: 'nl.wikipedia.org/wiki/Piano' },
+    { id: 'p40', vak: 'rek', g: 4, m: 2, v: 'Het is kwart over drie. Hoe laat is het 50 minuten later?',
+      a: ['Vijf voor vier', 'Tien over vier', 'Vijf over vier', 'Kwart voor vier'], k: 2,
+      w: 'Kwart over drie plus 45 minuten is precies vier uur. Dan heb je nog 5 minuten over: vijf over vier.',
+      b: 'Nagerekend' },
+    { id: 'p41', vak: 'natuur', g: 4, m: 2, v: 'Welk dier is GEEN zoogdier?',
+      a: ['Walvis', 'Pinguïn', 'Vleermuis', 'Dolfijn'], k: 1,
+      w: 'Een pinguïn is een vogel die niet kan vliegen, maar wel heel goed kan zwemmen. Hij legt eieren. Jonge walvissen, dolfijnen en vleermuizen drinken melk bij hun moeder.',
+      b: 'nl.wikipedia.org/wiki/Pinguïns' },
+    { id: 'p42', vak: 'eng', g: 4, m: 2, v: 'Welke dag is ‘Thursday’?',
+      a: ['Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag'], k: 2,
+      w: 'Thursday is de dag van Thor, de god van de donder. Daarom heet hij bij ons donderdag. Tuesday is dinsdag: die twee halen veel mensen door elkaar.',
+      b: 'Etymonline, Thursday; Etymologiebank, donderdag' },
+
+    { id: 'p43', vak: 'natuur', g: 5, m: 2, v: 'Welk beestje is GEEN insect?',
+      a: ['Lieveheersbeestje', 'Oorworm', 'Spin', 'Libel'], k: 2,
+      w: 'Een insect heeft zes poten en een lijf in drie delen. Een spin heeft acht poten en een lijf in twee delen: hij hoort bij de spinachtigen. Een oorworm is wél een insect, en kruipt echt niet in je oor.',
+      b: 'nl.wikipedia.org/wiki/Insecten, /Spinachtigen, /Oorwormen' },
+    { id: 'p44', vak: 'rek', g: 5, m: 2, v: 'Hoeveel is 7 × 8?',
+      a: ['48', '54', '56', '63'], k: 2,
+      w: 'Een ezelsbruggetje: 5, 6, 7, 8. Dus 56 = 7 × 8.',
+      b: 'Nagerekend' },
+    { id: 'p45', vak: 'eng', g: 5, m: 2, v: 'Wat betekent het Engelse woord ‘library’?',
+      a: ['Boekwinkel', 'Bibliotheek', 'Laboratorium', 'Lade'], k: 1,
+      w: 'Een boekwinkel heet in het Engels een ‘bookshop’. ‘Library’ komt van het Latijnse woord ‘liber’, dat boek betekent.',
+      b: 'Cambridge Dictionary, library; Etymonline, library' },
+    { id: 'p46', vak: 'muz', g: 5, m: 2, v: 'Je speelt een liedje in een gewone vierkwartsmaat. Hoeveel tellen duurt een halve noot?',
+      a: ['Een halve tel', 'Eén tel', 'Twee tellen', 'Vier tellen'], k: 2,
+      w: 'Een hele noot duurt vier tellen, een halve noot twee tellen en een kwartnoot één tel. Een halve noot is dus geen halve tel.',
+      b: 'nl.wikipedia.org/wiki/Nootwaarde' },
+
+    { id: 'p47', vak: 'rek', g: 6, m: 3, v: 'Een rechthoek is 8 cm lang en heeft een oppervlakte van 24 cm². Hoe groot is de omtrek?',
+      a: ['11 cm', '22 cm', '24 cm', '32 cm'], k: 1,
+      w: '24 gedeeld door 8 is 3, dus hij is 3 cm breed. De omtrek is de hele rand: 8 + 3 + 8 + 3 = 22 cm.',
+      b: 'Nagerekend' },
+    { id: 'p48', vak: 'eng', g: 6, m: 3, v: 'Hoe schrijf je ‘eekhoorn’ in het Engels?',
+      a: ['Squirel', 'Squirrel', 'Squirrle', 'Sqwirrel'], k: 1,
+      w: 'Squirrel komt via het Frans van een Grieks woord dat ‘schaduwstaart’ betekent: een eekhoorn kan in de schaduw van zijn eigen staart zitten.',
+      b: 'Etymonline, squirrel' },
+    { id: 'p49', vak: 'taal', g: 6, m: 2, v: 'Wat is het meervoud van ‘lid’ (van een club)?',
+      a: ['Lids', 'Lidden', 'Leden', 'Liden'], k: 2,
+      w: 'Bij een paar woorden verandert de klinker in het meervoud: lid en leden, schip en schepen, stad en steden.',
+      b: 'Woordenlijst Nederlandse Taal (woordenlijst.org): lid, schip, stad' },
+    { id: 'p50', vak: 'verk', g: 6, m: 2, p: 'b1', v: 'Wat betekent een geel, ruitvormig bord met een witte rand?',
+      a: ['Let op: gevaarlijk kruispunt', 'Je rijdt op een voorrangsweg', 'Einde van de voorrangsweg', 'Hier mag je niet inhalen'], k: 1,
+      w: 'Op een voorrangsweg heb jij voorrang op elke kruising, tot je hetzelfde bord ziet met zwarte strepen erdoor: einde voorrangsweg.',
+      b: 'RVV 1990, bijlage 1, borden B1 en B2; VVN, Verkeersborden' },
+    { id: 'p51', vak: 'muz', g: 6, m: 2, v: 'Wie schilderde ‘Het meisje met de parel’?',
+      a: ['Rembrandt', 'Johannes Vermeer', 'Vincent van Gogh', 'Frans Hals'], k: 1,
+      w: 'Vermeer schilderde het rond 1665 in Delft. Het hangt in het Mauritshuis in Den Haag. Het is geen portret van een echt meisje, maar een ‘tronie’: een fantasiegezicht.',
+      b: 'Mauritshuis, Meisje met de parel' },
+
+    { id: 'p52', vak: 'natuur', g: 7, m: 3, v: 'Welke planeet is het heetst?',
+      a: ['Mercurius', 'Venus', 'Mars', 'Jupiter'], k: 1,
+      w: 'Mercurius staat dichter bij de zon, maar Venus is heter: meer dan 460 graden. Haar dikke wolken houden de warmte vast, als een deken. Op Mercurius wordt het ’s nachts juist ijskoud.',
+      b: 'NASA Science, Venus; nl.wikipedia.org/wiki/Venus_(planeet)' },
+    { id: 'p53', vak: 'gesch', g: 7, m: 2, v: 'Welke rivier was in Nederland de grens van het Romeinse Rijk?',
+      a: ['De Maas', 'De IJssel', 'De Rijn', 'De Schelde'], k: 2,
+      w: 'Langs de Rijn bouwden de Romeinen forten en wachttorens: de limes. Utrecht begon als zo’n fort. Sinds 2021 staat de limes op de Werelderfgoedlijst.',
+      b: 'Canon van Nederland, venster De Romeinse limes; UNESCO, Lower German Limes (2021)' },
+
+    { id: 'p54', vak: 'topo', g: 8, m: 3, v: 'Welk land grenst NIET aan Duitsland?',
+      a: ['Oostenrijk', 'Tsjechië', 'Hongarije', 'Luxemburg'], k: 2,
+      w: 'Duitsland heeft negen buurlanden: Nederland, België, Luxemburg, Frankrijk, Zwitserland, Oostenrijk, Tsjechië, Polen en Denemarken.',
+      b: 'nl.wikipedia.org/wiki/Duitsland' },
+    { id: 'p55', vak: 'natuur', g: 8, m: 3, v: 'Bij hoeveel graden kookt water op de top van de Mount Everest?',
+      a: ['Ongeveer 70 graden', 'Ongeveer 85 graden', 'Precies 100 graden', 'Ongeveer 120 graden'], k: 0,
+      w: 'Hoog in de bergen is de luchtdruk lager, en dan kookt water al bij een lagere temperatuur. Op de top van de Everest is dat ongeveer 70 graden: niet heet genoeg om een ei hard te koken.',
+      b: 'nl.wikipedia.org/wiki/Kookpunt' },
+    { id: 'p56', vak: 'eng', g: 8, m: 2, v: 'Welke zin is goed?',
+      a: ['He don’t like apples.', 'He doesn’t likes apples.', 'He doesn’t like apples.', 'He not like apples.'], k: 2,
+      w: 'Bij he, she en it gebruik je ‘doesn’t’, en dan krijgt het werkwoord géén -s meer: he likes, maar he doesn’t like.',
+      b: 'Cambridge Dictionary, Grammar: present simple, negatives' },
+
+    { id: 'p57', vak: 'topo', g: 8, m: 3, e: 1, v: 'Wat is de hoofdstad van Australië?',
+      a: ['Sydney', 'Melbourne', 'Canberra', 'Perth'], k: 2,
+      w: 'Sydney en Melbourne wilden allebei de hoofdstad zijn. Daarom werd er tussen die twee steden een nieuwe stad gebouwd: Canberra. Het parlement zit er sinds 1927.',
+      b: 'nl.wikipedia.org/wiki/Canberra' },
+    { id: 'p58', vak: 'natuur', g: 8, m: 3, e: 1, v: 'Hoe lang doet het licht van de zon erover om de aarde te bereiken?',
+      a: ['Ongeveer 8 seconden', 'Ongeveer 8 minuten', 'Ongeveer 8 uur', 'Het is er meteen'], k: 1,
+      w: 'Licht reist 300.000 kilometer per seconde, maar de zon staat 150 miljoen kilometer ver weg. Als de zon zou uitgaan, zie je dat dus pas ruim 8 minuten later.',
+      b: 'nl.wikipedia.org/wiki/Zon; nagerekend: 150.000.000 / 300.000 = 500 seconden' },
+
     { id: 'p31', vak: 'rek', g: 8, m: 3, e: 1, v: 'Welke breuk is het grootst?',
       a: ['5/8', '3/5', '2/3', '7/12'], k: 2,
       w: 'Reken ze om naar kommagetallen: 5/8 = 0,625, 3/5 = 0,6, 2/3 ≈ 0,667 en 7/12 ≈ 0,583.',
@@ -2044,13 +2213,13 @@ const QM = (() => {
   function schud(lijst, r) { const l = lijst.slice(); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; }
 
   // ---- hoe vaak heeft een kind het goed? Uit zijn cijfer voor het vak, de groep en de moeilijkheid.
-  // Een 9 in groep 3 is ongeveer 92% goed, in groep 8 nog 80%; een 5 in groep 8 ongeveer 35%.
-  const P3 = { 5: 0.60, 6: 0.68, 7: 0.76, 8: 0.84, 9: 0.92 };
-  const DAAL = { 5: 0.05, 6: 0.045, 7: 0.04, 8: 0.032, 9: 0.024 };
+  // Een 9 in groep 3 is ongeveer 87% goed, in groep 8 nog 75% (een moeilijke vraag 68%); een 5 in groep 8 ongeveer 33%.
+  const P3 = { 5: 0.55, 6: 0.63, 7: 0.71, 8: 0.79, 9: 0.87 };
+  const DAAL = { 5: 0.045, 6: 0.04, 7: 0.035, 8: 0.03, 9: 0.025 };
   function kansGoed(kindId, q) {
     const kind = KIND[kindId]; if (!kind || !q) return 0;
     const c = Math.max(5, Math.min(9, kind.r[q.vak] || 6));
-    let p = P3[c] - (q.g - 3) * DAAL[c] - ((q.m || 2) - 2) * 0.05;
+    let p = P3[c] - (q.g - 3) * DAAL[c] - ((q.m || 2) - 2) * 0.07;
     return Math.max(0.15, Math.min(0.97, p));
   }
   // het antwoord van een kind: ligt vast per show (zaadje), kind en vraag
@@ -2061,7 +2230,7 @@ const QM = (() => {
     return fout[Math.floor(r() * fout.length)];
   }
   // hoe zeker het kind klinkt (hangt af van zijn cijfer, niet van of het goed is: dat zou valsspelen zijn)
-  function zekerheid(kindId, q) { const p = kansGoed(kindId, q); return p >= 0.8 ? 2 : p >= 0.6 ? 1 : 0; }
+  function zekerheid(kindId, q) { const p = kansGoed(kindId, q); return p >= 0.75 ? 2 : p >= 0.55 ? 1 : 0; }
 
   // ---- een nieuwe show
   // opties.feest: 'sint', 'kerst' of 'oud': dan mogen de feestvragen van dat feest meedoen
@@ -2070,10 +2239,13 @@ const QM = (() => {
     const r = rng(zaad + '|bord');
     const bord = [];
     for (let g = 3; g <= 8; g++) {
-      const pot = schud(VRAGEN.filter(q => q.g === g && !q.e && (!q.f || q.f === opties.feest)), r);
-      const een = pot[0];
-      const twee = pot.find(q => q !== een && q.vak !== een.vak) || pot[1];
-      bord.push([een.id, twee.id]);
+      // een feestvraag van nu gaat voor; daarna vier verschillende vakken (in een vaste, geschudde volgorde)
+      const pot = schud(VRAGEN.filter(q => q.g === g && !q.e && (!q.f || q.f === opties.feest)), r)
+        .sort((a, b) => (b.f ? 1 : 0) - (a.f ? 1 : 0));
+      const rij = [];
+      for (const q of pot) if (rij.length < PER_RIJ && !rij.some(x => x.vak === q.vak)) rij.push(q);
+      for (const q of pot) if (rij.length < PER_RIJ && !rij.includes(q)) rij.push(q);
+      bord.push(schud(rij, r).map(q => q.id));
     }
     const eindPot = VRAGEN.filter(q => q.e);
     const eind = eindPot[Math.floor(r() * eindPot.length)].id;
@@ -2081,7 +2253,8 @@ const QM = (() => {
       stap: 0, punten: 0, gedaan: [], hulp: { s: 0, o: 0, g: 0 }, spiek: null, huidig: null, fase: 'bord', einde: null };
   }
 
-  const rijNu = show => Math.min(5, Math.floor(show.stap / 2));
+  const PER_RIJ = 4, KIES = 2;   // vier vakjes per groep, twee kies je
+  const rijNu = show => Math.min(5, Math.floor(show.stap / KIES));
   const isGedaan = (show, id) => show.gedaan.some(x => x.q === id);
   // welke vakjes kun je nu kiezen?
   function open(show) {
@@ -2144,12 +2317,13 @@ const QM = (() => {
     return { q, k, goed, punten: show.punten };
   }
 
-  // het rijtje om te delen (zonder de vragen te verraden): per groep twee vakjes
+  // het rijtje om te delen (zonder de vragen te verraden): per groep de twee vakjes die je koos, op volgorde
   function rijtje(show) {
     const regels = [];
     for (let g = 0; g < 6; g++) {
-      const vak = show.bord[g].map(id => {
-        const d = show.gedaan.find(x => x.q === id);
+      const ds = show.gedaan.filter(x => !x.e && show.bord[g].includes(x.q));
+      const vak = [0, 1].map(i => {
+        const d = ds[i];
         return !d ? '⬜' : !d.goed ? '🟥' : d.h ? '🟨' : '🟩';
       }).join('');
       regels.push((g + 3) + ' ' + vak);
@@ -2162,7 +2336,7 @@ const QM = (() => {
   const SLEUTEL = 'rommelquiz-proef';
   function leegOpslag() { return { v: 1, n: 0, best: 0, dip: 0, st: {}, klas: '', inst: { geluid: 1, stem: 1, rustig: 0 }, bezig: null }; }
   function geldigeShow(s) {
-    return !!(s && typeof s === 'object' && Array.isArray(s.bord) && s.bord.length === 6 && s.bord.every(r => Array.isArray(r) && r.length === 2 && r.every(id => VRAAG[id]))
+    return !!(s && typeof s === 'object' && Array.isArray(s.bord) && s.bord.length === 6 && s.bord.every(r => Array.isArray(r) && r.length >= KIES && r.length <= PER_RIJ && r.every(id => VRAAG[id]))
       && VRAAG[s.eind] && Array.isArray(s.gedaan) && typeof s.stap === 'number' && s.stap >= 0 && s.stap <= 12 && KIND[s.klas] && s.hulp && typeof s.fase === 'string');
   }
   function leesOpslag(tekst) {
@@ -2193,7 +2367,7 @@ const QM = (() => {
 
   return { VAKKEN, VAK_IDS, VRAGEN, VRAAG, LADDER, VEILIG, EIND_BONUS, EIND_TIJD, KLAS, KIND, hash, rng, schud,
     kansGoed, kindAntwoord, zekerheid, nieuweShow, rijNu, open, kies, spiek, overschrijf, antwoord, door, stop, startEind, eindAntwoord,
-    groepVanStap, veiligeStand, rijtje, SLEUTEL, leegOpslag, leesOpslag, geldigeShow, telAntwoord, klaarMetShow, cijfer };
+    groepVanStap, veiligeStand, rijtje, PER_RIJ, KIES, SLEUTEL, leegOpslag, leesOpslag, geldigeShow, telAntwoord, klaarMetShow, cijfer };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = QM;
 // ==== MOTOR eind
@@ -2224,10 +2398,10 @@ const ZINNEN = {
     yusuf: ['Yusuf, de verkeersbrigadier! Je hesje glimt mooi in het licht.', 'Yusuf kent elk verkeersbord. Ook die van de gymzaal.'],
   },
   bord: [
-    'Kies maar een vakje. Je mag zelf weten welke eerst.',
-    'Welk vak wordt het? Ik heb ze allebei geoefend. Een beetje.',
+    'Vier vakken, en jij kiest er twee. Ik zou het weten. Denk ik.',
+    'Welk vak wordt het? Ik heb ze allemaal geoefend. Een beetje.',
     'Het bord is van jou. Kies wijs, of kies wat je leuk vindt.',
-    'Twee vakjes, één groep. Wat durf je aan?',
+    'Vier vakjes, één groep. Wat durf je aan?',
     'Neem je tijd. De klok tikt hier nog niet.',
   ],
   groep: {
@@ -2338,31 +2512,78 @@ const ZINNEN = {
 // ==== ZINNEN eind
 
 // ==== GELUID begin
-// Alle geluiden zelf gemaakt met de Web Audio API (geen bestanden): de tune, de schoolbel, de buzzer, goed en fout, applaus,
-// 'oooh' van het publiek, een tikkende klok, een roffel, een fanfare, en de brabbelstem van Hans (klanken zonder echte woorden).
+// Alle geluiden zelf gemaakt met de Web Audio API (geen bestanden). Alles gaat door één mengtafel: een galm van een tv-studio
+// (een zaal van ruim twee seconden), een beetje warmte in de lage tonen, een compressor en een begrenzer (zodat het nooit kraakt).
+// De instrumenten: koper (twee zaagtanden met een filter dat opengaat), een klokkenspel, een bas, drums en pauken.
+// Daarmee: de tune, de schoolbel, de buzzer, goed en fout, applaus in stereo, 'oooh' van het publiek, een tikkende klok,
+// een roffel, een fanfare, en de brabbelstem van Hans (klanken zonder echte woorden).
 const GELUID = (() => {
   'use strict';
-  let ctx = null, uit = null, aan = true, stemAan = true;
-  function maak() {
-    if (ctx) return ctx;
-    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
-    try { ctx = new AC(); } catch (e) { return null; }
-    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.connect(ctx.destination);
-    uit = ctx.createGain(); uit.gain.value = 0.8; uit.connect(comp);
+  let ctx = null, uit = null, galm = null, aan = true, stemAan = true, proef = false;
+  function maak(eigen) {
+    if (ctx && !eigen) return ctx;
+    if (eigen) { ctx = eigen; proef = true; }
+    else {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+      try { ctx = new AC(); } catch (e) { return null; }
+    }
+    // de mengtafel: droog en galm → warmte → compressor → begrenzer → luidsprekers
+    const grens = ctx.createDynamicsCompressor(); grens.threshold.value = -2.5; grens.knee.value = 0; grens.ratio.value = 20; grens.attack.value = 0.002; grens.release.value = 0.1; grens.connect(ctx.destination);
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.knee.value = 10; comp.ratio.value = 2.5; comp.attack.value = 0.012; comp.release.value = 0.25; comp.connect(grens);
+    const warm = ctx.createBiquadFilter(); warm.type = 'lowshelf'; warm.frequency.value = 170; warm.gain.value = 3.5; warm.connect(comp);
+    uit = ctx.createGain(); uit.gain.value = 0.8; uit.connect(warm);
+    // de galm: eerst een paar centimeter stilte (de muren zijn even ver weg), zonder de laagste tonen (anders wordt het modderig)
+    galm = ctx.createGain();
+    const pre = ctx.createDelay(0.2); pre.delayTime.value = 0.028;
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 220;
+    const conv = ctx.createConvolver(); conv.buffer = zaal(2.4, 2.8);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5600;
+    const terug = ctx.createGain(); terug.gain.value = 0.6;
+    galm.connect(pre); pre.connect(hp); hp.connect(conv); conv.connect(lp); lp.connect(terug); terug.connect(warm);
     return ctx;
   }
+  // de nagalm van de zaal: ruis die uitsterft en steeds doffer wordt, links en rechts net anders
+  function zaal(duur, verval) {
+    const sr = ctx.sampleRate, n = Math.floor(sr * duur), b = ctx.createBuffer(2, n, sr);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = b.getChannelData(ch); let y = 0;
+      for (let i = 0; i < n; i++) {
+        const t = i / n, a = 0.9 - 0.78 * t;
+        y += a * ((Math.random() * 2 - 1) - y);
+        d[i] = y * Math.pow(1 - t, verval) * (i < sr * 0.006 ? i / (sr * 0.006) : 1);
+      }
+      // een paar vroege weerkaatsingen (de vloer, de muren, het plafond)
+      [0.011, 0.019, 0.027, 0.041].forEach((s, j) => { const i = Math.floor(sr * (s + ch * 0.003)); if (i < n) d[i] += (0.5 - j * 0.09) * (j % 2 ? -1 : 1); });
+    }
+    return b;
+  }
   // pas na een tik of toets mag er geluid komen
-  function wakker() { const c = maak(); if (c && c.state === 'suspended') c.resume().catch(() => {}); return c; }
-  ['pointerdown', 'keydown', 'touchend'].forEach(e => addEventListener(e, wakker, { capture: true, passive: true }));
-  document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend().catch(() => {}); else if (aan) ctx.resume().catch(() => {}); });
-  const klaar = () => aan && ctx && ctx.state === 'running';
+  function wakker() { const c = maak(); if (c && c.state === 'suspended' && !proef) c.resume().catch(() => {}); return c; }
+  ['pointerdown', 'keydown', 'touchend'].forEach(e => addEventListener(e, () => { if (!proef) wakker(); }, { capture: true, passive: true }));
+  document.addEventListener('visibilitychange', () => { if (!ctx || proef) return; if (document.hidden) ctx.suspend().catch(() => {}); else if (aan) ctx.resume().catch(() => {}); });
+  const klaar = () => proef || (aan && ctx && ctx.state === 'running');
 
+  // ---- een uitgang: links of rechts in de studio (pan), en hoeveel galm (nat)
+  function kanaal(pan, nat, vol) {
+    const g = ctx.createGain(); g.gain.value = vol == null ? 1 : vol;
+    let n = g;
+    if (pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; g.connect(p); n = p; }
+    n.connect(uit);
+    if (nat) { const s = ctx.createGain(); s.gain.value = nat; n.connect(s); s.connect(galm); }
+    return g;
+  }
+  function omhulsel(g, t0, duur, v, a, los) {
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + (a || 0.008));
+    g.gain.setValueAtTime(v, Math.max(t0 + (a || 0.008), t0 + duur - (los || 0.05)));
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + duur);
+  }
+  // een eenvoudige toon (voor tikjes en piepjes)
   function toon(f, t0, duur, o) {
     o = o || {};
     const o1 = ctx.createOscillator(), g = ctx.createGain();
     o1.type = o.type || 'triangle'; o1.frequency.setValueAtTime(f, t0);
     if (o.glij) o1.frequency.exponentialRampToValueAtTime(o.glij, t0 + duur);
-    const v = o.vol || 0.18, a = o.aan || 0.008;
+    const v = o.vol || 0.18, a = o.aan || 0.006;
     g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + a); g.gain.exponentialRampToValueAtTime(0.0001, t0 + duur);
     let n = o1; if (o.filter) { const fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = o.filter; o1.connect(fl); n = fl; }
     n.connect(g); g.connect(o.naar || uit); o1.start(t0); o1.stop(t0 + duur + 0.05);
@@ -2378,125 +2599,245 @@ const GELUID = (() => {
   }
   const N = n => 440 * Math.pow(2, (n - 69) / 12);
 
-  // ---- de tune van de show: een vrolijke fanfare met trom en een klokkenspel
+  // ---- de instrumenten
+  // koper: twee zaagtanden die net niet gelijk staan, een vierkant een octaaf lager, en een filter dat bij de aanzet opengaat
+  function koper(n, t0, duur, vol, naar) {
+    const f = N(n), g = ctx.createGain(), fl = ctx.createBiquadFilter();
+    fl.type = 'lowpass'; fl.Q.value = 2.2;
+    fl.frequency.setValueAtTime(f * 1.2, t0); fl.frequency.exponentialRampToValueAtTime(Math.min(9000, f * 7), t0 + 0.05); fl.frequency.exponentialRampToValueAtTime(Math.min(7000, f * 3.6), t0 + 0.25);
+    fl.connect(g); g.connect(naar);
+    omhulsel(g, t0, duur, vol, 0.03, 0.1);
+    [[-8, 'sawtooth', 1], [8, 'sawtooth', 1], [0, 'square', 0.4]].forEach(([d, type, m]) => {
+      const o = ctx.createOscillator(); o.type = type; o.frequency.value = type === 'square' ? f / 2 : f; o.detune.value = d;
+      const v = ctx.createGain(); v.gain.value = m * 0.5; o.connect(v); v.connect(fl);
+      if (duur > 0.45) { const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 5.4; lg.gain.setValueAtTime(0, t0); lg.gain.linearRampToValueAtTime(7, t0 + duur); lfo.connect(lg); lg.connect(o.detune); lfo.start(t0); lfo.stop(t0 + duur + 0.1); }
+      o.start(t0); o.stop(t0 + duur + 0.1);
+    });
+  }
+  function akkoord(noten, t0, duur, vol, naar) { noten.forEach(n => koper(n, t0, duur, vol / Math.sqrt(noten.length), naar)); }
+  // klokkenspel: een metalen staafje met boventonen die snel uitsterven
+  function klokje(n, t0, vol, naar) {
+    const f = N(n);
+    [[1, 1, 1.4], [2.76, 0.32, 0.5], [5.4, 0.14, 0.22], [8.9, 0.05, 0.1]].forEach(([m, v, d]) => { if (f * m < ctx.sampleRate * 0.45) toon(f * m, t0, d, { type: 'sine', vol: vol * v, aan: 0.002, naar }); });
+  }
+  function bas(n, t0, duur, vol, naar) {
+    const f = N(n), g = ctx.createGain(), fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.setValueAtTime(900, t0); fl.frequency.exponentialRampToValueAtTime(300, t0 + duur);
+    fl.connect(g); g.connect(naar); omhulsel(g, t0, duur, vol, 0.006, 0.08);
+    [['sine', 1], ['sawtooth', 0.35]].forEach(([type, m]) => { const o = ctx.createOscillator(), v = ctx.createGain(); o.type = type; o.frequency.value = f; v.gain.value = m; o.connect(v); v.connect(fl); o.start(t0); o.stop(t0 + duur + 0.05); });
+  }
+  // drums
+  function kick(t0, vol, naar) {
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine';
+    o.frequency.setValueAtTime(150, t0); o.frequency.exponentialRampToValueAtTime(46, t0 + 0.12);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.38);
+    o.connect(g); g.connect(naar); o.start(t0); o.stop(t0 + 0.42);
+    sis(t0, 0.02, { f: 3500, q: 0.7, vol: vol * 0.25, naar });
+  }
+  function snare(t0, vol, naar) {
+    sis(t0, 0.19, { f: 2600, q: 0.6, vol: vol * 0.7, naar }); sis(t0, 0.12, { type: 'highpass', f: 6000, vol: vol * 0.35, naar });
+    toon(190, t0, 0.09, { type: 'triangle', vol: vol * 0.6, glij: 150, naar });
+  }
+  function hihat(t0, vol, naar) { sis(t0, 0.05, { type: 'highpass', f: 8000, vol, naar }); }
+  function bekken(t0, vol, duur, naar) { sis(t0, duur || 1.6, { type: 'highpass', f: 5200, vol, aan: 0.003, naar }); sis(t0, (duur || 1.6) * 0.5, { f: 3200, q: 0.5, vol: vol * 0.5, naar }); }
+  function pauk(n, t0, vol, naar, duur) {
+    const f = N(n), o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine';
+    o.frequency.setValueAtTime(f * 1.04, t0); o.frequency.exponentialRampToValueAtTime(f, t0 + 0.08);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t0 + (duur || 1.1));
+    o.connect(g); g.connect(naar); o.start(t0); o.stop(t0 + (duur || 1.1) + 0.05);
+    toon(f * 1.5, t0, 0.35, { type: 'sine', vol: vol * 0.25, naar }); sis(t0, 0.05, { f: 900, q: 0.8, vol: vol * 0.35, naar });
+  }
+
+  // ---- de tune van de show: koper, klokkenspel, bas en drums, en een bekken aan het eind
   function tune(soort) {
-    if (!klaar()) return; const t = ctx.currentTime + 0.03;
+    if (!klaar()) return; const t = ctx.currentTime + 0.04;
+    const band = kanaal(0, 0.28, 0.45), mel = kanaal(0.12, 0.3, 0.45), kl = kanaal(-0.25, 0.4, 0.65), dr = kanaal(0, 0.16, 0.5);
     if (soort === 'kort') {
-      [[72, 0], [76, 0.1], [79, 0.2], [84, 0.32]].forEach(([n, d]) => { toon(N(n), t + d, 0.22, { type: 'square', vol: 0.07, filter: 2600 }); toon(N(n + 12), t + d, 0.3, { type: 'sine', vol: 0.05 }); });
-      sis(t + 0.32, 0.4, { f: 6000, vol: 0.06, type: 'highpass' }); return;
+      akkoord([60, 64, 67, 72], t, 0.16, 0.22, band); akkoord([65, 69, 72, 77], t + 0.18, 0.16, 0.22, band); akkoord([67, 71, 74, 79], t + 0.36, 0.7, 0.26, band);
+      bas(36, t, 0.15, 0.32, dr); bas(41, t + 0.18, 0.15, 0.32, dr); bas(43, t + 0.36, 0.7, 0.36, dr);
+      kick(t, 0.5, dr); kick(t + 0.36, 0.55, dr); bekken(t + 0.36, 0.08, 1.4, dr);
+      [79, 83, 86, 91].forEach((n, i) => klokje(n, t + 0.36 + i * 0.06, 0.09, kl));
+      return;
     }
-    const mel = [[67, 0, 0.18], [72, 0.2, 0.18], [76, 0.4, 0.18], [79, 0.6, 0.36], [76, 1.0, 0.18], [79, 1.2, 0.6], [81, 1.9, 0.18], [79, 2.1, 0.18], [77, 2.3, 0.18], [76, 2.5, 0.18], [74, 2.7, 0.18], [72, 2.9, 0.8]];
-    mel.forEach(([n, d, l]) => { toon(N(n), t + d, l + 0.06, { type: 'square', vol: 0.07, filter: 3000 }); toon(N(n - 12), t + d, l + 0.06, { type: 'sawtooth', vol: 0.03, filter: 1500 }); });
-    [[48, 0], [55, 0.6], [53, 1.2], [55, 1.9], [48, 2.9]].forEach(([n, d]) => toon(N(n), t + d, 0.5, { type: 'triangle', vol: 0.12 }));
-    for (let i = 0; i < 8; i++) { toon(80, t + i * 0.4, 0.15, { type: 'sine', vol: 0.18, glij: 45 }); if (i % 2) sis(t + i * 0.4, 0.12, { f: 2500, vol: 0.07 }); }
-    sis(t + 2.9, 1.0, { f: 7000, vol: 0.06, type: 'highpass' });
-    [84, 88, 91, 96].forEach((n, i) => toon(N(n), t + 2.9 + i * 0.06, 0.9, { type: 'sine', vol: 0.04 }));
+    const m = [[67, 0, 0.18], [72, 0.2, 0.18], [76, 0.4, 0.18], [79, 0.6, 0.36], [76, 1.0, 0.18], [79, 1.2, 0.6], [81, 1.9, 0.18], [79, 2.1, 0.18], [77, 2.3, 0.18], [76, 2.5, 0.18], [74, 2.7, 0.18], [72, 2.9, 1.1]];
+    m.forEach(([n, d, l]) => { koper(n, t + d, l + 0.05, 0.12, mel); klokje(n + 12, t + d, 0.05, kl); });
+    // akkoorden, bas en drums
+    [[[60, 64, 67], 0.6, 0.35], [[60, 64, 67], 1.2, 0.6], [[65, 69, 72], 1.9, 0.5], [[67, 71, 74, 77], 2.5, 0.35], [[60, 64, 67, 72], 2.9, 1.3]].forEach(([a, d, l]) => akkoord(a.map(x => x - 12), t + d, l, 0.15, band));
+    [[36, 0, 0.25], [43, 0.6, 0.3], [36, 1.2, 0.5], [41, 1.9, 0.5], [43, 2.5, 0.35], [36, 2.9, 1.2]].forEach(([n, d, l]) => bas(n, t + d, l, 0.36, dr));
+    [0, 0.6, 1.2, 1.9, 2.5, 2.9].forEach(d => kick(t + d, 0.55, dr));
+    [0.9, 1.55, 2.2, 2.7, 2.8].forEach((d, i) => snare(t + d, i > 2 ? 0.16 : 0.22, dr));
+    for (let i = 0; i < 19; i++) hihat(t + i * 0.15, i % 2 ? 0.035 : 0.05, dr);
+    bekken(t + 2.9, 0.11, 2, dr);
+    [84, 88, 91, 96].forEach((n, i) => klokje(n, t + 2.9 + i * 0.07, 0.07, kl));
   }
-  // ---- de schoolbel: een rij snelle slagjes op een metalen bel
+  // ---- de schoolbel: een rij snelle slagjes op een metalen bel, met de galm van de gang
   function bel(duur) {
-    if (!klaar()) return; const t = ctx.currentTime + 0.02, d = duur || 1.1;
-    for (let i = 0; i < d * 24; i++) { const ti = t + i / 24; [1, 2.76, 5.4].forEach((m, j) => toon(1250 * m, ti, 0.07, { type: 'sine', vol: [0.06, 0.025, 0.012][j] * (1 - i / (d * 30)) })); }
+    if (!klaar()) return; const t = ctx.currentTime + 0.02, d = duur || 1.1, k = kanaal(-0.35, 0.55, 1);
+    for (let i = 0; i < d * 24; i++) { const ti = t + i / 24, s = 1 - i / (d * 30); [[1, 0.1], [2.76, 0.042], [5.4, 0.02], [8.1, 0.01]].forEach(([m, v]) => toon(1180 * m, ti, 0.09, { type: 'sine', vol: v * s, aan: 0.002, naar: k })); }
   }
-  function klik() { if (!klaar()) return; const t = ctx.currentTime; toon(880, t, 0.06, { type: 'square', vol: 0.04, filter: 3000 }); }
-  function kies() { if (!klaar()) return; const t = ctx.currentTime; toon(660, t, 0.08, { type: 'square', vol: 0.05, filter: 2500 }); toon(990, t + 0.06, 0.1, { type: 'square', vol: 0.05, filter: 2500 }); }
-  function buzzer() { if (!klaar()) return; const t = ctx.currentTime; toon(180, t, 0.3, { type: 'sawtooth', vol: 0.1, filter: 1600 }); toon(182, t, 0.3, { type: 'square', vol: 0.05, filter: 1200 }); }
+  function klik() { if (!klaar()) return; const t = ctx.currentTime, k = kanaal(0, 0.1, 1); toon(1400, t, 0.05, { type: 'sine', vol: 0.06, glij: 900, naar: k }); }
+  // een vakje of knop kiezen: een zacht 'bloep' omhoog
+  function kies() {
+    if (!klaar()) return; const t = ctx.currentTime, k = kanaal(0, 0.22, 1);
+    toon(520, t, 0.16, { type: 'sine', vol: 0.12, glij: 980, naar: k }); toon(1040, t + 0.05, 0.14, { type: 'sine', vol: 0.04, glij: 1500, naar: k });
+    klokje(84, t + 0.06, 0.04, k);
+  }
+  // de buzzer: een dikke, brommende toon (met een klikje van de knop)
+  let schuur = null;
+  function buzzer() {
+    if (!klaar()) return; const t = ctx.currentTime + 0.01, k = kanaal(0, 0.18, 0.75);
+    if (!schuur) { schuur = ctx.createWaveShaper(); const c = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 512 - 1; c[i] = Math.tanh(x * 2.4); } schuur.curve = c; }
+    const fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = 2400; const g = ctx.createGain(); omhulsel(g, t, 0.5, 0.2, 0.01, 0.08);
+    const ws = ctx.createWaveShaper(); ws.curve = schuur.curve; ws.connect(fl); fl.connect(g); g.connect(k);
+    [[110, 'sawtooth', -10], [110, 'sawtooth', 12], [220, 'square', 0]].forEach(([f, type, d]) => { const o = ctx.createOscillator(), v = ctx.createGain(); o.type = type; o.frequency.value = f; o.detune.value = d; v.gain.value = 0.35; o.connect(v); v.connect(ws); o.start(t); o.stop(t + 0.55); });
+    sis(t - 0.01, 0.03, { f: 2000, q: 1, vol: 0.12, naar: k }); kick(t, 0.25, k);
+  }
+  // goed: een vrolijke loop omhoog op koper, een akkoord, en het klokkenspel erbovenop
   function goed() {
-    if (!klaar()) return; const t = ctx.currentTime + 0.02;
-    [72, 76, 79, 84].forEach((n, i) => toon(N(n), t + i * 0.07, 0.35, { type: 'square', vol: 0.06, filter: 3500 }));
-    [96, 100].forEach((n, i) => toon(N(n), t + 0.3 + i * 0.05, 0.6, { type: 'sine', vol: 0.05 }));
+    if (!klaar()) return; const t = ctx.currentTime + 0.02, b = kanaal(0, 0.3, 0.45), kl = kanaal(0.3, 0.45, 0.65), dr = kanaal(0, 0.15, 0.5);
+    [72, 76, 79].forEach((n, i) => koper(n, t + i * 0.075, 0.13, 0.15, b));
+    akkoord([72, 76, 79, 84], t + 0.23, 0.75, 0.21, b); bas(48, t + 0.23, 0.7, 0.34, dr); kick(t + 0.23, 0.45, dr);
+    bekken(t + 0.23, 0.06, 1.2, dr);
+    [91, 96, 100, 103].forEach((n, i) => klokje(n, t + 0.3 + i * 0.06, 0.07, kl));
   }
+  // fout: een trombone die zakt en wauwelt, met een doffe trom
   function fout() {
-    if (!klaar()) return; const t = ctx.currentTime + 0.02;
-    toon(330, t, 0.75, { type: 'sawtooth', vol: 0.08, filter: 1400, glij: 110 });
-    toon(220, t + 0.05, 0.7, { type: 'square', vol: 0.04, filter: 900, glij: 80 });
+    if (!klaar()) return; const t = ctx.currentTime + 0.02, k = kanaal(-0.08, 0.32, 0.7);
+    const noten = [[58, 0, 0.32], [57, 0.34, 0.32], [56, 0.68, 0.32], [55, 1.02, 0.95]];
+    noten.forEach(([n, d, l], i) => {
+      const f = N(n - 12), g = ctx.createGain(), fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.Q.value = 6;
+      const t0 = t + d; fl.frequency.setValueAtTime(350, t0); fl.frequency.exponentialRampToValueAtTime(1300, t0 + 0.12); fl.frequency.exponentialRampToValueAtTime(420, t0 + l);
+      fl.connect(g); g.connect(k); omhulsel(g, t0, l, 0.2, 0.03, 0.12);
+      [-6, 6].forEach(dt => {
+        const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = dt; o.connect(fl);
+        if (i === 3) { const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 6; lg.gain.value = 30; lfo.connect(lg); lg.connect(o.detune); lfo.start(t0); lfo.stop(t0 + l + 0.1); o.frequency.setValueAtTime(f, t0 + 0.3); o.frequency.exponentialRampToValueAtTime(f * 0.94, t0 + l); }
+        o.start(t0); o.stop(t0 + l + 0.1);
+      });
+    });
+    pauk(40, t + 1.02, 0.4, k, 1.2);
   }
-  function gered() { if (!klaar()) return; const t = ctx.currentTime + 0.02; [67, 72, 79].forEach((n, i) => toon(N(n), t + i * 0.1, 0.4, { type: 'triangle', vol: 0.1 })); toon(N(91), t + 0.3, 0.8, { type: 'sine', vol: 0.05 }); }
-  // ---- applaus: honderden klappen van tientallen mensen, één keer uitgerekend
+  function gered() {
+    if (!klaar()) return; const t = ctx.currentTime + 0.02, k = kanaal(0.2, 0.45, 1), b = kanaal(0, 0.3, 1);
+    // een harp die snel omhoog gaat, en dan een opgelucht akkoord
+    [60, 64, 67, 72, 76, 79, 84, 88].forEach((n, i) => toon(N(n), t + i * 0.045, 0.6, { type: 'triangle', vol: 0.07, naar: k }));
+    akkoord([67, 72, 76], t + 0.38, 0.7, 0.2, b); klokje(91, t + 0.42, 0.06, k);
+  }
+  // ---- applaus: tachtig mensen die elk in hun eigen tempo klappen, links en rechts in de zaal
   let applausBuf = null;
   function maakApplaus() {
-    const sr = 22050, duur = 3.4, b = ctx.createBuffer(1, Math.floor(sr * duur), sr), d = b.getChannelData(0);
-    for (let p = 0; p < 46; p++) {
-      const tempo = 3 + Math.random() * 2.4, start = Math.random() * 0.4, stop = duur - 0.4 - Math.random() * 0.9;
-      const kl = 0.25 + Math.random() * 0.6, toonH = 0.35 + Math.random() * 0.5;
-      for (let ti = start; ti < stop; ti += 1 / tempo * (0.85 + Math.random() * 0.3)) {
-        const i0 = Math.floor(ti * sr), lengte = Math.floor(sr * 0.022); let a = 0, vorig = 0;
-        const sterk = kl * (ti < 0.4 ? ti / 0.4 : ti > stop - 0.5 ? Math.max(0, (stop - ti) / 0.5) : 1);
-        for (let k = 0; k < lengte && i0 + k < d.length; k++) { const r = Math.random() * 2 - 1; a = r - vorig * toonH; vorig = r; d[i0 + k] += a * sterk * Math.exp(-k / (lengte * 0.25)) * 0.09; }
+    const sr = 22050, duur = 3.6, b = ctx.createBuffer(2, Math.floor(sr * duur), sr), L = b.getChannelData(0), R = b.getChannelData(1);
+    for (let p = 0; p < 80; p++) {
+      const tempo = 3 + Math.random() * 2.6, start = Math.random() * 0.45, stop = duur - 0.4 - Math.random() * 1.1;
+      const kl = 0.2 + Math.random() * 0.6, holte = 0.25 + Math.random() * 0.6, pan = Math.random() * 2 - 1, ver = 0.5 + Math.random() * 0.5;
+      const gl = Math.cos((pan + 1) * Math.PI / 4) * ver, gr = Math.sin((pan + 1) * Math.PI / 4) * ver;
+      for (let ti = start; ti < stop; ti += 1 / tempo * (0.86 + Math.random() * 0.28)) {
+        const i0 = Math.floor(ti * sr), lengte = Math.floor(sr * (0.016 + Math.random() * 0.012)); let a = 0, vorig = 0;
+        const sterk = kl * (ti < 0.4 ? ti / 0.4 : ti > stop - 0.6 ? Math.max(0, (stop - ti) / 0.6) : 1);
+        for (let k = 0; k < lengte && i0 + k < L.length; k++) {
+          const r = Math.random() * 2 - 1; a = r - vorig * holte; vorig = r;
+          const s = a * sterk * Math.exp(-k / (lengte * 0.24)) * 0.075; L[i0 + k] += s * gl; R[i0 + k] += s * gr;
+        }
       }
     }
     return b;
   }
   function applaus(sterk) {
     if (!klaar()) return; if (!applausBuf) applausBuf = maakApplaus();
-    const s = ctx.createBufferSource(); s.buffer = applausBuf; const g = ctx.createGain(); g.gain.value = 0.55 * (sterk || 1);
-    const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 500; s.connect(f); f.connect(g); g.connect(uit); s.start();
-    if (sterk > 1.2) [0.3, 1.1].forEach(d => toon(1800, ctx.currentTime + d, 0.35, { type: 'sine', vol: 0.03, glij: 2600 }));
+    const s = ctx.createBufferSource(); s.buffer = applausBuf; s.playbackRate.value = 0.96 + Math.random() * 0.08;
+    const k = kanaal(0, 0.42, 2.4 * (sterk || 1));
+    const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 380; s.connect(f); f.connect(k); s.start();
+    if (sterk > 1.2) juichen(ctx.currentTime + 0.15, 1.8);
   }
-  // ---- 'oooh' van het publiek: stemmen die samen 'oe' zeggen en zakken
-  function oooh() {
-    if (!klaar()) return; const t = ctx.currentTime + 0.05;
-    const f1 = ctx.createBiquadFilter(); f1.type = 'bandpass'; f1.frequency.value = 380; f1.Q.value = 5;
-    const f2 = ctx.createBiquadFilter(); f2.type = 'bandpass'; f2.frequency.value = 900; f2.Q.value = 6;
-    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.18); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
-    f1.connect(g); f2.connect(g); g.connect(uit);
-    for (let i = 0; i < 9; i++) {
-      const o = ctx.createOscillator(); o.type = 'sawtooth'; const p = 150 + Math.random() * 150;
-      o.frequency.setValueAtTime(p * 1.1, t); o.frequency.exponentialRampToValueAtTime(p * 0.82, t + 1.3);
-      const v = ctx.createGain(); v.gain.value = 0.05; o.connect(v); v.connect(f1); v.connect(f2); o.start(t); o.stop(t + 1.5);
+  // juichen: veel stemmen die 'jeeej' roepen, ver weg in de zaal
+  function juichen(t, duur) {
+    const k = kanaal(0, 0.55, 1);
+    for (let i = 0; i < 10; i++) {
+      const t0 = t + Math.random() * 0.5, d = duur * (0.5 + Math.random() * 0.5), p = 260 + Math.random() * 260;
+      const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(p, t0); o.frequency.linearRampToValueAtTime(p * 1.18, t0 + 0.2); o.frequency.exponentialRampToValueAtTime(p * 0.85, t0 + d);
+      const f1 = ctx.createBiquadFilter(); f1.type = 'bandpass'; f1.frequency.value = 600; f1.Q.value = 4;
+      const f2 = ctx.createBiquadFilter(); f2.type = 'bandpass'; f2.frequency.value = 2100; f2.Q.value = 5;
+      const g = ctx.createGain(); omhulsel(g, t0, d, 0.05, 0.08, 0.3);
+      const pn = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+      o.connect(f1); o.connect(f2); f1.connect(g); f2.connect(g); if (pn) { pn.pan.value = Math.random() * 1.6 - 0.8; g.connect(pn); pn.connect(k); } else g.connect(k);
+      o.start(t0); o.stop(t0 + d + 0.05);
     }
   }
-  function juich() { if (!klaar()) return; applaus(1.4); const t = ctx.currentTime; [0.1, 0.5, 0.9].forEach(d => sis(t + d, 0.4, { f: 1400, q: 3, vol: 0.05 })); }
-  // ---- de klok: tik, tak
+  // ---- 'oooh' van het publiek: zestien stemmen die samen 'oe' zeggen en zakken, verspreid over de tribune
+  function oooh() {
+    if (!klaar()) return; const t = ctx.currentTime + 0.05, k = kanaal(0, 0.5, 1);
+    const f1 = ctx.createBiquadFilter(); f1.type = 'bandpass'; f1.frequency.setValueAtTime(520, t); f1.frequency.linearRampToValueAtTime(360, t + 1.2); f1.Q.value = 5;
+    const f2 = ctx.createBiquadFilter(); f2.type = 'bandpass'; f2.frequency.setValueAtTime(950, t); f2.frequency.linearRampToValueAtTime(760, t + 1.2); f2.Q.value = 6;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(2.2, t + 0.22); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
+    f1.connect(g); f2.connect(g); g.connect(k);
+    for (let i = 0; i < 16; i++) {
+      const o = ctx.createOscillator(); o.type = 'sawtooth'; const p = 110 + Math.random() * 170, t0 = t + Math.random() * 0.12;
+      o.frequency.setValueAtTime(p * 1.12, t0); o.frequency.exponentialRampToValueAtTime(p * 0.8, t0 + 1.4);
+      const v = ctx.createGain(); v.gain.value = 0.09; o.connect(v);
+      if (ctx.createStereoPanner) { const pn = ctx.createStereoPanner(); pn.pan.value = Math.random() * 1.6 - 0.8; v.connect(pn); pn.connect(f1); pn.connect(f2); } else { v.connect(f1); v.connect(f2); }
+      o.start(t0); o.stop(t0 + 1.65);
+    }
+  }
+  function juich() { if (!klaar()) return; applaus(1.4); }
+  // ---- de klok: een houten tik en tak
   let tikWissel = 0;
-  function tik() { if (!klaar()) return; const t = ctx.currentTime; tikWissel = 1 - tikWissel; toon(tikWissel ? 1500 : 1150, t, 0.04, { type: 'square', vol: 0.05, filter: 4000 }); sis(t, 0.03, { f: 4000, vol: 0.05 }); }
+  function tik() {
+    if (!klaar()) return; const t = ctx.currentTime, k = kanaal(0.3, 0.18, 2.2); tikWissel = 1 - tikWissel;
+    const f = tikWissel ? 1650 : 1250; toon(f, t, 0.1, { type: 'sine', vol: 0.24, aan: 0.001, naar: k }); toon(f * 2.4, t, 0.025, { type: 'sine', vol: 0.06, aan: 0.001, naar: k }); sis(t, 0.02, { f: 3000, q: 2, vol: 0.05, naar: k });
+  }
+  // de roffel: een snaredrum en pauken die aanzwellen, en dan een klap met een bekken
   function roffel(duur) {
-    if (!klaar()) return; const t = ctx.currentTime + 0.02, d = duur || 1.2;
-    for (let i = 0; i < d * 26; i++) sis(t + i / 26, 0.05, { f: 2200, q: 0.8, vol: 0.04 + 0.08 * i / (d * 26) });
-    toon(70, t + d, 0.4, { type: 'sine', vol: 0.25, glij: 40 }); sis(t + d, 0.6, { f: 5000, vol: 0.1, type: 'highpass' });
+    if (!klaar()) return; const t = ctx.currentTime + 0.02, d = duur || 1.2, k = kanaal(0, 0.3, 0.75);
+    for (let i = 0; i < d * 28; i++) { const s = 0.05 + 0.17 * i / (d * 28); sis(t + i / 28, 0.06, { f: 2400, q: 0.7, vol: s, naar: k }); if (i % 3 === 0) pauk(41, t + i / 28, s * 0.9, k, 0.25); }
+    kick(t + d, 0.6, k); pauk(41, t + d, 0.45, k, 1.3); bekken(t + d, 0.1, 1.6, k);
   }
   function fanfare() {
-    if (!klaar()) return; const t = ctx.currentTime + 0.03;
-    [[60, 0, 0.14], [60, 0.16, 0.14], [60, 0.32, 0.14], [65, 0.48, 0.5], [69, 1.0, 0.3], [72, 1.32, 0.9]].forEach(([n, d, l]) => {
-      [0, 4, 7].forEach((x, j) => toon(N(n + x + (j === 2 ? 0 : 0)), t + d, l + 0.08, { type: 'sawtooth', vol: 0.045, filter: 2400 }));
-    });
-    sis(t + 1.32, 1.2, { f: 7000, vol: 0.07, type: 'highpass' });
-    [96, 100, 103, 108].forEach((n, i) => toon(N(n), t + 1.32 + i * 0.07, 1.1, { type: 'sine', vol: 0.035 }));
+    if (!klaar()) return; const t = ctx.currentTime + 0.03, b = kanaal(0, 0.32, 0.45), kl = kanaal(0.3, 0.45, 0.65), dr = kanaal(0, 0.2, 0.5);
+    [[60, 0, 0.14], [60, 0.16, 0.14], [60, 0.32, 0.14], [65, 0.48, 0.5], [69, 1.0, 0.3], [72, 1.32, 1.3]].forEach(([n, d, l]) => akkoord([n, n + 4, n + 7], t + d, l + 0.06, 0.22, b));
+    [[41, 0], [41, 0.16], [41, 0.32], [45, 0.48], [48, 1.0], [36, 1.32]].forEach(([n, d]) => pauk(n, t + d, 0.38, dr, 0.8));
+    bas(36, t + 1.32, 1.3, 0.36, dr); kick(t + 1.32, 0.5, dr); bekken(t + 1.32, 0.12, 2.2, dr);
+    [96, 100, 103, 108].forEach((n, i) => klokje(n, t + 1.32 + i * 0.07, 0.06, kl));
   }
-  function envelop() { if (!klaar()) return; const t = ctx.currentTime; sis(t, 0.35, { f: 2800, q: 0.6, vol: 0.12, aan: 0.05 }); sis(t + 0.3, 0.25, { f: 4500, q: 0.8, vol: 0.08 }); }
+  function envelop() { if (!klaar()) return; const t = ctx.currentTime, k = kanaal(0.1, 0.25, 1); sis(t, 0.35, { f: 2800, q: 0.6, vol: 0.2, aan: 0.05, naar: k }); sis(t + 0.3, 0.25, { f: 4500, q: 0.8, vol: 0.14, naar: k }); }
 
-  // ---- de brabbelstem: lettergrepen met een toonhoogte en klinkers, zonder echte woorden
-  const KLINKER = { a: [800, 1200], e: [500, 1900], i: [320, 2300], o: [480, 900], u: [350, 1700], oe: [320, 800] };
-  const STEMMEN = { hans: { toon: 205, vol: 1, jodel: true }, toos: { toon: 250, vol: 0.9 }, kind: { toon: 340, vol: 0.8 } };
+  // ---- de brabbelstem: lettergrepen met een toonhoogte en klinkers, zonder echte woorden.
+  // Een stem heeft drie klankkleuren (formanten), een warme grondtoon en een beetje vibrato, en klinkt in de studio.
+  const KLINKER = { a: [800, 1200, 2600], e: [500, 1850, 2550], i: [320, 2250, 3000], o: [480, 880, 2500], u: [350, 1650, 2400], oe: [330, 820, 2350] };
+  const STEMMEN = { hans: { toon: 128, vol: 1.1, jodel: true, pan: 0.08 }, toos: { toon: 215, vol: 0.95, pan: 0.3 }, kind: { toon: 290, vol: 0.85, pan: -0.25 } };
   function brabbel(tekst, wie) {
     const lengte = Math.min(3.2, Math.max(0.5, (tekst || '').length * 0.045));
     if (!klaar() || !stemAan) return lengte;
-    const s = STEMMEN[wie] || STEMMEN.kind, t0 = ctx.currentTime + 0.02;
+    const s = STEMMEN[wie] || STEMMEN.kind, t0 = ctx.currentTime + 0.02, k = kanaal(s.pan, 0.2, s.vol);
     const n = Math.max(2, Math.round(lengte / 0.135));
     const sleutels = Object.keys(KLINKER);
     let t = t0;
     const vraag = /\?\s*$/.test(tekst || ''), uitroep = /!\s*$/.test(tekst || '');
     const jodel = s.jodel && uitroep && Math.random() < 0.3;
     for (let i = 0; i < n; i++) {
-      const d = 0.08 + Math.random() * 0.06;
-      let p = s.toon * (1 + (Math.random() - 0.5) * 0.18) * (1 - i / n * 0.15);
-      if (vraag && i >= n - 2) p *= 1.25; if (uitroep && i === n - 1) p *= 1.2;
-      if (jodel && i >= n - 4) p *= (i % 2 ? 1.7 : 1.05);
-      const k = KLINKER[sleutels[Math.floor(Math.random() * sleutels.length)]];
-      const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(p, t); o.frequency.linearRampToValueAtTime(p * (0.94 + Math.random() * 0.1), t + d);
-      const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.09 * s.vol, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-      const f1 = ctx.createBiquadFilter(); f1.type = 'bandpass'; f1.frequency.value = k[0]; f1.Q.value = 6;
-      const f2 = ctx.createBiquadFilter(); f2.type = 'bandpass'; f2.frequency.value = k[1]; f2.Q.value = 8;
-      o.connect(f1); o.connect(f2); f1.connect(g); f2.connect(g); g.connect(uit); o.start(t); o.stop(t + d + 0.03);
-      if (Math.random() < 0.55) sis(t - 0.012, 0.03, { f: 2500 + Math.random() * 3000, vol: 0.02 });
+      const d = 0.085 + Math.random() * 0.06;
+      let p = s.toon * (1 + (Math.random() - 0.5) * 0.2) * (1 - i / n * 0.12);
+      if (vraag && i >= n - 2) p *= 1.28; if (uitroep && i === n - 1) p *= 1.22;
+      if (jodel && i >= n - 4) p *= (i % 2 ? 1.75 : 1.05);
+      const kk = KLINKER[sleutels[Math.floor(Math.random() * sleutels.length)]];
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.018); g.gain.setValueAtTime(0.5, t + d * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 4200; lp.connect(g); g.connect(k);
+      const filters = kk.map((fr, j) => { const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = fr * (wie === 'hans' ? 0.94 : wie === 'kind' ? 1.12 : 1); f.Q.value = [5, 7, 9][j]; const v = ctx.createGain(); v.gain.value = [1, 0.7, 0.35][j]; f.connect(v); v.connect(lp); return f; });
+      const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(p, t); o.frequency.linearRampToValueAtTime(p * (0.93 + Math.random() * 0.12), t + d);
+      const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 5.5; lg.gain.value = 12; lfo.connect(lg); lg.connect(o.detune); lfo.start(t); lfo.stop(t + d + 0.03);
+      filters.forEach(f => o.connect(f));
+      // de grondtoon: warmte in de stem
+      const gt = ctx.createOscillator(), gv = ctx.createGain(); gt.type = 'sine'; gt.frequency.setValueAtTime(p, t); gt.frequency.linearRampToValueAtTime(p * 0.97, t + d); gv.gain.value = 0.22; gt.connect(gv); gv.connect(g);
+      o.start(t); o.stop(t + d + 0.03); gt.start(t); gt.stop(t + d + 0.03);
+      if (Math.random() < 0.55) sis(t - 0.012, 0.03, { f: 2500 + Math.random() * 3000, vol: 0.025, naar: k });
       t += d + 0.02 + Math.random() * 0.03;
       if (Math.random() < 0.12) t += 0.06;
     }
     return t - t0;
   }
   return {
-    zetAan(a) { aan = !!a; if (ctx) { if (aan) ctx.resume().catch(() => {}); else ctx.suspend().catch(() => {}); } },
+    zetAan(a) { aan = !!a; if (ctx && !proef) { if (aan) ctx.resume().catch(() => {}); else ctx.suspend().catch(() => {}); } },
     zetStem(a) { stemAan = !!a; },
     wakker, tune, bel, klik, kies, buzzer, goed, fout, gered, applaus, oooh, juich, tik, roffel, fanfare, envelop, brabbel,
+    // voor de tests: alles in een OfflineAudioContext afspelen (dan meten we hoe hard het is)
+    _proef(c) { ctx = null; applausBuf = null; ruisBuf = null; schuur = null; return maak(c); },
     get aan() { return aan; }, get stem() { return stemAan; },
   };
 })();
@@ -3122,18 +3463,21 @@ const STUDIO = (() => {
       g.font = '600 30px ' + F; g.fillStyle = lichter('#F2B23A', 0.3); g.fillText('1 + 1 = 2      a, e, i, o, u      N  O  Z  W', 512, 380);
       g.lineWidth = 4; g.beginPath(); g.moveTo(260, 236); g.lineTo(764, 236); g.stroke();
     } else if (s.soort === 'bord' || s.soort === 'klas') {
-      g.font = '600 36px ' + F; g.fillText(s.soort === 'klas' ? 'Kies je klasgenoot' : 'Kies een vakje', 512, 40);
+      g.font = '600 36px ' + F; g.fillText(s.soort === 'klas' ? 'Kies je klasgenoot' : 'Kies per groep 2 van de 4 vakken', 512, 40);
       const show = s.show; if (!show) { BORD.t.needsUpdate = true; return; }
       const rij = QM.rijNu(show);
       for (let r = 0; r < 6; r++) {
         const y = 440 - r * 64, groep = r + 3, dicht = r > rij, nu = r === rij && show.fase === 'bord';
         g.globalAlpha = dicht ? 0.35 : 1;
-        g.font = '700 30px ' + F; g.fillStyle = krijt; g.textAlign = 'left'; g.fillText('Groep ' + groep, 70, y);
+        g.font = '700 28px ' + F; g.fillStyle = krijt; g.textAlign = 'left'; g.fillText('Groep ' + groep, 48, y);
+        const n = show.bord[r].length, bw = Math.floor(800 / n) - 14;
         show.bord[r].forEach((id, c) => {
-          const q = QM.VRAAG[id], d = show.gedaan.find(x => x.q === id), x0 = 270 + c * 360;
-          g.strokeStyle = lichter(QM.VAKKEN[q.vak].kleur, 0.45); g.lineWidth = nu && !d ? 5 : 3; g.strokeRect(x0, y - 25, 330, 50);
-          g.fillStyle = lichter(QM.VAKKEN[q.vak].kleur, 0.55); g.font = '600 28px ' + F; g.textAlign = 'left'; g.fillText(QM.VAKKEN[q.vak].kort, x0 + 16, y + 1);
-          if (d) { g.textAlign = 'right'; g.font = '700 34px ' + F; g.fillStyle = d.goed ? '#9EF0A6' : '#FF8A8A'; g.fillText(d.goed ? '✓' : '✗', x0 + 312, y + 2); }
+          const q = QM.VRAAG[id], d = show.gedaan.find(x => x.q === id), x0 = 196 + c * (bw + 14), af = !d && r < rij;
+          g.globalAlpha = dicht ? 0.35 : af ? 0.3 : 1;
+          g.strokeStyle = lichter(QM.VAKKEN[q.vak].kleur, 0.45); g.lineWidth = nu && !d ? 5 : 3; g.strokeRect(x0, y - 25, bw, 50);
+          g.fillStyle = lichter(QM.VAKKEN[q.vak].kleur, 0.55); g.font = '600 24px ' + F; g.textAlign = 'left'; g.fillText(QM.VAKKEN[q.vak].kort, x0 + 12, y + 1);
+          if (af) { g.strokeStyle = krijt; g.lineWidth = 3; g.beginPath(); g.moveTo(x0 + 6, y); g.lineTo(x0 + bw - 6, y); g.stroke(); }
+          if (d) { g.textAlign = 'right'; g.font = '700 30px ' + F; g.fillStyle = d.goed ? '#9EF0A6' : '#FF8A8A'; g.fillText(d.goed ? '✓' : '✗', x0 + bw - 10, y + 2); }
         });
         g.globalAlpha = 1;
       }
@@ -3305,12 +3649,18 @@ const STUDIO = (() => {
     confetti, thema,
     punten(p) { laatstePunten = p; tekenJij(p); wek(60); },
     // waar het hoofd van Hans (of een kind) nu op het scherm staat
+    // waar het hoofd van iemand op het scherm staat: het midden, en een kader om het hoofd met haar en hoed
     schermPos(wie) {
       const f = wie === 'toos' ? toos : KINDEREN[wie] ? KINDEREN[wie].f : hans;
-      const p = hoofdPos(f).add(new THREE.Vector3(0, f.hr * 1.3, 0)).project(camera);
-      const r = doek.getBoundingClientRect();
-      if (p.z > 1) return null;
-      return { x: r.left + (p.x + 1) / 2 * r.width, y: r.top + (1 - p.y) / 2 * r.height };
+      const r = doek.getBoundingClientRect(), c = hoofdPos(f);
+      camera.updateMatrixWorld();
+      const opzij = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0).normalize();
+      const pr = v => { const p = v.project(camera); return p.z > 1 ? null : { x: r.left + (p.x + 1) / 2 * r.width, y: r.top + (1 - p.y) / 2 * r.height }; };
+      const m = pr(c.clone()), boven = pr(c.clone().add(new THREE.Vector3(0, f.hr * 2.5, 0))), onder = pr(c.clone().add(new THREE.Vector3(0, -f.hr * 1.4, 0)));
+      const zij = pr(c.clone().addScaledVector(opzij, f.hr * 1.7));
+      if (!m || !boven || !onder || !zij) return null;
+      const rx = Math.hypot(zij.x - m.x, zij.y - m.y);
+      return { x: m.x, y: Math.min(boven.y, onder.y), cx: m.x, cy: m.y, top: Math.min(boven.y, onder.y), bottom: Math.max(boven.y, onder.y), left: Math.min(boven.x, onder.x, m.x) - rx, right: Math.max(boven.x, onder.x, m.x) + rx };
     },
     vrij: maat,
     stop() { if (raf) cancelAnimationFrame(raf); raf = 0; },
@@ -3361,41 +3711,74 @@ const STUDIO = (() => {
   function zin(cat, v, sub) { let l = ZINNEN[cat]; if (sub != null && l) l = l[sub]; if (!l || !l.length) return ''; return vul(trek(l, cat + '.' + (sub == null ? '' : sub)), v); }
   const kindNaam = () => (show && QM.KIND[show.klas] ? QM.KIND[show.klas].naam : 'je klasgenoot');
 
-  // ---- de ballon: bij het hoofd van wie er praat, binnen het stuk studio dat je ziet
+  const klem = (x, a, b) => Math.max(a, Math.min(b, x));
+  // kleurtjes: lichter en donkerder van een vakkleur (zonder color-mix, voor oudere browsers)
+  function tint(hex, f) {
+    const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255];
+    return '#' + c.map(x => Math.round(f >= 0 ? x + (255 - x) * f : x * (1 + f)).toString(16).padStart(2, '0')).join('');
+  }
+  const vakStijl = v => { const k = QM.VAKKEN[v].kleur; return `--vk:${k};--vk1:${tint(k, 0.42)};--vk3:${tint(k, -0.38)}`; };
+
+  // ---- de ballon: bij het hoofd van wie er praat, maar nooit eroverheen.
+  // Op een klein scherm is het een ondertitel bovenin de studio: die strook houdt de camera vrij (vrijRect), dus daar staat nooit iemand.
   let zegTimer = 0, spreker = 'hans', volgTot = 0;
-  function vrijRect() {
-    const c = $('q-doek').getBoundingClientRect();
+  const ONDERTITEL = 80;
+  function doekRect() { return $('q-doek').getBoundingClientRect(); }
+  // klein: dezelfde schermen waar de graphics naast of onder de studio staan (zie de stijl)
+  const KLEIN = window.matchMedia ? matchMedia('(max-width: 699px) and (orientation: portrait), (max-width: 599px), (orientation: landscape) and (max-height: 559px)') : null;
+  function klein() { return !!(KLEIN && KLEIN.matches); }
+  function paneelVrij(c) {
     let x1 = c.right, y1 = c.bottom;
     const p = paneel.getBoundingClientRect();
     if (p.width && p.height) {
       if (p.width >= c.width * 0.6 && p.top > c.top + 40) y1 = Math.min(y1, p.top - 8);
       else if (p.left > c.left + c.width * 0.3) x1 = Math.min(x1, p.left - 8);
     }
-    if (getComputedStyle(ladder).display !== 'none') { const l = ladder.getBoundingClientRect(); if (l.width && l.left > c.left + c.width / 2) x1 = Math.min(x1, l.left - 8); }
+    if (getComputedStyle(ladder).display !== 'none' && !ladder.hidden) { const l = ladder.getBoundingClientRect(); if (l.width && l.left > c.left + c.width / 2) x1 = Math.min(x1, l.left - 8); }
     return { x: c.left, y: c.top, w: Math.max(60, x1 - c.left), h: Math.max(60, y1 - c.top) };
   }
+  function vrijRect() {
+    const c = doekRect(), v = paneelVrij(c);
+    if (klein()) { v.y += ONDERTITEL; v.h = Math.max(60, v.h - ONDERTITEL); }
+    return v;
+  }
   window.__quizVrij = r => { const v = vrijRect(); return { x: v.x - r.left, y: v.y - r.top, w: v.w, h: v.h }; };
-  const klem = (x, a, b) => Math.max(a, Math.min(b, x));
   function plaatsBallon() {
     if (ballon.classList.contains('weg')) return;
-    const app = $('q-app').getBoundingClientRect(), v = vrijRect();
-    const bw = ballon.offsetWidth, bh = ballon.offsetHeight;
-    const p = STUDIO.schermPos(spreker);
-    let x, y, staart = 26, boven = false;
-    if (!p || v.h < bh + 70 || p.x < v.x - 20 || p.x > v.x + v.w + 20 || p.y < v.y - 40 || p.y > v.y + v.h + 40) { x = v.x + (v.w - bw) / 2; y = v.y + 8; staart = -100; }
-    else {
-      x = p.x - 34; y = p.y - bh - 20;
-      if (y >= v.y + 6) { x = klem(x, v.x + 6, v.x + v.w - bw - 6); staart = klem(p.x - x - 8, 14, bw - 30); }
-      else {
-        // boven het hoofd is geen plek: ernaast, aan de kant met de meeste ruimte (zonder staartje)
-        const rechts = v.x + v.w - (p.x + 46), links = (p.x - 46) - v.x;
-        x = rechts >= bw || rechts >= links ? p.x + 46 : p.x - 46 - bw;
-        x = klem(x, v.x + 6, v.x + v.w - bw - 6); y = klem(p.y - bh / 2, v.y + 6, Math.max(v.y + 6, v.y + v.h - bh - 6)); staart = -100;
+    const app = $('q-app').getBoundingClientRect();
+    const zet = (x, y, staart, kant) => {
+      ballon.style.left = Math.round(x - app.left) + 'px'; ballon.style.top = Math.round(y - app.top) + 'px';
+      ballon.style.setProperty('--staart', Math.round(staart) + 'px');
+      ballon.classList.toggle('s-onder', kant === 'onder'); ballon.classList.toggle('s-links', kant === 'links'); ballon.classList.toggle('s-rechts', kant === 'rechts');
+    };
+    if (klein()) {
+      const c = doekRect(), v = paneelVrij(c);
+      ballon.classList.add('ondertitel'); ballon.style.width = Math.round(v.w - 12) + 'px';
+      return zet(v.x + 6, v.y + 5, 0, '');
+    }
+    ballon.classList.remove('ondertitel'); ballon.style.width = '';
+    const v = vrijRect(), bw = ballon.offsetWidth, bh = ballon.offsetHeight;
+    const p = STUDIO.schermPos(spreker), m = 12;
+    const past = (x, y) => x >= v.x + 4 && y >= v.y + 4 && x + bw <= v.x + v.w - 4 && y + bh <= v.y + v.h - 4;
+    const raakt = (x, y) => !!p && !(x + bw < p.left - m || x > p.right + m || y + bh < p.top - m || y > p.bottom + m);
+    if (p && p.cx > v.x && p.cx < v.x + v.w && p.cy > v.y && p.cy < v.y + v.h) {
+      const kandidaten = [
+        { x: klem(p.cx - 36, v.x + 6, v.x + v.w - bw - 6), y: p.top - m - bh - 4, kant: 'onder' },
+        { x: p.right + m + 10, y: klem(p.cy - bh / 2, v.y + 6, v.y + v.h - bh - 6), kant: 'links' },
+        { x: p.left - m - 10 - bw, y: klem(p.cy - bh / 2, v.y + 6, v.y + v.h - bh - 6), kant: 'rechts' },
+      ];
+      // de kant met de meeste ruimte eerst, als er boven het hoofd geen plek is
+      if (v.x + v.w - p.right < p.left - v.x) kandidaten.splice(1, 2, kandidaten[2], kandidaten[1]);
+      for (const k of kandidaten) {
+        if (!past(k.x, k.y) || raakt(k.x, k.y)) continue;
+        const staart = k.kant === 'onder' ? klem(p.cx - k.x - 8, 14, bw - 30) : klem(p.cy - k.y - 8, 10, bh - 26);
+        return zet(k.x, k.y, staart, k.kant);
       }
     }
-    ballon.style.left = Math.round(x - app.left) + 'px'; ballon.style.top = Math.round(y - app.top) + 'px';
-    ballon.style.setProperty('--staart', staart + 'px'); ballon.classList.toggle('boven', boven);
-    ballon.classList.toggle('zonder', staart < 0);
+    // geen plek bij het hoofd (of de spreker is niet in beeld): bovenin, of onderin als het hoofd bovenin staat
+    const x = v.x + (v.w - bw) / 2; let y = v.y + 6;
+    if (raakt(x, y)) y = v.y + v.h - bh - 6;
+    zet(x, y, 0, '');
   }
   function volgBallon(ms) {
     volgTot = Math.max(volgTot, performance.now() + ms);
@@ -3410,9 +3793,10 @@ const STUDIO = (() => {
     ballon.classList.remove('weg');
     const duur = GELUID.brabbel(tekst, wie === 'hans' ? 'hans' : wie === 'toos' ? 'toos' : 'kind');
     STUDIO.zeg(wie, duur * 1000);
-    plaatsBallon(); volgBallon(400);
     clearTimeout(zegTimer);
     const lees = Math.max(2400, tekst.length * 60);
+    // de ballon loopt mee zolang hij in beeld is (Toos loopt bijvoorbeeld door de studio terwijl ze praat)
+    plaatsBallon(); volgBallon(lees + 2600);
     zegTimer = setTimeout(() => ballon.classList.add('weg'), lees + 2600);
     return wacht(rustig() ? Math.min(900, lees) : Math.min(lees, Math.max(900, duur * 1000 + 300)));
   }
@@ -3443,6 +3827,7 @@ const STUDIO = (() => {
   const VORM = ['▲', '●', '■', '★'];
   const PLAATJE = {
     g11: '<svg viewBox="0 0 120 120" role="img" aria-label="Een rond blauw bord met een witte fiets"><circle cx="60" cy="60" r="56" fill="#1F5FB0" stroke="#fff" stroke-width="5"/><g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><circle cx="36" cy="72" r="15"/><circle cx="84" cy="72" r="15"/><path d="M36 72 52 48h24M60 72 52 48M60 72l16-24 8 24M48 42h12M76 48l-3-8h7"/></g></svg>',
+    b1: '<svg viewBox="0 0 120 120" role="img" aria-label="Een geel ruitvormig bord met een witte rand"><rect x="20" y="20" width="80" height="80" rx="6" transform="rotate(45 60 60)" fill="#fff" stroke="#3A3A3A" stroke-width="2"/><rect x="33" y="33" width="54" height="54" rx="3" transform="rotate(45 60 60)" fill="#F2B000"/></svg>',
     haaientanden: '<svg viewBox="0 0 160 100" role="img" aria-label="Een weg met een rij witte driehoeken dwars over de weg"><rect width="160" height="100" fill="#55606E" rx="8"/><g fill="#fff">' +
       [0, 1, 2, 3, 4, 5].map(i => `<path d="M${10 + i * 25} 40h18l-9 26z"/>`).join('') + '</g><path d="M0 12h160M0 88h160" stroke="#fff" stroke-width="3" stroke-dasharray="10 8"/></svg>',
   };
@@ -3457,17 +3842,18 @@ const STUDIO = (() => {
   function strook() {
     if (!show) return '';
     const s = show.stap, nu = s ? QM.LADDER[s - 1] : 0, volgende = s < 12 ? QM.LADDER[s] : null, veilig = QM.veiligeStand(s);
-    return `<div class="ladderstrook" aria-label="Puntenladder"><span class="nu">Nu ${fmt(nu)}</span>${volgende ? `<span>Volgende ${fmt(volgende)}</span>` : ''}<span>Veilig ${fmt(veilig)} ★</span></div>`;
+    return `<div class="ladderstrook" aria-label="Puntenladder"><span class="nu">Nu ${fmt(nu)}</span>${volgende ? `<span>Volgende ${fmt(volgende)}</span>` : ''}<span class="vl">Veilig ${fmt(veilig)} ★</span></div>`;
   }
   function hulpbalk(knoppen) {
     const h = show.hulp, k = kindNaam();
-    if (!knoppen) return `<div class="hulpbalk" aria-label="Je hulpmiddelen">
-      <span class="hulp status${h.s ? ' op' : ''}">${IC.spiek}Spieken</span><span class="hulp status${h.o ? ' op' : ''}">${IC.schrijf}Overschrijven</span>
-      <span class="hulp status${h.g ? ' op' : ''}">${IC.boei}Gered worden: ${h.g ? 'op' : 'klaar'}</span></div>`;
+    const rond = (ic, wat) => `<span class="rond">${ic}</span><span class="wat">${wat}</span>`;
+    const gered = `<span class="hulp status${h.g ? ' op' : ''}" title="Heb je je eerste fout, en had ${esc(k)} het goed? Dan ben je gered."><span class="rond">${IC.boei}</span><span class="wat">Gered worden${h.g ? '' : ': klaar'}</span></span>`;
+    if (!knoppen) return `<div class="hulpbalk" aria-label="Je hulpmiddelen: spieken ${h.s ? 'gebruikt' : 'klaar'}, overschrijven ${h.o ? 'gebruikt' : 'klaar'}, gered worden ${h.g ? 'gebruikt' : 'klaar'}">
+      <span class="hulp status${h.s ? ' op' : ''}" aria-hidden="true">${rond(IC.spiek, 'Spieken')}</span><span class="hulp status${h.o ? ' op' : ''}" aria-hidden="true">${rond(IC.schrijf, 'Overschrijven')}</span>${gered.replace('<span class="hulp', '<span aria-hidden="true" class="hulp')}</div>`;
     return `<div class="hulpbalk" aria-label="Je hulpmiddelen">
-      <button type="button" class="hulp${h.s ? ' op' : ''}" id="h-spiek" ${h.s ? 'disabled' : ''} aria-label="Spieken: zie welk antwoord ${esc(k)} kiest (toets S)">${IC.spiek}Spieken</button>
-      <button type="button" class="hulp${h.o ? ' op' : ''}" id="h-over" ${h.o ? 'disabled' : ''} aria-label="Overschrijven: neem het antwoord van ${esc(k)} over (toets O)">${IC.schrijf}Overschrijven</button>
-      <span class="hulp status${h.g ? ' op' : ''}" title="Heb je je eerste fout, en had ${esc(k)} het goed? Dan ben je gered.">${IC.boei}Gered worden: ${h.g ? 'op' : 'klaar'}</span></div>`;
+      <button type="button" class="hulp${h.s ? ' op' : ''}" id="h-spiek" ${h.s ? 'disabled' : ''} aria-label="Spieken: zie welk antwoord ${esc(k)} kiest (toets S)${h.s ? ', al gebruikt' : ''}">${rond(IC.spiek, 'Spieken')}</button>
+      <button type="button" class="hulp${h.o ? ' op' : ''}" id="h-over" ${h.o ? 'disabled' : ''} aria-label="Overschrijven: neem het antwoord van ${esc(k)} over (toets O)${h.o ? ', al gebruikt' : ''}">${rond(IC.schrijf, 'Overschrijven')}</button>
+      ${gered}</div>`;
   }
 
   // ---- schermen
@@ -3487,7 +3873,7 @@ const STUDIO = (() => {
     if (O.best) st.push(`Beste show: ${fmt(O.best)} punten`);
     if (O.dip) st.push(`Diploma's: ${O.dip}`);
     if (O.n) st.push(`Shows: ${O.n}`);
-    toon('titel', `
+    toon('titel', `<div class="titelkaart glas">
       <h1 class="logo"><span class="boven q-display">Terug naar</span><span class="groot q-display">GROEP 8</span></h1>
       <p>De quizshow over alles wat je op de basisschool leerde. Het lijkt makkelijk... maar weet jij het nog?</p>
       <div class="rij titel-knoppen">
@@ -3501,7 +3887,7 @@ const STUDIO = (() => {
         <label><input type="checkbox" id="i-stem" ${O.inst.stem ? 'checked' : ''}> Stem van Hans</label>
         <label><input type="checkbox" id="i-rustig" ${O.inst.rustig ? 'checked' : ''}> Geen klok bij de eindtoets</label>
       </div>
-      <p class="proef-uitleg">Dit is een proefversie, met 32 voorbeeldvragen. Er is nog geen show van de dag en geen scorebord, en je voortgang blijft op dit apparaat.</p>`, '#' + (O.bezig ? 'b-verder' : 'b-start'));
+      <p class="proef-uitleg">Dit is een proefversie, met ${QM.VRAGEN.length} voorbeeldvragen. Er is nog geen show van de dag en geen scorebord, en je voortgang blijft op dit apparaat.</p></div>`, '#' + (O.bezig ? 'b-verder' : 'b-start'));
     $('b-start').onclick = () => { GELUID.wakker(); O.bezig = null; bewaar(); start(); };
     if ($('b-verder')) $('b-verder').onclick = () => { GELUID.wakker(); verder(); };
     $('b-uitleg').onclick = () => uitleg();
@@ -3525,10 +3911,10 @@ const STUDIO = (() => {
       const kl = QM.VAKKEN[k.sterk].kleur;
       const r = QM.VAK_IDS.map(v => `<span class="${v === k.sterk ? 'sterk' : v === k.zwak ? 'zwak' : ''}">${QM.VAKKEN[v].rap} <b>${k.r[v]}</b></span>`).join('');
       return `<button type="button" class="kindkaart" data-kind="${k.id}" aria-pressed="${O.klas === k.id}" aria-label="${k.naam}, ${k.bijnaam}. Sterk in ${QM.VAKKEN[k.sterk].naam.toLowerCase()} (een ${k.r[k.sterk]}), minder in ${QM.VAKKEN[k.zwak].naam.toLowerCase()} (een ${k.r[k.zwak]}).">
-        <div class="kop2" style="background:${kl}"><b>${k.naam}</b><span>${k.bijnaam}</span></div><p class="zin">${k.zin}</p><div class="rapport" aria-hidden="true">${r}</div></button>`;
+        <div class="kop2" style="background:linear-gradient(180deg, ${tint(kl, 0.25)}, ${tint(kl, -0.2)})"><b>${k.naam}</b><span>${k.bijnaam}</span></div><p class="zin">${k.zin}</p><div class="rapport" aria-hidden="true">${r}</div></button>`;
     }).join('');
-    toon('klas', `<h2 class="q-display" style="font-size:1.5rem">Kies je klasgenoot</h2>
-      <p class="klein">Je klasgenoot komt naast je zitten. Met spieken, overschrijven en gered worden kan hij of zij je één keer helpen. Kijk goed naar de rapporten: iedereen is ergens goed in, en ergens niet.</p>
+    toon('klas', `<h2 class="kopbalk q-display"><span class="label">Kies je klasgenoot</span></h2>
+      <p class="uitlegregel">Je klasgenoot komt naast je zitten en helpt je één keer met spieken, overschrijven en gered worden. Kijk goed naar de rapporten: iedereen is ergens goed in, en ergens niet.</p>
       <div class="klas">${kaarten}</div>`);
     let wachtShot = 0;
     paneel.querySelectorAll('.kindkaart').forEach(b => {
@@ -3555,40 +3941,43 @@ const STUDIO = (() => {
     bord(true);
   }
 
-  // ---- het bord
+  // ---- het bord: per groep vier vakken, je kiest er twee
   function bord(nieuweRij) {
-    const rij = QM.rijNu(show), open = QM.open(show);
+    const rij = QM.rijNu(show), open = QM.open(show), g = rij + 3, kind = QM.KIND[show.klas];
+    const al = show.gedaan.filter(x => !x.e && show.bord[rij].includes(x.q)).length;
     STUDIO.bord({ soort: 'bord', show });
-    let rijen = '';
-    for (let r = 5; r >= 0; r--) {
-      const g = r + 3, dicht = r > rij;
-      const knoppen = show.bord[r].map(id => {
-        const q = QM.VRAAG[id], d = show.gedaan.find(x => x.q === id), kan = open.includes(id), vak = QM.VAKKEN[q.vak];
-        const st = d ? (d.goed ? '✓' : '✗') : dicht ? '🔒' : '';
-        const label = `${vak.naam}, groep ${g}${d ? (d.goed ? ', goed beantwoord' : ', fout beantwoord') : dicht ? ', nog op slot' : ''}`;
-        return `<button type="button" class="vakje${kan ? ' nu' : ''}${d ? (d.goed ? ' goed' : ' fout') : ''}" data-q="${id}" ${kan ? '' : 'disabled'} aria-label="${label}"><i style="background:${vak.kleur}">${icoon(q.vak)}</i>${vak.kort}<span class="st" aria-hidden="true">${st}</span></button>`;
-      }).join('');
-      rijen += `<div class="bordrij${dicht ? ' dicht' : ''}"><span class="gr">Groep ${g}</span>${knoppen}</div>`;
-    }
-    toon('bord', `${strook()}<h2 class="q-display" style="font-size:1.35rem">Kies een vakje</h2>
-      <p class="klein">Je begint in groep 3. Een groep gaat open als je de groep eronder hebt gehaald.</p>
-      <div class="bord">${rijen}</div>${hulpbalk(false)}`, '.vakje.nu');
-    paneel.querySelectorAll('.vakje.nu').forEach(b => { b.onclick = () => { GELUID.kies(); if (QM.kies(show, b.dataset.q)) { bewaar(); vraag(); } }; });
+    const tegels = show.bord[rij].map(id => {
+      const q = QM.VRAAG[id], d = show.gedaan.find(x => x.q === id), kan = open.includes(id), vak = QM.VAKKEN[q.vak], c = kind.r[q.vak];
+      const label = `${vak.naam}, groep ${g}${d ? (d.goed ? ', goed beantwoord' : ', fout beantwoord') : ''}. ${kind.naam} heeft hiervoor een ${c}.`;
+      return `<button type="button" class="vaktegel${kan ? ' nu' : ''}${d ? (d.goed ? ' goed' : ' fout') : ''}" data-q="${id}" ${kan ? '' : 'disabled'} aria-label="${label}" style="${vakStijl(q.vak)}">
+        <span class="ic">${icoon(q.vak)}</span><span class="tk"><span class="nm">${vak.kort}</span><span class="maat">${esc(kind.naam)}: ${c}</span></span>${d ? `<span class="st" aria-hidden="true">${d.goed ? '✓' : '✗'}</span>` : ''}</button>`;
+    }).join('');
+    const groepen = show.bord.map((r, i) => {
+      const ds = show.gedaan.filter(x => !x.e && r.includes(x.q));
+      const pips = [0, 1].map(j => { const d = ds[j]; return `<i class="${!d ? '' : !d.goed ? 'fout' : d.h ? 'hulp' : 'goed'}"></i>`; }).join('');
+      return `<span class="gp${i === rij ? ' nu' : i < rij ? ' klaar' : ''}"><b>${i + 3}</b>${pips}</span>`;
+    }).join('');
+    toon('bord', `${strook()}<div class="groepen" aria-hidden="true">${groepen}</div>
+      <h2 class="kopbalk q-display"><span class="label">Groep ${g}</span><span>${al ? 'Kies je tweede vak' : 'Kies 2 van de 4 vakken'}</span></h2>
+      <div class="vaktegels">${tegels}</div>${hulpbalk(false)}`, '.vaktegel.nu');
+    paneel.querySelectorAll('.vaktegel.nu').forEach(b => { b.onclick = () => { GELUID.kies(); if (QM.kies(show, b.dataset.q)) { bewaar(); vraag(); } }; });
     tekenLadder();
     shot('bord', { duur: 1300 });
     if (nieuweRij !== false) {
-      const g = QM.groepVanStap(show.stap);
-      setTimeout(() => { if (scherm === 'bord') zeg(show.stap % 2 === 0 ? zin('groep', null, g) : zin('bord')); }, rustig() ? 0 : 900);
+      setTimeout(() => { if (scherm === 'bord') zeg(al === 0 ? zin('groep', null, g) : zin('bord')); }, rustig() ? 0 : 900);
     }
   }
 
   // ---- de vraag
   function vraagHtml(q, eind) {
     const vak = QM.VAKKEN[q.vak];
-    const antw = q.a.map((a, i) => `<button type="button" class="antw" data-i="${i}" aria-label="${'ABCD'[i]}: ${esc(a)}"><span class="lt" aria-hidden="true">${'ABCD'[i]}<small>${VORM[i]}</small></span><span class="tx">${esc(a)}</span></button>`).join('');
-    return `${strook()}<div class="vraagkop"><span class="chip" style="background:${vak.kleur}">${icoon(q.vak)}${eind ? 'Eindtoets' : 'Groep ' + q.g}</span><span class="chip" style="background:${vak.kleur}">${vak.naam}</span>${eind ? `<span class="klok${O.inst.rustig ? '" hidden' : '"'} id="klok">${IC.klok}<span id="kloktijd">${QM.EIND_TIJD}</span></span>` : ''}</div>
-      <h2 class="vraagtekst" id="vraagtekst">${esc(q.v)}</h2>
-      ${q.p && PLAATJE[q.p] ? `<div class="plaatje">${PLAATJE[q.p]}</div>` : ''}
+    const antw = q.a.map((a, i) => `<button type="button" class="antw" data-i="${i}" style="--n:${i}" aria-label="${'ABCD'[i]}: ${esc(a)}"><span class="lt" aria-hidden="true">${'ABCD'[i]}<small>${VORM[i]}</small></span><span class="tx">${esc(a)}</span></button>`).join('');
+    return `${strook()}<div class="vraagbalk${eind ? ' eind' : ''}">
+        <span class="vraagtab" style="${vakStijl(q.vak)}">${icoon(q.vak)}${eind ? 'Eindtoets · ' + vak.kort : 'Groep ' + q.g + ' · ' + vak.kort}</span>
+        ${eind ? `<span class="klok"${O.inst.rustig ? ' hidden' : ''} id="klok">${IC.klok}<span id="kloktijd">${QM.EIND_TIJD}</span></span>` : ''}
+        <h2 class="vraagtekst" id="vraagtekst">${esc(q.v)}</h2>
+        ${q.p && PLAATJE[q.p] ? `<div class="plaatje">${PLAATJE[q.p]}</div>` : ''}
+      </div>
       <div class="antwoorden" role="group" aria-labelledby="vraagtekst">${antw}</div>
       ${eind ? '' : hulpbalk(true)}
       <div id="na" aria-live="polite"></div>`;
@@ -3665,7 +4054,7 @@ const STUDIO = (() => {
     STUDIO.bord({ soort: eind ? 'eind' : 'vraag', q, gekozen: res.k, goedK: q.k });
     STUDIO.punten(show.punten); tekenLadder();
     const na = $('na');
-    let regel = '';
+    let regel = '', soort = 'goed';
     if (res.gered) {
       GELUID.fout(); flits('#FF8A8A');
       await wacht(rustig() ? 200 : 800);
@@ -3689,16 +4078,18 @@ const STUDIO = (() => {
       GELUID.fout(); setTimeout(() => GELUID.oooh(), 250);
       STUDIO.publiek('oooh', 1800); STUDIO.gebaar('schouders', 1700); if (!eind) STUDIO.kindGebaar(show.klas, 'sip', 2200);
       zeg(eind ? zin('eindFout') : zin('fout', { groep: q.g }));
+      soort = 'fout';
       regel = res.k < 0 ? `De tijd is op. Het goede antwoord was ${'ABCD'[q.k]}: ${esc(q.a[q.k])}.` : `Fout. Het goede antwoord was ${'ABCD'[q.k]}: ${esc(q.a[q.k])}.`;
     }
-    na.innerHTML = `<p class="uitslag">${regel}</p><div class="wist"><b>Wist je dat?</b> ${esc(q.w)}</div><div class="rij verder" id="verder"></div>`;
+    const hb = paneel.querySelector('.hulpbalk'); if (hb) hb.hidden = true;
+    na.innerHTML = `<p class="uitslag ${soort}">${regel}</p><div class="wist"><b>Wist je dat?</b><p>${esc(q.w)}</p></div><div class="rij verder" id="verder"></div>`;
     await wacht(rustig() ? 100 : 900);
     verderKnoppen(res);
   }
   function verderKnoppen(res) {
     const v = $('verder'); if (!v) return;
     if (show.fase === 'keuze') {
-      const g = QM.groepVanStap(show.stap), zelfde = show.stap % 2 === 1;
+      const g = QM.groepVanStap(show.stap), zelfde = show.stap % QM.KIES !== 0;
       v.innerHTML = `<button type="button" class="knop hoofd" id="b-door">${zelfde ? 'Volgende vraag van groep ' + g : 'Door naar groep ' + g}</button><button type="button" class="knop" id="b-stop">Stop met ${fmt(show.punten)} punten</button>`;
       $('b-door').onclick = () => { GELUID.kies(); QM.door(show); O.bezig = show; bewaar(); bord(); };
       $('b-stop').onclick = () => stoppen();
@@ -3722,7 +4113,7 @@ const STUDIO = (() => {
   }
   // een show die nog liep: ga verder waar je was
   function keuzeScherm() {
-    toon('vraag', `${strook()}<h2 class="q-display" style="font-size:1.35rem">Je hebt ${fmt(show.punten)} punten</h2><p>Ga je door, of stop je?</p><div class="rij verder" id="verder"></div><div id="na"></div>`);
+    toon('vraag', `${strook()}<div class="vraagbalk"><h2 class="vraagtekst q-display">Je hebt ${fmt(show.punten)} punten</h2><p style="position:relative">Ga je door, of stop je?</p></div><div class="rij verder" id="verder"></div><div id="na"></div>`);
     verderKnoppen(null);
   }
   function verder() {
@@ -3739,9 +4130,9 @@ const STUDIO = (() => {
   // ---- de eindtoets
   async function eindIntro() {
     STUDIO.bord({ soort: 'eindIntro' });
-    toon('eind', `${strook()}<h2 class="q-display" style="font-size:1.6rem">De eindtoets</h2>
-      <p>Eén laatste, heel moeilijke vraag. Je mag er geen hulp bij gebruiken${O.inst.rustig ? '' : `, en je hebt ${QM.EIND_TIJD} seconden`}.</p>
-      <p>Je kunt niets meer verliezen: je ${fmt(QM.LADDER[11])} punten heb je al. Goed is <b>${fmt(QM.EIND_BONUS)} punten extra</b>, en je diploma.</p>
+    toon('eind', `${strook()}<div class="vraagbalk eind"><span class="vraagtab" style="--vk:#E09A00;--vk1:#FFD76A;--vk3:#8A5A00">🎓 De eindtoets</span>
+      <p style="position:relative">Eén laatste, heel moeilijke vraag. Je mag er geen hulp bij gebruiken${O.inst.rustig ? '' : `, en je hebt ${QM.EIND_TIJD} seconden`}.</p>
+      <p style="position:relative">Je kunt niets meer verliezen: je ${fmt(QM.LADDER[11])} punten heb je al. Goed is <b>${fmt(QM.EIND_BONUS)} punten extra</b>, en je diploma.</p></div>
       <div class="rij verder"><button type="button" class="knop goud" id="b-open" disabled>Open de envelop</button></div>`);
     shot('eind', { duur: 1400 }); STUDIO.lampen(4000);
     GELUID.tune('kort');
@@ -3812,7 +4203,7 @@ const STUDIO = (() => {
     const p = papier(e), datum = new Date().toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
     const kop = e.soort === 'diploma' ? 'Geslaagd!' : e.soort === 'fout' ? 'Terug naar groep ' + e.groep : e.soort === 'stop' ? 'Gestopt' : 'Groep 8 gehaald!';
     STUDIO.bord({ soort: 'klaar', kop, sub: fmt(e.punten) + ' punten' });
-    const mis = e.soort === 'fout' ? (() => { const q = QM.VRAAG[e.q], d = show.gedaan.find(x => x.q === e.q); return `<div class="wist misging"><b>De vraag die misging</b><p>${esc(q.v)}</p><p>Jij koos: ${d && d.k >= 0 ? 'ABCD'[d.k] + ': ' + esc(q.a[d.k]) : 'niets'}. Goed was: ${'ABCD'[q.k]}: ${esc(q.a[q.k])}.</p><p>${esc(q.w)}</p></div>`; })() : '';
+    const mis = e.soort === 'fout' ? (() => { const q = QM.VRAAG[e.q], d = show.gedaan.find(x => x.q === e.q); return `<div class="wist misging"><b>De vraag die misging</b><p><strong>${esc(q.v)}</strong></p><p>Jij koos: ${d && d.k >= 0 ? 'ABCD'[d.k] + ': ' + esc(q.a[d.k]) : 'niets'}. Goed was: ${'ABCD'[q.k]}: ${esc(q.a[q.k])}.</p><p>${esc(q.w)}</p></div>`; })() : '';
     toon('klaar', `<div class="papier" role="document" aria-labelledby="p-kop">
         <span class="stempel ${p.stempel[1]}" aria-hidden="true">${p.stempel[0]}</span>
         <h2 id="p-kop">${p.titel}</h2>
@@ -3822,9 +4213,9 @@ const STUDIO = (() => {
         <div class="onder"><span class="klein">${datum}</span><span class="handtekening">Hans Herzschlag, meester</span></div>
       </div>
       ${mis}
-      <div class="rijtje" aria-label="Je uitslag als rijtje">${QM.rijtje(show)}</div>
+      <div class="rijtje glas" aria-label="Je uitslag als rijtje">${QM.rijtje(show)}</div>
       <p class="melding" id="melding" aria-live="polite"></p>
-      <div class="rij verder"><button type="button" class="knop hoofd" id="b-weer">Nog een show</button><button type="button" class="knop" id="b-kopieer">Kopieer je uitslag</button><a class="knop" href="./">Naar het rommelhoekje</a></div>`, '#p-kop');
+      <div class="rij verder midden"><button type="button" class="knop hoofd" id="b-weer">Nog een show</button><button type="button" class="knop" id="b-kopieer">Kopieer je uitslag</button><a class="knop" href="./">Naar het rommelhoekje</a></div>`, '#p-kop');
     $('b-weer').onclick = () => { GELUID.kies(); STUDIO.kindTerug(); klasKiezen(); };
     $('b-kopieer').onclick = kopieer;
     shot('totaal', { duur: 1600 });

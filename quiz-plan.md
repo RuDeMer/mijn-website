@@ -8,6 +8,16 @@ Van "Are You Smarter Than a 5th Grader" en Buzz! nemen we alleen het idee over. 
 
 ---
 
+### Na Rubens eerste speelronde (3 december 2026)
+
+Ruben: "heel leuk, maar misschien nog iets te makkelijk", het bord gaf geen echte keuze, de interface leek een website, de ballon stond voor het gezicht van Hans, en het geluid was vlak. Wat er veranderd is:
+
+- **Moeilijker**: negen makkelijke voorbeeldvragen eruit, 26 lastigere erbij (49 in totaal, ook drie voor de eindtoets), met meer valkuilen (de stoomlocomotief was er vóór de fiets, Venus is heter dan Mercurius, een pissebed heeft 14 poten). Klasgenoten zijn minder betrouwbaar: een 9 in groep 3 heeft het nu in 87% goed (was 92%), in groep 8 bij een moeilijke vraag 68%.
+- **Het bord**: per groep vier vakken, je kiest er twee (keuze van Ruben). Bij elk vak staat het cijfer van je klasgenoot.
+- **Tv-graphics** in plaats van een website: glanzend glas met neon (licht: koningsblauw, donker: paars), antwoorden als ovale knoppen met een rond letterschildje, ronde knoppen voor de hulpmiddelen, de vraag met een tabje in de kleur van het vak, en een ladder zoals in een tv-quiz. Op een telefoon staan de graphics op een donkere studiovloer onder de studio.
+- **De ballon**: komt nooit meer over een hoofd. Op een computer en tablet zoekt hij een plek boven of naast het hoofd van wie er praat (met de hoed en het haar erbij); lukt dat niet, dan bovenin of onderin. Op een telefoon is het een ondertitel bovenin de studio, en de camera houdt die strook vrij.
+- **Geluid met diepgang**: alles gaat door een mengtafel met de galm van een studio, stereo, warmte in de lage tonen, een compressor en een begrenzer. Nieuwe instrumenten: koper, klokkenspel, bas, drums en pauken. Het applaus is 80 mensen links en rechts in de zaal, de "oooh" zestien stemmen, en Hans heeft een lagere, warmere stem.
+
 ## 1. De naam
 
 | Naam | Bestand | Wat ik ervan vind |
@@ -80,7 +90,7 @@ Elk vak heeft een eigen icoon en een eigen kleur op het bord. Engels krijg je of
 
 ### Het bord
 
-Het bord heeft zes rijen, voor groep 3 tot en met groep 8. Elke rij heeft twee vakjes, elk met een vak, bijvoorbeeld "Topografie, groep 5". Je begint bij groep 3 en kiest zelf welk vakje eerst. Een rij gaat pas open als de rij eronder klaar is. Zo wordt het vanzelf steeds moeilijker, en kies je toch zelf.
+Het bord heeft zes rijen, voor groep 3 tot en met groep 8. Elke rij heeft **vier vakken** (elk een ander vak, bijvoorbeeld "Topografie, groep 5"), en je kiest er **twee** (keuze van Ruben, 3 december 2026: eerst waren het er twee van twee, en dan is de tweede keuze geen keuze). Bij elk vak staat het cijfer van je klasgenoot, dus je kunt kiezen voor je eigen beste vak, of voor een vak waar je klasgenoot je mee kan helpen. De andere twee vallen af. Je begint bij groep 3; een rij gaat pas open als de rij eronder klaar is. Zo wordt het vanzelf steeds moeilijker, en kies je toch zelf.
 
 ### De klasgenoot en de hulpmiddelen
 

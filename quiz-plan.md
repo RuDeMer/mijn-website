@@ -1,4 +1,4 @@
-# Plan: Terug naar groep 8
+# Plan: Het Grote Proefwerk (eerst: Terug naar groep 8)
 
 Stand 3 december 2026, Claude Code. **Goedgekeurd door Ruben** (3 december 2026: "alles akkoord"): de naam *Terug naar groep 8*, Hans Herzschlag als presentator, de klas, de vakken en de rondes. Daarna vroeg hij om een 3D-klaslokaal in de stijl van een PlayStation 2 (zie hoofdstuk 9). **Gebouwd: de proefversie** (`groep8.html`, nog niet op de homepage): de studio, Hans, Toos, het publiek, de klas en de schoolshow met de 32 voorbeeldvragen. Nog niet gebouwd: de feestshow, de vragenbank, de show van elke dag, de scoreserver en alles op de rest van de site.
 
@@ -7,6 +7,18 @@ Een quizshow met vragen over wat je op de basisschool leerde, van groep 3 tot en
 Van "Are You Smarter Than a 5th Grader" en Buzz! nemen we alleen het idee over. Alles is eigen werk: de naam, de presentator, de kinderen, de vragen, de studio, de muziek, de geluiden en de teksten. Het woord "Buzz" komt nergens in.
 
 ---
+
+### Koerswijziging: Het Grote Proefwerk (3 december 2026, tweede speelronde)
+
+Ruben: "De vragen zijn nog te makkelijk. Misschien moeten we toch van het 'Are you smarter than a 5th grader' af." Zijn keuzes:
+
+- **Een moeilijke kennisquiz** in plaats van vragen van de basisschool. De studio, Hans, Toos, de klas, het bord (kies 2 van de 4), de ladder en de hulpmiddelen blijven.
+- **De naam**: *Het Grote Proefwerk*. De pagina heet nu `proefwerk.html` (de proef stond eerst op `groep8.html`).
+- **Zes niveaus** in plaats van groepen: Opwarmen, Huiswerk, Overhoring, Proefwerk, Tentamen en Eindexamen. Daarna **De Meestervraag** (was: de eindtoets): goed is een diploma cum laude.
+- **Moeilijker** door: een **klok bij elke vraag** (25 seconden bij Opwarmen en Huiswerk, 22 bij Overhoring en Proefwerk, 20 bij Tentamen en Eindexamen, 45 bij De Meestervraag; tijd op is fout; met "Geen klok" kun je rustig spelen), **lastigere valkuilen** (alle vier de antwoorden klinken goed) en **minder hulp**: Gered worden is weg, en de klasgenoten zijn basisschoolkinderen die bij vragen voor volwassenen vaak fout zitten (een 9 bij Opwarmen 80% goed, bij het Eindexamen 55%).
+- **Wie fout heeft, moet nablijven**: een strafwerk met een stempel NABLIJVEN. Twaalf goed is een diploma, met De Meestervraag erbij cum laude.
+- **De vragen**: 48 nieuwe (8 vakken per niveau) en 3 meestervragen, plus de Sinterklaasvraag. Een losse nakijker heeft alle 52 gecontroleerd op feiten, dubbelzinnigheid en spelling; bij 9 vond hij iets, en die zijn verbeterd (bijvoorbeeld bij het woonerf en het water op aarde, waar ook een ander antwoord te verdedigen was).
+- **Wat dit betekent voor de rest van het plan**: alles wat hieronder over groepen, de vakken per groep en de vragen van de basisschool staat, gaat straks over niveaus en kennisvragen. De voorbeeldvragen in hoofdstuk 12 zijn vervangen (de nieuwe staan in de pagina). De feestshow, de show van elke dag en de vragenbank volgen deze nieuwe koers.
 
 ### Na Rubens eerste speelronde (3 december 2026)
 

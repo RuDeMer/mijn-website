@@ -1,6 +1,6 @@
 # Plan: Het Grote Proefwerk (eerst: Terug naar groep 8)
 
-Stand 3 december 2026, Claude Code. **Goedgekeurd door Ruben** (3 december 2026: "alles akkoord"): de naam *Terug naar groep 8*, Hans Herzschlag als presentator, de klas, de vakken en de rondes. Daarna vroeg hij om een 3D-klaslokaal in de stijl van een PlayStation 2 (zie hoofdstuk 9). **Gebouwd: de proefversie** (`groep8.html`, nog niet op de homepage): de studio, Hans, Toos, het publiek, de klas en de schoolshow met de 32 voorbeeldvragen. Nog niet gebouwd: de feestshow, de vragenbank, de show van elke dag, de scoreserver en alles op de rest van de site.
+Stand 3 december 2026, Claude Code. **Goedgekeurd door Ruben** (3 december 2026: "alles akkoord"): de naam *Terug naar groep 8*, Hans Herzschlag als presentator, de klas, de vakken en de rondes. Daarna vroeg hij om een 3D-klaslokaal in de stijl van een PlayStation 2 (zie hoofdstuk 9). **Gebouwd: de proefversie** (`groep8.html`, nog niet op de homepage): de studio, Hans, Toos, het publiek, de klas en de schoolshow met de 32 voorbeeldvragen. Daarna ook de feestshow (zie hieronder). Nog niet gebouwd: de vragenbank, de show van elke dag, de scoreserver en alles op de rest van de site.
 
 Een quizshow met vragen over wat je op de basisschool leerde, van groep 3 tot en met groep 8. De vragen zien er makkelijk uit, maar veel volwassenen hebben ze toch fout. In de sfeer van een kleurrijke tv-studio van rond 2003: een presentator met flauwe grappen, een publiek, buzzers en rondes met eigen regels.
 
@@ -19,6 +19,18 @@ Ruben: "De vragen zijn nog te makkelijk. Misschien moeten we toch van het 'Are y
 - **Wie fout heeft, moet nablijven**: een strafwerk met een stempel NABLIJVEN. Twaalf goed is een diploma, met De Meestervraag erbij cum laude.
 - **De vragen**: 48 nieuwe (8 vakken per niveau) en 3 meestervragen, plus de Sinterklaasvraag. Een losse nakijker heeft alle 52 gecontroleerd op feiten, dubbelzinnigheid en spelling; bij 9 vond hij iets, en die zijn verbeterd (bijvoorbeeld bij het woonerf en het water op aarde, waar ook een ander antwoord te verdedigen was).
 - **Wat dit betekent voor de rest van het plan**: alles wat hieronder over groepen, de vakken per groep en de vragen van de basisschool staat, gaat straks over niveaus en kennisvragen. De voorbeeldvragen in hoofdstuk 12 zijn vervangen (de nieuwe staan in de pagina). De feestshow, de show van elke dag en de vragenbank volgen deze nieuwe koers.
+
+### Gebouwd: de feestshow (3 december 2026)
+
+Na "Ga maar verder" van Ruben. Op het beginscherm staat de knop **Feestshow: 2 tot 4 spelers**. Zoals in hoofdstuk 6, aangepast aan de nieuwe koers:
+
+- **Instellen**: 2, 3 of 4 spelers, elk met een naam, een poppetje (acht schoolspullen met een gezichtje, eigen tekeningen), een buzzergeluid (toeter, fietsbel, kip, koekoek, fluitje, bekken of kazoo, om te beluisteren) en een kleur (rood, blauw, groen, geel). De bediening (**Toetsenbord** of **Aanraken**; op een tablet of telefoon staat Aanraken al aan) en de lengte: **kort** (3 rondes en de finale), **normaal** (4 rondes en de finale) of **lang** (alle 6 rondes en de finale). Het apparaat onthoudt de spelers en de keuzes.
+- **Toetsenbord**: elke speler eigen toetsen (zie hieronder), die steeds in beeld staan. Met je buzzer ga je ook naar de volgende vraag. Toetsen zelf veranderen en spelcontrollers zitten er nog niet in.
+- **Aanraken (de tafelstand)**: elke speler een eigen stuk scherm met vier antwoordknoppen en een buzzer; de spelers aan de overkant zijn 180 graden gedraaid. De vraag staat in het midden, twee keer (ook gedraaid). Iedereen kan tegelijk tikken. Op een telefoon met z'n tweeën (boven en onder).
+- **De rondes** zijn zoals in hoofdstuk 6. De vragen worden per ronde moeilijker: de eerste ronde rond Huiswerk en Overhoring, de finale rond Tentamen en Eindexamen. Iedereen antwoordt tegelijk, met een klok (10 tot 18 seconden); als iedereen gekozen heeft, komt de onthulling meteen. Bij **Nablijven!**: heeft iedereen het fout, dan blijft iedereen binnen. Bij **Puntenroof** kiest de dief met zijn antwoordtoetsen of knoppen; kiest hij niet binnen 15 seconden, dan pakt hij van de leider. Bij **De tikkende wekker** staat steeds bij wie de wekker ligt; hij tikt alleen terwijl er een vraag openstaat. In **Het laatste uur** tikken de punten van wie voor staat weg (25 per seconde, 60 seconden vraagtijd), tot de bel gaat.
+- **Na afloop**: een podium met de punten, een grappige prijs per plek, confetti, fanfare en applaus, en Nog een feestshow, Andere spelers of Terug naar het begin.
+- **Wat Hans zegt**: per ronde een intro, en wie het goed had, wie er punten pakt, de wekker, de bel, de tussenstand en de winnaar.
+- **Bewaren**: alleen de instellingen en het aantal gespeelde feestshows, in dezelfde opslag op dit apparaat. Herlaad je de pagina midden in een feestshow, dan begin je opnieuw (een feestshow wordt niet halverwege bewaard).
 
 ### Na Rubens eerste speelronde (3 december 2026)
 

@@ -1,12 +1,25 @@
 # Plan: Het Grote Proefwerk (eerst: Terug naar groep 8)
 
-Stand 3 december 2026, Claude Code. **Goedgekeurd door Ruben** (3 december 2026: "alles akkoord"): de naam *Terug naar groep 8*, Hans Herzschlag als presentator, de klas, de vakken en de rondes. Daarna vroeg hij om een 3D-klaslokaal in de stijl van een PlayStation 2 (zie hoofdstuk 9). **Gebouwd: de proefversie** (`groep8.html`, nog niet op de homepage): de studio, Hans, Toos, het publiek, de klas en de schoolshow met de 32 voorbeeldvragen. Daarna ook de feestshow (zie hieronder). Nog niet gebouwd: de vragenbank, de show van elke dag, de scoreserver en alles op de rest van de site.
+Stand 3 december 2026, Claude Code. **Goedgekeurd door Ruben** (3 december 2026: "alles akkoord"): de naam *Terug naar groep 8*, Hans Herzschlag als presentator, de klas, de vakken en de rondes. Daarna vroeg hij om een 3D-klaslokaal in de stijl van een PlayStation 2 (zie hoofdstuk 9). **Gebouwd: de proefversie** (`groep8.html`, nog niet op de homepage): de studio, Hans, Toos, het publiek, de klas en de schoolshow met de 32 voorbeeldvragen. Daarna ook de feestshow, en op 4 december de trap van twaalf vragen zonder vakken, met 225 vragen (zie hieronder). Nog niet gebouwd: de grote vragenbank, de show van elke dag, de scoreserver en alles op de rest van de site.
 
 Een quizshow met vragen over wat je op de basisschool leerde, van groep 3 tot en met groep 8. De vragen zien er makkelijk uit, maar veel volwassenen hebben ze toch fout. In de sfeer van een kleurrijke tv-studio van rond 2003: een presentator met flauwe grappen, een publiek, buzzers en rondes met eigen regels.
 
 Van "Are You Smarter Than a 5th Grader" en Buzz! nemen we alleen het idee over. Alles is eigen werk: de naam, de presentator, de kinderen, de vragen, de studio, de muziek, de geluiden en de teksten. Het woord "Buzz" komt nergens in.
 
 ---
+
+### Koerswijziging: de trap (4 december 2026, derde speelronde)
+
+Ruben: "Stap toch maar af van deze categorieën. Het moet echt wat moeilijker, met een logische trap van moeilijkheidsgraad."
+
+- **Geen vakken meer.** Het bord (4 vakken per niveau, kies er 2) is weg. Een show is een **trap van twaalf vragen**: elke vraag is moeilijker dan de vorige. Na een goed antwoord stop je, of je gaat door naar de volgende trede. Steeds twee treden horen bij een niveau (Opwarmen, Huiswerk, Overhoring, Proefwerk, Tentamen, Eindexamen), elk met een eigen kleur. Daarna De Meestervraag, zoals altijd.
+- **Voor elke vraag** een kaartje "Vraag 5 van 12 · Overhoring · voor 1.000 punten" met een trapje, en op het schoolbord een trap van krijt met een poppetje op de trede van nu. Na 4 seconden (of met de knop) komt de vraag; pas dan loopt de klok.
+- **De klok** hangt af van de trede: 20 seconden bij vraag 1 tot en met 4, 25 bij 5 tot en met 8, 30 bij 9 tot en met 12 (de moeilijkste vragen vragen meer denkwerk), 45 bij De Meestervraag.
+- **De klasgenoten** hebben nu een rapport per onderwerp (getallen, topo, geschiedenis, natuur, taal, kunst, sport). De speler kiest geen onderwerp; het bepaalt alleen hoe goed je klasgenoot een vraag kent, en het advies op je strafwerk. Een 9 heeft bij trede 1 86% goed, bij trede 12 45%; een 5 bij trede 12 bijna gokken (28%). Yusuf is geen verkeersbrigadier meer maar de sportfan, en de poster met verkeersborden is een poster van de planeten.
+- **De vragen** (225, in de pagina): drie schrijvers maakten 192 nieuwe vragen, verdeeld over de trap, met lastige valkuilen. Twee nakijkers keken ze na (met internet): geen enkele fout antwoord, wel 16 verbeteringen in de vraag of de uitleg. Daarna schatten drie inschatters los van elkaar per vraag in **welk deel van de Nederlandse volwassenen het goede antwoord zeker weet** (met vaste ijkpunten). De vragen staan op volgorde van die inschatting (de middelste van de drie), en zijn verdeeld over twaalf even grote treden: trede 1 weet ongeveer 70%, trede 6 ongeveer 30%, trede 12 ongeveer 8%. Elf vragen die bijna iedereen weet, en een dubbelzinnige, zijn weggelaten. De elf moeilijkste vragen met een ‘aha’ zijn De Meestervragen (4 tot 10%). Per trede zijn er 17 of 18 vragen, dus elke show is anders.
+- **De feestshow** volgt de trap: de eerste ronde vragen van trede 1 tot en met 4, de finale van trede 9 tot en met 12. Bij Alles of niets zie je eerst alleen de trede.
+- **Opslag**: een show van vóór de trap (met een bord) wordt bij het laden weggegooid; de rest blijft. Het rijtje om te delen is nu drie blokjes van vier: `🟩🟩🟩🟩  🟩🟨🟩🟩  🟩🟥⬜⬜`.
+- **Getest**: de motor (8.238 controles: elke show twaalf verschillende vragen op volgorde, niet te vaak hetzelfde onderwerp, alles goed, fout, stoppen, de tijd op, de hulp, de opslag, de feestshow), een hele show in Chromium op 1280, 390 en 360 breed (licht, donker, minder beweging, ook herladen halverwege), het toetsenbord, de klok, de feestshow met toetsen en aan tafel, en elke vraag op 360 × 640, 568 × 320, 667 × 375, 844 × 390 en 1280 × 800 (alles past; een antwoord met een heel lang woord zet de antwoorden onder elkaar). Niet getest: Safari op een echte iPhone.
 
 ### Koerswijziging: Het Grote Proefwerk (3 december 2026, tweede speelronde)
 

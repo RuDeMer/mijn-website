@@ -208,7 +208,7 @@ html[data-thema="donker"] .knop.rood { color: #1C1D22; }
     return x > 0 ? Math.log10(x) : -Infinity;
   };
   // spellen die hun score als 10-log sturen, en borden die een oude scoreserver nog niet kent (dan zeggen we niets)
-  const LOG_SPEL = { vlaai: 1 }, NIEUW_BORD = { oerknal: 1, vbpres: 1, kroonklok: 1, casino: 1, cryptisch: 1, letterval: 1, klinker: 1, helpdesk: 1 };
+  const LOG_SPEL = { vlaai: 1 }, NIEUW_BORD = { oerknal: 1, vbpres: 1, kroonklok: 1, casino: 1, cryptisch: 1, letterval: 1, klinker: 1, helpdesk: 1, quiz: 1 };
   const vkey = spel => (LOG_SPEL[spel] ? spel + '~log' : spel);
   // de woordspellen (2026-11-06): je beste reeks (dagen op rij gelukt) en hoe vaak in één keer goed (het teken 1 of A)
   const woordBron = k => { const s = lees(k), d = s && typeof s.d === 'string' ? s.d : ''; let b = 0, r = 0, een = 0; for (const x of d) { if (/[0-9A-I]/.test(x)) { r++; b = Math.max(b, r); if (x === '1' || x === 'A') een++; } else r = 0; } return b ? [b, een] : null; };
@@ -216,6 +216,8 @@ html[data-thema="donker"] .knop.rood { color: #1C1D22; }
     cryptisch: () => woordBron('cryptisch-v1'), letterval: () => woordBron('letterval-v1'), klinker: () => woordBron('klinkermijnen-v1'),
     // Casino Rommelroyaal: alle punten van de hand van de dag (elke dag hooguit 100), en je beste week (de week begint op maandag)
     casino: () => { const s = lees('rommelcasino-v1'); if (!s || !s.dag || typeof s.dag !== 'object') return null; let t = 0; const w = {}; for (const [d, x] of Object.entries(s.dag)) { const p = Array.isArray(x) ? Math.max(0, Math.min(100, Math.round(+x[0] || 0))) : 0; t += p; const W = Math.floor((+d + 3) / 7); w[W] = (w[W] || 0) + p; } return t ? [t, Math.max(0, ...Object.values(w))] : null; },
+    // Het Grote Proefwerk: alle punten van de shows van de dag (op de dag zelf gespeeld, hooguit 100.000 per dag), en je langste reeks
+    quiz: () => { const s = lees('rommelquiz-v1'); if (!s || !s.d || typeof s.d !== 'object') return null; let t = 0; const ds = []; for (const [d, u] of Object.entries(s.d)) if (Array.isArray(u) && /[ghf]/.test(String(u[2])) && !u[3]) { t += Math.max(0, Math.min(100000, Math.round(+u[0] || 0))); ds.push(+d); } ds.sort((a, c) => a - c); let b = 0, r = 0; ds.forEach((d, k) => { r = k && d === ds[k - 1] + 1 ? r + 1 : 1; b = Math.max(b, r); }); return t ? [t, b] : null; },
     gevoel: () => { const s = lees('opgevoel-v1'); return s && s.stat && s.stat.dag && s.stat.dag.best ? [s.stat.dag.best, (s.reeks && s.reeks.lengte) || 0] : null; },
     groepjes: () => { const s = lees('rommelgroepjes-v1'); if (!s || !s.p) return null; let b = 0, r = 0, v = -9, z = 0; for (const d of Object.keys(s.p).map(Number).filter(n => n > 0).sort((a, c) => a - c)) { const x = String(s.p[d]); if (x[0] === 'w') { r = d === v + 1 ? r + 1 : 1; v = d; b = Math.max(b, r); } if ((x[0] === 'w' || x[0] === 'a') && x[1] === '0') z++; } return b ? [b, z] : null; },
     reclame: () => { const s = lees('reclame-v1'); if (!s || !s.s) return null; let n = 0; for (const v of Object.values(s.s)) for (const c of String(v)) n += Math.min(3, +c || 0); return n ? [n, (s.dag && s.dag.b) || 0] : null; },
@@ -290,7 +292,7 @@ html[data-thema="donker"] .knop.rood { color: #1C1D22; }
         const r = await metTijd(adres(inst) + '/score', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, keepalive: true, body: JSON.stringify(lijf) });
         const j = await r.json().catch(() => ({}));
         if (r.ok) onthoud(spel, score, extra || 0);
-        if (!r.ok && j.fout && !NIEUW_BORD[spel] && !/^[kc]w\d/.test(spel)) document.dispatchEvent(new CustomEvent('scorebord-fout', { detail: j.fout }));
+        if (!r.ok && j.fout && !NIEUW_BORD[spel] && !/^[kcp]w\d/.test(spel)) document.dispatchEvent(new CustomEvent('scorebord-fout', { detail: j.fout }));
         return r.ok ? j : null;
       } catch (e) { return null; }
     },
@@ -466,6 +468,10 @@ html[data-thema="donker"] .knop.rood { color: #1C1D22; }
       let r = ''; for (let k = 0; k < Math.max(s.length, i.length); k++) r += String(Math.max(+(s[k] || 0), +(i[k] || 0)));
       return r.replace(/0+$/, '');
     };
+    // Het Grote Proefwerk (2026-12-07): de show van een dag als [punten, soort, rijtje, later]. Wat op de dag zelf gespeeld is, gaat voor op
+    // later (uit het archief); dan de uitslag met de meeste beantwoorde vragen (een show die nog liep, ging verder), dan de meeste punten.
+    const qzAntw = u => (Array.isArray(u) && typeof u[2] === 'string' ? (u[2].match(/[ghfGF]/g) || []).length : -1);
+    const qzDag = (b, s, i) => { if (!Array.isArray(s) || !Array.isArray(i)) return Array.isArray(s) ? s : i; if (!s[3] !== !i[3]) return s[3] ? i : s; const as = qzAntw(s), ai = qzAntw(i); if (as !== ai) return ai > as ? i : s; return getal(i[0]) > getal(s[0]) ? i : s; };
     const woordMaat = x => { const t = typeof x === 'string' ? x : ''; return [(t.match(/[0-9A-I]/g) || []).length, (t.match(/[^.]/g) || []).length]; };
     // een spel dat nog loopt, op een dag die al een uitslag heeft, is klaar; van de tijden per dag blijven de laatste 120 dagen
     const woordNa = r => {
@@ -513,6 +519,8 @@ html[data-thema="donker"] .knop.rood { color: #1C1D22; }
       'coulissenkoor-v1': s => [aantal(s.gezongen), aantal(s.liedjes)],
       // de Rommelschuiver: opnieuw begonnen, munten ingegooid, dan je verzameling (voorwerpen en goud), dan de kasten die je opende
       'rommelschuiver-v1': s => [getal(s.opnieuw), getal((s.st || {}).n), lijst(s.vz).length + lijst(s.goud).length, lijst(s.open).length],
+      // Het Grote Proefwerk: shows van de dag (op de dag zelf), de punten daarvan samen, dan alle shows
+      'rommelquiz-v1': s => { let n = 0, p = 0; for (const u of Object.values(isObj(s.d) ? s.d : {})) if (Array.isArray(u) && /[ghf]/.test(String(u[2])) && !u[3]) { n++; p += getal(u[0]); } return [n, p, getal(s.n)]; },
       'rommelhoekje-speler': s => [s && s.naam ? 1 : 0],
       // de feestdagen (2026-11-13): hoeveel dingen je kreeg, dan alle cijfers van de dagen samen
       'rommelhoekje-feest-v1': s => [lijst(s.st).length, Object.values(isObj(s.d) ? s.d : {}).reduce((a, x) => a + String(x).split('').reduce((b, c) => b + (+c || 0), 0), 0)],
@@ -599,6 +607,12 @@ html[data-thema="donker"] .knop.rood { color: #1C1D22; }
         },
       },
       'rommelsteek-v1': { velden: { werk: elk(steekjes), af: elk(max), voortgangTotaal: max } },
+      // Het Grote Proefwerk: per dag de show van de dag (qzDag); de tellers van alle shows en per onderwerp ([goed, gespeeld]) tellen op.
+      // Een show van de dag die nog loopt, op een dag die al een uitslag heeft, is klaar.
+      'rommelquiz-v1': {
+        velden: { v: max, n: teller, best: max, dip: teller, hoog: max, fn: teller, st: elk(tellers), d: elk(qzDag), klas: keuze, inst: keuze, feest: keuze, bezig: lopend, dbezig: lopend },
+        na: r => { if (isObj(r.dbezig) && isObj(r.d)) { const u = r.d[r.dbezig.dag]; if (Array.isArray(u) && u[1] !== 'b') r.dbezig = null; } return r; },
+      },
       'rommelwheels-v1': {
         velden: { v: max, opbouw: max, gespeeld: teller, voortgangTotaal: max,
           levels: elk({ gehaald: of, alle: of, heel: of, besteTijd: snelste, oudeTijd: snelste, punten: max, maxSterren: max }),
@@ -741,7 +755,7 @@ html[data-thema="donker"] .knop.rood { color: #1C1D22; }
   }
   // ---------- betrouwbaarheid: verzoeken met een tijdslimiet, zodat een trage server niets laat hangen
   const metTijd = (u, opties, ms) => { const c = new AbortController(), t = setTimeout(() => c.abort(), ms || 12000); return fetch(u, Object.assign({}, opties || {}, { signal: c.signal })).finally(() => clearTimeout(t)); };
-  const SLEUTELS = ['vlaaienbakker-v1', 'rommelwoord-stats-v1', 'rommelwoord-dag-v1', 'rommelpoker-record', 'rommelpoker-spel-v2', 'rommelbeesten-v1', 'rommelhotel-v1', 'rommelland-v1', 'rommelblok-v2', 'rommelblok-v3', 'rommelblok-taal', 'vouwvlieger-v1', 'rommelritme-v1', 'rommelkroon-v1', 'rommelarend-v1', 'rommelrob-v1', 'rommelbel-v1', 'rommelsteek-v1', 'productiefiets-v1', 'steiger-v1', 'rommelwheels-v1', 'mengelmoes-v1', 'opgevoel-v1', 'rommelrecht-v1', 'rubendeduiker-v1', 'huisopstelten-v1', 'reclame-v1', 'rommelgroepjes-v1', 'rommelcasino-v1', 'rommelwoord-extra-v1', 'cryptisch-v1', 'letterval-v1', 'klinkermijnen-v1', 'helpdesk-v1', 'coulissenkoor-v1', 'rommelschuiver-v1', 'rommelhoekje-thema', 'vlaaienbakker-week-v1', 'rommelhoekje-speler', 'rommelhoekje-eitjes', 'gereedschap-v2', 'rommelhoekje-feest-v1'];
+  const SLEUTELS = ['vlaaienbakker-v1', 'rommelwoord-stats-v1', 'rommelwoord-dag-v1', 'rommelpoker-record', 'rommelpoker-spel-v2', 'rommelbeesten-v1', 'rommelhotel-v1', 'rommelland-v1', 'rommelblok-v2', 'rommelblok-v3', 'rommelblok-taal', 'vouwvlieger-v1', 'rommelritme-v1', 'rommelkroon-v1', 'rommelarend-v1', 'rommelrob-v1', 'rommelbel-v1', 'rommelsteek-v1', 'productiefiets-v1', 'steiger-v1', 'rommelwheels-v1', 'mengelmoes-v1', 'opgevoel-v1', 'rommelrecht-v1', 'rubendeduiker-v1', 'huisopstelten-v1', 'reclame-v1', 'rommelgroepjes-v1', 'rommelcasino-v1', 'rommelwoord-extra-v1', 'cryptisch-v1', 'letterval-v1', 'klinkermijnen-v1', 'helpdesk-v1', 'coulissenkoor-v1', 'rommelschuiver-v1', 'rommelquiz-v1', 'rommelhoekje-thema', 'vlaaienbakker-week-v1', 'rommelhoekje-speler', 'rommelhoekje-eitjes', 'gereedschap-v2', 'rommelhoekje-feest-v1'];
   const MAX = 380000;
   const leesK = () => { try { return JSON.parse(localStorage.getItem(KKEY) || 'null'); } catch (e) { return null; } };
   const schrijfK = K => { try { if (K) localStorage.setItem(KKEY, JSON.stringify(K)); else localStorage.removeItem(KKEY); } catch (e) {} };
@@ -836,7 +850,7 @@ html[data-thema="donker"] .knop.rood { color: #1C1D22; }
   // Opnieuw beginnen (Scorebord.opnieuw) of een opslag weghalen is een nieuwe versie (een nieuwe generatie): een ander apparaat met de
   // oude stand kan die dan niet meer terugzetten. De spellen zelf lezen en schrijven gewoon localStorage, net als altijd.
   // BV: het versienummer van dit blok (verhoog het bij een nieuwe versie van het koppelen, net als BLOK_NU in de scoreserver)
-  const GROOT = 300000, MAX3 = 5e6, KV = 'rommelhoekje-koppel-v', BV = 17;
+  const GROOT = 300000, MAX3 = 5e6, KV = 'rommelhoekje-koppel-v', BV = 18;
   const IDB = (() => {
     let db = null;
     const open = () => db || (db = new Promise(ok => { try { const r = indexedDB.open('rommelhoekje', 1); r.onupgradeneeded = () => { for (const n of ['basis', 'uit']) if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n); }; r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => ok(null); } catch (e) { ok(null); } }));

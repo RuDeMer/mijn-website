@@ -583,6 +583,7 @@ Dit is de persoonlijke website van Ruben, gehost met GitHub Pages vanaf de main-
 
 ## De scoreserver die draait (stand 30 oktober 2026)
 
+- **Stand 6 december 2026: versie 2026-11-16 (Het Grote Proefwerk) ligt bij Ruben.** Gebouwd op 2026-11-15, dat Ruben plakte (dat draaide toen in Cloudflare): `quiz` en het weekbord `pw`, `/quiz/score` en `/quiz/dag`, de REGELS voor `rommelquiz-v1`, `TIJD_SPEL`, `BLOK_NU = 18` en `/status` zegt `"quiz":1`. Tot hij in Cloudflare staat, is 2026-11-15 het uitgangspunt, en mogen de pagina's met het blok `BV = 18` niet online (zie "Het Grote Proefwerk").
 - **Stand 2 december 2026: in Cloudflare draait versie 2026-11-15** (de Rommelschuiver; `/status` geeft `"versie":"2026-11-15"` en `"schuiver":1`). Dit is nu het uitgangspunt voor veranderingen aan de scoreserver. Wat hieronder staat, is de stand van daarvoor.
 - **Stand 23 november 2026: versie 2026-11-15 (de Rommelschuiver) ligt bij Ruben.** Gebouwd op 2026-11-14, dat Ruben plakte (dat draaide toen in Cloudflare): de REGELS voor `rommelschuiver-v1` (`geheel`), `TIJD_SPEL`, `BLOK_NU = 17` en `/status` zegt `"schuiver":1`. Tot hij in Cloudflare staat, is 2026-11-14 het uitgangspunt, en mogen de pagina's met het blok `BV = 17` niet online (zie "Rommelschuiver").
 - **Stand 13 november 2026: in Cloudflare draait versie 2026-11-13** (de feestdagen; Ruben plakte dat bestand). Daarop is **versie 2026-11-14** gebouwd (Op Gevoel: vergelijken met anderen en de nieuwe REGELS, zie "Op Gevoel: de uitbreiding"); die ligt bij Ruben. Tot hij in Cloudflare staat, is 2026-11-13 het uitgangspunt, en mag de nieuwe `opgevoel.html` (met de andere pagina's met het blok `BV = 16`) niet online.
@@ -1913,3 +1914,79 @@ print('kopie in de werkplaats:', 'gelijk' if json.loads(m.group(1)) == h else 'V
   - *De tip bij het begin* (`#rs-hint`) staat bovenin het midden en mag over twee regels (onderin raakte hij Okke).
   - *Het hulpje* zegt meteen `hallo` als het een bericht krijgt, en de pagina geeft tot dat moment niets weg (`postMessage` zonder overdracht): eerst liep de kast vast als de pagina het na 4 seconden overnam.
 
+## Het Grote Proefwerk (december 2026, Claude Code)
+
+- **Wat het is**: `proefwerk.html`, een quizshow met moeilijke kennisvragen in een 3D-klaslokaal in de stijl van een PlayStation 2 (three.js r128 van cdnjs, met SRI). Hans Herzschlag is de meester, met assistent Toos, een publiek en een klas van zes klasgenoten. Het is een eigen ontwerp: alleen het idee van een quizshow met een puntenladder, zonder namen, vormgeving, muziek of teksten van bestaande quizshows of games. Het plan en alle keuzes van Ruben staan in `quiz-plan.md`.
+- **De pagina is de bron.** Claude Code bouwt hem uit losse stukken in zijn kladmap: de motor, de zinnen, het geluid, de studio, het spel en een bouwscript. Die stukken, het gereedschap van de vragenbank en de tests staan niet in de repository. In de pagina staan na de gedeelde blokken:
+  - `// ==== MOTOR` (`QM`: de regels, de vragen van de trap, de dag en de opslag; zonder pagina, in Node te testen door dat stuk eruit te knippen);
+  - `// ==== ZINNEN`, `// ==== GELUID` en `// ==== STUDIO`;
+  - `// ==== SPEL`, met daarin `// ==== FEEST`, de feestshow voor 2 tot 4 spelers op één scherm.
+
+  De testhaak is `window.__quiz`. Met `?test=` in het adres wordt niets bewaard of verstuurd, en met `window.__quizDag` zet een test de dag vast.
+- **Een show**:
+  - Een trap van twaalf vragen, elke vraag moeilijker dan de vorige. Steeds twee treden horen bij een niveau: Opwarmen, Huiswerk, Overhoring, Proefwerk, Tentamen en Eindexamen.
+  - De puntenladder loopt van 100 tot 50.000. Na vraag 4 ben je veilig op 500 punten, na vraag 8 op 5.000.
+  - Daarna komt De Meestervraag: goed is 50.000 punten extra en een diploma cum laude. Een show is dus hooguit 100.000 punten.
+  - Bij elke vraag loopt een klok (20, 25, 30 en bij De Meestervraag 45 seconden). In de rustige stand staat de klok uit.
+  - Wie een vraag fout heeft, moet nablijven.
+  - Een klasgenoot met een rapport per onderwerp helpt je met twee hulpmiddelen.
+  - Een antwoord wordt bewaard vóórdat je ziet of het goed is.
+- **De show van de dag**:
+  - Elke dag krijgt iedereen dezelfde twaalf vragen en dezelfde Meestervraag. De dag is het aantal dagen sinds 1970 in Nederlandse tijd (`QM.dagNr`); om middernacht komt er een nieuwe show.
+  - De vragen staan in **`proefwerk-dagen.json`**, naast de pagina: `{ v: 1, dag1, rondes: 20000, k: [kistjes] }`. Per dag is er één kistje, versleuteld met AES-GCM. De sleutel komt via PBKDF2 (20.000 rondes, zout `rommelhoekje-proefwerk`) uit `proefwerk:<nr>:<datum van dag1 + nr − 1>`. Een kistje bevat `{ d, r: de twaalf vragen, e: De Meestervraag }`.
+  - Het kistje van een dag is nummer (dag − dag1) mod aantal + 1, dus na de voorraad begint hij weer bij 1.
+  - **De eerste dag is maandag 7 december 2026. De voorraad van 78 dagen loopt tot en met 22 februari 2027: vul vóór die datum aan.** Nieuwe dagen komen achteraan, en worden met het gereedschap gemaakt en versleuteld. Verander nooit een dag die al geweest is, en nooit `dag1`: dan verandert de sleutel van elke dag.
+  - Vóór `dag1` zegt de pagina wanneer de eerste show is.
+  - Dagen die voorbij zijn, doen mee in vrij spelen. De pagina pakt ze op de achtergrond uit.
+- **Wat telt**:
+  - Alleen een show die je op de dag zelf speelt, telt mee voor je reeks en het scorebord.
+  - In het archief speel je eerdere dagen na; die tellen niet mee.
+  - Een dag die je al speelde nog eens spelen, wordt niet bewaard.
+  - Je uitslag kun je delen als rijtje: drie blokjes van vier vakjes (🟩 goed, 🟨 met hulp, 🟥 fout, ⬜ niet gespeeld) en daarna De Meestervraag. De vragen zelf staan er niet in.
+  - Vrij spelen heeft de 225 vragen van de trap, 58 extra vragen, en voor elke voorbije dag 13 erbij.
+- **De vragenbank** (6 december 2026):
+  - Er zijn 1.072 nagekeken vragen. Per vraag hebben drie inschatters ingeschat welk deel van de volwassenen het antwoord weet. Die schaal is gelijkgetrokken met ijkvragen uit de trap die al live stond.
+  - Trede 1 weet ongeveer 76% van de volwassenen, trede 12 ongeveer 8%, en De Meestervraag 3 tot 12%.
+  - In een show komt nooit twee keer achter elkaar hetzelfde onderwerp, en hooguit drie keer hetzelfde onderwerp. Vragen die op elkaar lijken, staan minstens 10 dagen uit elkaar.
+  - Pas de inhoud van een dag niet aan zonder dat Ruben het weet.
+- **Opslag** `rommelquiz-v1` (in `SLEUTELS`):
+  - De velden zijn `{ v: 1, n, best, dip, st: { onderwerp: [goed, gespeeld] }, hoog, klas, inst: { geluid, stem, rustig }, bezig, feest, fn, d, dbezig }`.
+  - `bezig` is een vrije show die nog loopt, en `dbezig` een show van de dag die nog loopt.
+  - In `d` staat per dag `[punten, soort, rijtje, later?]`. De soort is `b` (bezig), `f` (fout, nablijven), `s` (gestopt), `a` (alle twaalf goed) of `d` (diploma). Het rijtje heeft 12 tekens (`g` goed, `h` met hulp, `f` fout, `-` niet gespeeld) en daarna `G` of `F` voor De Meestervraag. `later` staat er bij een dag uit het archief.
+  - De opslag van de proefversie (`rommelquiz-proef`) wordt één keer overgenomen.
+  - Per apparaat, en bewust niet in `SLEUTELS`, staat `rommelquiz-gestuurd`: van welke dag je punten al naar de server zijn gestuurd. Staat er een streepje achter, dan telde je niet mee, omdat er van één adres te veel kwamen. Ook de instellingen van de feestshow blijven op het apparaat.
+- **REGELS** (`'rommelquiz-v1'`, in het gedeelde blok `BV = 18` én in de scoreserver 2026-11-16):
+  - per dag `qzDag`: de uitslag van de dag zelf gaat voor op een uitslag uit het archief, dan die met de meeste antwoorden, dan die met de meeste punten;
+  - `n`, `dip`, `fn` en de statistiek per onderwerp zijn tellers;
+  - `best` en `hoog` nemen de hoogste waarde;
+  - `klas`, `inst` en `feest` zijn een keuze;
+  - `bezig` en `dbezig` zijn lopend. Heeft die dag al een uitslag, dan valt `dbezig` weg.
+
+  De MAAT is `[dagen op de dag zelf gespeeld, hun punten, shows]`. Er zit geen geld of spullen in, dus samenvoegen is veilig.
+- **Scorebord**:
+  - Spel `quiz`: de score is alle punten van de shows op de dag zelf samen, het extra getal je langste reeks. De grens is 1.000.000.000.
+  - Het weekbord `pw` + weeknummer (de week begint op maandag): de punten van die week, met het aantal shows als extra getal. De grens is 700.000.
+  - Beide staan op `scorebord.html`.
+  - De pagina stuurt scores pas als `/status` `quiz` zegt (`NIEUW_BORD.quiz` in het blok).
+- **"Je haalde vandaag meer punten dan x% van de andere spelers"**:
+  - `POST /quiz/score` stuurt `{ dag, punten, apparaat }`, één keer per apparaat per dag. `GET /quiz/dag?dag=&punten=` geeft `{ totaal, lager, gelijk }`.
+  - De server bewaart alleen de dag en de punten, zonder naam en zonder apparaatnummer, 28 dagen lang (tabellen `quiz_dagscore` en `quiz_daghash`).
+  - Per adres telt de server hooguit 6 shows per dag, en alleen voor vandaag, of een dag ervoor of erna. Punten gaan van 0 tot 100.000, in stappen van 100.
+  - De noodknop `scores` zet ook `/quiz/` dicht.
+  - De regel staat na de show en op de kaart van vandaag. Wie meetelt, wordt zelf niet als "andere speler" geteld.
+- **Op de rest van de site**:
+  - `homepage-onderdelen.js`: icoon `quiz` (ook het favicon), categorie Puzzels, onderschrift "De moeilijkste vragen van de klas", voortgang "Reeks van n dagen · beste show". In Puzzels van vandaag is het de vijfde kaart (`DAGSPEL['proefwerk.html']`).
+  - de werkplaats: `SPELICONEN`, `ICOON_OPTIES` en `raadIcoon` kennen het icoon `quiz`, en er staan `SPELINFO['rommelquiz-v1']` en `KAN.quiz = null`. Gezondheid slaat de weekborden `pw` over, net als `vw`, `kw` en `cw`.
+  - een eigen advertentie: `ONTWERP['proefwerk.html']` en `ICOON.quiz` in `banners.js`, en teksten in `banners.json`. **Die staat voorlopig uit** (`aan: false`), omdat het spel nog niet op de homepage hoort (besluit van Ruben, 6 december 2026): advertenties kijken niet of een spel op de homepage staat. Zet hem aan in de werkplaats (Site, Reclame, Doet mee) zodra het label er staat, en zet dan `sinds` op die dag; anders komt ook het kaartje "Nieuw in het rommelhoekje" niet.
+  - `privacy.html`.
+  - Het label op de homepage zet Ruben zelf, via de werkplaats. Tot dan staat het spel nergens op de homepage: niet bij de tegels, niet bij Puzzels van vandaag (`DAGSPEL` toont alleen spellen met een tegel), niet in de advertenties en niet aan de Rommelgracht (die leest de labels van de homepage).
+- **Let op voor Rommelblok**: ook `rommelblok.html` heeft het nieuwe blok (`BV = 18`). Bouwt Claude Code die pagina opnieuw in RuDeMer/rommelblok, neem dan het gedeelde blok uit deze repository over.
+- **Getest** (6 december 2026, Chromium):
+  - de scoreserver met een nagemaakte D1, 48 controles;
+  - het spel met die scoreserver op 1280 breed (licht) en 390 breed (donker), en met de vorige scoreserver;
+  - de show van de dag op 1280, 390 en 360 breed, in licht en donker en met minder beweging;
+  - het echte dagbestand rond de eerste dag en na de voorraad;
+  - de trap en de feestshow;
+  - alle pagina's met het nieuwe blok, zonder fouten of overtredingen van het veiligheidsbeleid.
+
+  **Niet getest: Safari en het geluid op een echte iPhone.**

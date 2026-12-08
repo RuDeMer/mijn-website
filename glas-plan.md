@@ -62,6 +62,7 @@ Ruben, na het spelen: "Het speelt minder lekker dan Artisan of Glimmith, want bi
 - **Lood trekken**: veeg langs het lijntje tussen twee vakjes (of klik erop), en er komt lood. Lood scheidt twee vlakken, ook dwars door glas dat er al ligt: dat wordt dan in tweeën geknipt. Is een stuk helemaal door lood omsloten en zit er precies één ster in, dan komt het glas er vanzelf in. Zo kun je een puzzel ook helemaal met lood oplossen, net als met glas.
 - **Elk ruitje een eigen vorm**: 120 verschillende vormen (rechthoek, ruit, kruis, schild, hart, spitsboog, kroon, sleutelgat, vierpas, ring, roos, ...). Per hoofdstuk van klein en eenvoudig (12 vakjes) naar groot en grillig (zo'n 60), met de ronde vormen in de roos. In het grote raam passen ze in hun vak, en de rest van het vak is gewoon glas van het tafereel.
 - **Alle puzzels opnieuw**, voor hoofdstuk 1 tot en met 8. De proef begint daarom één keer opnieuw.
+- **Nagekeken**: alle 120 hebben precies één oplossing, zijn zonder gokken op te lossen (ook met alleen hints), en de nieuwe regel van elk hoofdstuk is steeds echt nodig. Een losse teller rekende 101 van de 120 helemaal na (de andere zijn te groot om snel na te rekenen).
 
 ### Zevende ronde: hoofdstuk 7 en 8 (8 december 2026)
 

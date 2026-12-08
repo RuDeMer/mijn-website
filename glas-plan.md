@@ -1,6 +1,6 @@
 # Plan: Rommelglas, een glas-in-loodpuzzel
 
-Stand 7 december 2026, Claude Code. **Goedgekeurd door Ruben** (7 december 2026): de naam **Rommelglas**, de regels en de bediening zoals hieronder, de taferelen zoals in hoofdstuk 6, en de proefversie onvindbaar op de site. De plaatjes van alle symbolen, een voorbeeld per regel, twee echte puzzels en een schets van de bediening en de ramen staan in een aparte pagina (die stuur ik mee in het gesprek).
+Stand 8 december 2026, Claude Code. **Goedgekeurd door Ruben** (7 december 2026): de naam **Rommelglas**, de regels en de bediening zoals hieronder, de taferelen zoals in hoofdstuk 6, en de proefversie onvindbaar op de site. De plaatjes van alle symbolen, een voorbeeld per regel, twee echte puzzels en een schets van de bediening en de ramen staan in een aparte pagina (die stuur ik mee in het gesprek).
 
 ### Gebouwd: de proefversie (7 december 2026)
 
@@ -9,6 +9,17 @@ Stand 7 december 2026, Claude Code. **Goedgekeurd door Ruben** (7 december 2026)
 - **Hulp**: groene vinkjes en rood, en een hint in twee stappen (eerst de regel en waar, dan wat je kunt doen).
 - **Mooi**: glas met licht, golfjes en belletjes, lood met een glimrandje en soldeerpuntjes, een veeg van licht bij het oplossen, het ruitje dat naar het raam vliegt, en geluid (glas, lood en een klokje).
 - **Nagekeken**: elke puzzel heeft precies één oplossing (volgens twee oplossers, en voor 1 tot en met 13 ook volgens een derde die alles uitprobeert), en is zonder gokken op te lossen, ook met alleen hints.
+
+### Tweede ronde: na Rubens speelronde (8 december 2026)
+
+Wat Ruben vond, en wat er veranderd is:
+
+- **"Slepen werkt nog niet vloeiend: als je over een vakje bent gegaan, gaat het soms weg."** Vegen legt nu alleen glas en haalt nooit iets weg (terugvegen deed dat eerst). De vinger wordt gevolgd met alle tussenpunten, in stapjes van een vijfde vakje, en een nieuw vakje telt pas als je er een stukje in bent.
+- **"In Artisan of Glimmith zet je pas een vakje vast met de rechtermuisklik."** Glas ligt eerst los (zonder lood, met een kiertje). Een vlak dat je zeker weet, zet je vast met een rechtsklik, twee keer tikken, de knop Zet vast of V: dan komt er lood omheen en verandert het niet meer per ongeluk. Rechts slepen haalt glas weg. De schakelaar Glas/Lood is weg. (Ruben koos dit zelf; in de gidsen en recensies die ik nalas, wist een rechtsklik in dat spel juist.)
+- **"Het mag meer op echt glas lijken, het lood minstens een derde dunner, de sterren kleiner."** Vier soorten glas (gehamerd, gestreept, met belletjes, geribbeld), per vlak licht dat erdoorheen valt, een donkere zoom en een glinstering; het lood ongeveer 40% dunner; kleinere sterren; bij het oplossen verdwijnen de symbolen en blijft het raam over.
+- **"De interface moet heel mooi worden, de achtergrond een tot in detail getekende werkplaats van bovenaf, en meer verhaal."** Een werkbank van bovenaf met gereedschap, scherven, een tekening, thee en Moeki die slaapt; papier, labels en een leren gereedschapsbak; en het verhaal van het glasatelier van **Meester Ludo** (een eigen personage), met een welkomstbrief, werkbonnen van klanten uit het rommelhoekje (de eerste: de Vlaaienbakker), briefjes van Ludo, een zinnetje na elk ruitje, en GELEVERD met een bedankbriefje als het raam af is.
+
+Voor de volgende hoofdstukken betekent dat: elk hoofdstuk een werkbon van een klant, met een eigen briefje bij het afleveren.
 
 Een dagelijkse puzzel, net zo snel en verslavend als Rommelkroon. Je verdeelt een raam in vlakken van gekleurd glas. Tussen twee vlakken loopt een looddraad. Kleine symbolen in het raam zeggen hoe de vlakken eruit moeten zien. Een puzzel duurt een paar minuten, met een aha-moment, en je tikt en veegt op het bord.
 

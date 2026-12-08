@@ -2027,9 +2027,9 @@ print('kopie in de werkplaats:', 'gelijk' if json.loads(m.group(1)) == h else 'V
 
   **Niet getest: Safari en het geluid op een echte iPhone.**
 
-## Rommelglas (proefversie, 7 december 2026, Claude Code)
+## Rommelglas (proefversie, 7 en 8 december 2026, Claude Code)
 
-- **Wat het is**: `rommelglas.html`, een glas-in-loodpuzzel. Je verdeelt een raam in vlakken van gekleurd glas, met regels als symbolen. Het is een eigen ontwerp, naar alleen het idee van The Artisan of Glimmith (een raster verdelen in vlakken, met regels). Er is niets van dat spel overgenomen, en Claude Code heeft het spel niet bekeken. Het plan staat in `glas-plan.md`. Ruben keurde het goed op 7 december 2026: de naam, dertien regels in twaalf hoofdstukken plus een meesterraam, de bediening en de taferelen van de ramen.
+- **Wat het is**: `rommelglas.html`, een glas-in-loodpuzzel. Je verdeelt een raam in vlakken van gekleurd glas, met regels als symbolen. Het is een eigen ontwerp, naar alleen het idee van The Artisan of Glimmith (een raster verdelen in vlakken, met regels). Er is niets van dat spel overgenomen. Na Rubens speelronde (8 december 2026) heeft Claude Code in gidsen en recensies nagelezen hoe dat spel zich bedient (glas slepen, rechts wissen, randen trekken); het spel zelf is niet bekeken en er zijn geen teksten, tekeningen of puzzels van overgenomen. Het plan staat in `glas-plan.md`. Ruben keurde het goed op 7 december 2026: de naam, dertien regels in twaalf hoofdstukken plus een meesterraam, de bediening en de taferelen van de ramen.
 - **Nu: de proefversie**. Die bevat hoofdstuk 1 (de regels ster en getal) met **15 puzzels** en het raam van de vlaai. De proef staat **onvindbaar** op de site (besluit van Ruben):
   - niet op de homepage, zonder advertentie en niet aan de Rommelgracht (die lezen alleen de labels van de homepage);
   - met `noindex, nofollow`;
@@ -2039,33 +2039,38 @@ print('kopie in de werkplaats:', 'gelijk' if json.loads(m.group(1)) == h else 'V
   In de werkplaats staat de pagina wel bij "Nog niet op de homepage". **Zet hem daar niet op de homepage, zolang het de proef is.**
 - **De pagina is de bron.** De generator, de oplossers en de tests staan in de kladmap van Claude Code, niet in de repository. Het script heeft deze delen, na de gedeelde blokken (scorebord, grapjes en de spelbalk, letterlijk gelijk):
   - de motor `GM`, tussen `// ==== MOTOR begin` en `// ==== MOTOR eind`. Daarin staan het lezen en schrijven van een puzzel, de stukken glas (`normaal`, `stukken`), de controle per symbool (`controle`), de logische oplosser met redenen (`FAM`, `VOLGORDE`, `propageer`, `denk`, `logisch`), de teller (`tel`) en de hint (`hint`). De motor is in Node te testen door dat stuk uit de pagina te knippen;
-  - de weergave, tussen `// ==== SPEL begin` en `// ==== SPEL eind`.
+  - de weergave, tussen `// ==== SPEL begin` en `// ==== SPEL eind`: het verhaal (`GEZICHT`, `BON`, `LUDO_KLAAR`), de glassoorten (`texturen`), het bord (`randen`, `tekenVlak`, `vlakBeeld`, `tekenBord`), het raam, de bediening, de hint, en de werkbank (`WERKBANK`).
 
-  De testhaak is `window.__glas`.
+  De testhaak is `window.__glas` (o.a. `start`, `zetVast`, `vast`, `loodNu`, `herteken`, `vraagHint`, `hintMeer`, `hintDoe`).
 - **Het idee**: **elk vlak heeft precies één ster.** Elke ster is vanaf het begin al een stukje glas (stuk `s + 1`). Een ster blijft altijd bij zijn eigen vlak. Stukjes glas zonder ster (nummer groter dan het aantal sterren) zijn kladjes: veeg je ze in een vlak met een ster, dan smelten ze samen. Een getal zegt hoeveel vakjes zijn vlak heeft. Het mag op een ster staan of los in het vlak.
 - **Een puzzel** is een tekst: `w.h|gaten|tekens|oplossing`.
   - `tekens` is bijvoorbeeld `s12` (een ster in vakje 12) of `g12:4` (het getal 4 in vakje 12).
   - `oplossing` geeft per vakje het nummer van zijn ster (0-9, a-z), met een punt bij een gat.
   - Randen hebben een nummer: `rand(a, b)` is 2c (rechts) of 2c + 1 (onder).
   - De ids zijn `g1-01` tot en met `g1-15`. **Houd deze vijftien puzzels als de eerste van hoofdstuk 1, met dezelfde ids**, zodat de opslag van de proef straks kan worden overgenomen.
-- **De bediening** (alles in de weergave):
-  - **Glas**: veeg vanaf glas, en dat vlak groeit mee. Veeg je terug over je eigen spoor, dan gaan die vakjes er weer af (`V.pad` met een kopie per stap). Een nieuw vakje telt pas als je er een stukje in bent, en een schuine stap gaat via het vakje ertussen. Tik op een leeg vakje: het komt bij het vlak dat je net gebruikte, of bij het enige vlak ernaast. Tik op glas: weer leeg.
-  - **Lood**: tik op een rand, of veeg langs de lijnen (de lijn springt naar het dichtstbijzijnde kruispunt). Op een telefoon verschijnt er een vergrootglaasje boven je vinger. Lood dat je zelf legt, glanst wat lichter. Over lood kun je geen glas vegen.
-  - **Muis**: de rechtermuisknop tekent lood. Houd je een vlak met een ster ingedrukt, dan kies je zijn kleur.
+- **De bediening** (sinds 8 december 2026, na Rubens speelronde; alles in de weergave):
+  - **Glas leggen**: veeg vanaf glas, en dat vlak groeit mee. **Vegen legt alleen glas, het haalt nooit iets weg** (terugvegen haalde eerst vakjes weg, en dan leek het alsof vakjes vanzelf verdwenen). De vinger wordt gevolgd met de tussenpunten (`getCoalescedEvents`) in stapjes van een vijfde vakje (`volg`, `stapNaar`); een nieuw vakje telt pas als je er een stukje in bent (hysterese), en een schuine stap gaat via het vakje ertussen. Tik op een leeg vakje: het komt bij het vlak dat je net gebruikte, of bij het enige vlak ernaast. Tik op los glas: weer leeg.
+  - **Vastzetten** (keuze van Ruben: zoals hij het van Artisan of Glimmith kende): los glas heeft geen lood, alleen een smal kiertje. Een vlak dat je zeker weet, zet je vast met een **rechtsklik**, **twee keer tikken** (`tikAanraak`; een tik op los glas wacht daarom 320 ms, `DUBBEL`, of er een tweede komt), de knop **Zet vast** (werkt op het vlak waar je het laatst mee bezig was, met zijn kleur in een vakje) of **V**. Dan komt er lood omheen en verandert het niet meer per ongeluk; nog een keer maakt het los. Alleen een vlak met een ster kan vast. Welke vlakken vastzitten staat in `vast` (een Set met sternummers), ook in ongedaan maken en in de opslag (`bezig[id].v`). Voor de motor zijn de randen van een vast vlak looddraden (`loodNu()`).
+  - **Muis**: links slepen legt glas, **rechts slepen haalt glas weg** (`gumBegin`), een rechtsklik zet vast. Houd je een vlak met een ster ingedrukt, dan kies je zijn kleur.
+  - Er is **geen schakelaar Glas/Lood en geen vergrootglaasje meer**. Een looddraad zonder vast vlak komt er alleen nog als de hint hem legt (`lood`).
   - **Grote borden**: knijpen en schuiven met twee vingers, en op een aanraakscherm de knoppen − ⤢ +. Eén vinger tekent altijd.
-  - **Toetsenbord**: de pijltjes, spatie (vegen aan of uit), Backspace, Shift + pijltje (lood), L, Z, Y en H.
-  - Voor een schermlezer is er een raster met een label per vakje (`#cellen`, `aria-activedescendant`).
+  - **Toetsenbord**: de pijltjes, spatie (vegen aan of uit), Backspace, V (vast of los), Z, Y en H.
+  - Voor een schermlezer is er een raster met een label per vakje (`#cellen`, `aria-activedescendant`), ook met "zit vast".
 - **Hulp terwijl je speelt**:
-  - Een getal of ster met een groen vinkje klopt. Rood is zeker fout: een vlak dat al te groot is, een vlak dat dicht zit en de verkeerde grootte heeft, of een stukje glas zonder ster dat dicht zit.
+  - Een getal of ster met een groen vinkje klopt. Rood is zeker fout: een vlak dat al te groot is, een vlak dat dicht zit en de verkeerde grootte heeft (ook een vast vlak), of een stukje glas zonder ster dat dicht zit.
   - De hint werkt in twee stappen. Eerst zegt hij welke regel je nu kunt gebruiken en waar, met de vakjes opgelicht. Daarna zegt hij wat je kunt doen, met de knop "Zet het voor me".
-  - De hint wijst eerst een fout aan. Daarna kiest hij het liefst een vakje naast een vlak, en pas daarna een looddraad. Een hint kost 15 seconden.
+  - De hint wijst eerst een fout aan. Zit een vlak vast terwijl het nog niet af is, dan zegt hij dat en maakt hij het los ("Maak het los"). Daarna kiest hij het liefst een vakje naast een vlak, en pas daarna een looddraad. Een hint kost 15 seconden.
+- **Het glas** (`texturen`, `tekenVlak`): vier glassoorten als naadloze tegels (gehamerd, gestreept, met belletjes, geribbeld), per vlak een andere soort en verschuiving; per vlak licht dat erdoorheen valt, een donkere zoom langs de rand en een glinstering. Los glas is iets lichter (doorzichtiger), met een kiertje ertussen; een vast vlak heeft lood eromheen, met soldeerpuntjes waar drie looddraden samenkomen. Het lood is ongeveer 40% dunner dan in de eerste proef, en de sterren zijn kleiner. Lege vakjes zijn het lichtbord met de stippellijntjes van de tekening. Bij het oplossen komt er overal lood en verdwijnen de symbolen: dan blijft het raam over.
+- **De werkbank** (`WERKBANK`, op het doek `#werkbank` achter de pagina, `position: fixed`): de werkplaats van Meester Ludo van bovenaf, één keer getekend (opnieuw bij een andere breedte of een ander thema; niet bij het in- en uitklappen van de adresbalk). Planken met nerf, knoesten, naden en schroeven; krassen, potloodstreepjes, glasstof, druppels tin, brandplekken en een theekring; links een tekening van het raam met potlood en schilderstape, een tang, nagels, een liniaal, glasscherven en **Moeki** die opgerold op een theedoek slaapt; rechts de soldeerbout in zijn standaard (met een nat sponsje), een rol tin, een fluxpotje met kwast, een glassnijder, loodstrips en een mok thee. In donker is het avond, met het licht van een lamp. Alles eigen tekeningen. Gemeten met een vier keer trage processor: zo'n 0,3 s op een telefoon, alleen bij het openen en een ander thema.
+- **Het verhaal**: het **glasatelier van Meester Ludo** (een eigen personage: een oude glazenier met een pet, een ronde bril en een witte baard, `GEZICHT`). Bij het eerste bezoek ligt er een **briefje op de werkbank** (`brief()`, `opslag.brief`). Elk hoofdstuk is een **werkbon** van een klant uit het rommelhoekje (`BON`); hoofdstuk 1 is van de Vlaaienbakker: een raam met een vlaai voor de etalage. Ludo geeft de tips (een briefje met een punaise) en de hint, en zegt na elk ruitje iets (`LUDO_KLAAR`). Is het raam af, dan krijgt de werkbon het stempel **GELEVERD** en een briefje van de bakker. Een nieuwe werkbon: een regel in `BON` (klant, notitie, het briefje bij geleverd).
+- **De interface**: papier (werkbon, lesje, briefjes, vensters), een label met de titel en een koperen klokje, een leren gereedschapsbak met houten knoppen, een uithangbord van het atelier, en de ruitjes als stukjes glas op de werkbon (opgelost: in de hoofdkleur van hun stukje tafereel, `hoofdkleur`). Het lettertype Caveat (Google Fonts) voor wat Ludo met de hand schrijft. De balk bovenin komt uit het gedeelde blok van de spelbalk.
 - **Het raam** (`VAK`, `TAFEREEL`):
   - twaalf ruitjes van onder naar boven, en drie rondjes in de roos (de moeilijkste);
   - een opgelost ruitje toont het lood van de oplossing, en elk vakje krijgt de kleur van het tafereel op die plek (zo herken je de vlaai);
   - het tafereel bestaat uit eenvoudige vormen (`rect`, `ell`, `poly`, `band`); de bovenste vorm wint;
   - is het raam af, dan schijnt de zon erdoorheen.
   - Bij het oplossen schuift er een veeg van licht over het bord, gloeit het glas en vliegt het ruitje naar het raam. Bij minder beweging gebeurt dat niet.
-- **Zuinig**: het kozijn, het licht, de textuur, de sterren en de soldeerpuntjes worden één keer per maat en thema getekend (`CACHE`, `sprite`). Daarna komen ze er als plaatje op. Gemeten met een vier keer trage processor, software-tekenen en een scherm dat drie keer zo scherp is: een 8×8 kostte eerst 96 ms per keer tekenen, nu 25 ms. Een hint duurt hooguit 27 ms.
+- **Zuinig**: het kozijn, het lichtbord met de stippellijntjes, het licht over het raam, de sterren en de soldeerpuntjes worden één keer per maat en thema getekend (`CACHE`, `sprite`), en elk vlak glas één keer tot het verandert (`VLAK`, `vlakBeeld`). Lood en naden zijn lange lijnen (`lijnen` voegt randstukjes samen), zonder stippellijnen of ronde uiteinden tijdens het spelen (die kosten in software het meest). Gemeten met een vier keer trage processor, software-tekenen en een scherm dat drie keer zo scherp is, op dezelfde manier als de eerste proef: 50 ms per keer tekenen (de eerste proef op die manier 64 ms). Een hint duurt hooguit 27 ms.
 - **De puzzels** komen uit een generator (in de kladmap). Die verdeelt het bord, zet in elk vlak een ster, begint met een getal in elk vakje, en haalt getallen weg zolang de puzzel precies één oplossing heeft en zonder gokken op te lossen is. Daarna kiest hij per plek een puzzel die past bij de moeilijkheid:
   - 1 tot en met 3: alleen getallen op de sterren, zonder vooruitdenken;
   - 4: het eerste getal dat los staat;
@@ -2075,12 +2080,13 @@ print('kopie in de werkplaats:', 'gelijk' if json.loads(m.group(1)) == h else 'V
   **Nagekeken**:
   - alle 15 hebben precies één oplossing, volgens de motor en volgens de eerste proefoplosser (los geschreven);
   - 1 tot en met 13 ook volgens een losse teller die alles uitprobeert (14 en 15 zijn daarvoor te groot om snel na te rekenen);
-  - elke puzzel is op te lossen door alleen op Hint en "Zet het voor me" te tikken (12 tot 51 hints).
-- **Getest** (7 december 2026, Chromium):
-  - de motor in Node: 7.707 controles (de oplossing klopt, een oplossing die net niet goed is, is nooit opgelost, een goed begin is nooit rood, bewaren en laden, lezen en schrijven);
-  - in de browser op 390 breed met aanraken: vegen, terugvegen, tikken, lood tikken en vegen, over lood vegen, ongedaan maken, opnieuw, wissen, herladen, de hint (ook bij een fout), oplossen met alleen hints, lang drukken voor een kleur, en het vergrootglaasje;
-  - op 1280 breed in donker: oplossen met de muis en met alleen het toetsenbord, de rechtermuisknop, en rood bij een te groot vlak;
-  - op 360 breed met minder beweging: knijpen en zoomen op 8×8, en oplossen;
+  - elke puzzel is op te lossen door alleen op Hint en "Zet het voor me" te tikken (13 tot 52 hints), ook als er aan het begin een vlak te vroeg vastzit.
+- **Getest** (8 december 2026, Chromium):
+  - vegen met een echte vinger: heen en terug, en wiebelen langs een rand, haalt niets weg; twee keer tikken zet vast en weer los; één tik op los glas haalt het vakje (na even wachten) weg; een tik op vast glas niet; een vast vlak groeit niet; de knop Zet vast, ongedaan maken en herladen;
+  - de muis: slepen, rechts slepen wist, een rechtsklik zet vast en weer los; het toetsenbord (V, en een hele puzzel oplossen met alleen de toetsen);
+  - de hint bij een vlak dat te vroeg vastzit, en alle 15 oplossen met alleen hints;
+  - de welkomstbrief, het venster na een ruitje met Ludo, het hele raam af met het briefje van de bakker en GELEVERD op de werkbon;
+  - op 1366 en 1280 breed (licht en donker), 390 en 360 breed (licht en donker, minder beweging), knijpen en zoomen op 8×8;
   - niets opzij te scrollen, geen fouten en geen overtredingen van het veiligheidsbeleid; de gedeelde blokken zijn gelijk.
 
   **Niet getest: een echte iPhone en Android-telefoon, en het geluid.**

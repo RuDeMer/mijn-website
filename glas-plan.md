@@ -1,0 +1,157 @@
+# Plan: Rommelglas, een glas-in-loodpuzzel
+
+Stand 7 december 2026, Claude Code. **Goedgekeurd door Ruben** (7 december 2026): de naam **Rommelglas**, de regels en de bediening zoals hieronder, de taferelen zoals in hoofdstuk 6, en de proefversie onvindbaar op de site. De plaatjes van alle symbolen, een voorbeeld per regel, twee echte puzzels en een schets van de bediening en de ramen staan in een aparte pagina (die stuur ik mee in het gesprek).
+
+### Gebouwd: de proefversie (7 december 2026)
+
+- **`rommelglas.html`**, onvindbaar op de site (niet op de homepage, `noindex`), met een eigen opslag op je apparaat (`rommelglas-proef`, niet in `SLEUTELS`). Hoofdstuk 1: **ster en getal, 15 puzzels** van 4×4 tot 8×8, drie met een eigen vorm (een pilaar, een boog, rond), en het raam van de vlaai (twaalf ruitjes en een roos van drie).
+- **De bediening**: Glas en Lood met een schakelaar; vegen, terugvegen over je eigen spoor, tikken, lood tikken en vegen met een vergrootglaasje boven je vinger, de rechtermuisknop voor lood, knijpen om in te zoomen, het toetsenbord, en lang drukken om de kleur van een vlak te kiezen.
+- **Hulp**: groene vinkjes en rood, en een hint in twee stappen (eerst de regel en waar, dan wat je kunt doen).
+- **Mooi**: glas met licht, golfjes en belletjes, lood met een glimrandje en soldeerpuntjes, een veeg van licht bij het oplossen, het ruitje dat naar het raam vliegt, en geluid (glas, lood en een klokje).
+- **Nagekeken**: elke puzzel heeft precies één oplossing (volgens twee oplossers, en voor 1 tot en met 13 ook volgens een derde die alles uitprobeert), en is zonder gokken op te lossen, ook met alleen hints.
+
+Een dagelijkse puzzel, net zo snel en verslavend als Rommelkroon. Je verdeelt een raam in vlakken van gekleurd glas. Tussen twee vlakken loopt een looddraad. Kleine symbolen in het raam zeggen hoe de vlakken eruit moeten zien. Een puzzel duurt een paar minuten, met een aha-moment, en je tikt en veegt op het bord.
+
+Van *The Artisan of Glimmith* (Lunarch Studios) nemen we alleen het idee over: een raster verdelen in vlakken, volgens regels. Alles is eigen werk: de naam, de regels, de symbolen, de puzzels, de ramen, de taferelen, de geluiden en de teksten. Ik heb dat spel niet bekeken en ga dat ook niet doen.
+
+---
+
+## 1. De naam
+
+1. **Rommelglas** (mijn voorkeur): past bij Rommelkroon, Rommelbel en Rommelwoord, kort, en je hoort meteen waar het over gaat. Pagina `rommelglas.html`, opslag `rommelglas-v1`.
+2. **Het Rommelraam**: mooi, maar langer, en "raam" zegt minder over puzzelen.
+3. **De Glazenier**: een glazenier is iemand die glas-in-loodramen maakt. Leuk woord, maar niet iedereen kent het.
+4. **Glas in lood**: duidelijk, maar heel algemeen (lastig te vinden, en niet herkenbaar als rommelhoekje).
+
+## 2. Het spel in het kort
+
+- **Het bord** is een raster van vakjes, meestal 5×5 tot 9×9 (in late hoofdstukken tot 10×10). Soms heeft het een eigen vorm: rond, met een boog, of met gaten (een pilaar in het raam).
+- **Elk vlak heeft precies één ster.** Dat is de eerste regel, en hij geldt altijd. Zo weet je meteen hoeveel stukken glas er komen. Elke ster is vanaf het begin al een stukje gekleurd glas: het hart van zijn vlak. De rest van het raam is nog helder.
+- Je laat de sterren groeien tot het hele raam vol glas is, en elk symbool klopt.
+- **Kleur is vrij.** Het spel kiest mooie kleuren, zo dat buren nooit dezelfde kleur hebben (zoals bij Rommelkroon, met CIEDE2000). Houd je vinger op een vlak (of klik met de muis op het penseeltje) om zelf een kleur te kiezen uit twaalf glaskleuren. Geen enkele regel gaat over kleur, dus het spel is ook goed te spelen als je kleurenblind bent.
+
+## 3. De regels, in de volgorde waarin je ze leert
+
+Elke regel is één zin met één symbool. Ze zijn geschilderd op het glas, zoals glazeniers dat doen (donker, met een licht randje, zodat je ze op elke kleur leest). De plaatjes staan in de aparte pagina.
+
+| Hoofdstuk | Regel | Symbool | De zin |
+|---|---|---|---|
+| 1 | **Ster** | een gouden ster in een vakje | Elk vlak heeft precies één ster. |
+| 1 | **Getal** | een getal in een vakje (soms op een ster) | Het vlak met dit getal heeft precies zoveel vakjes. |
+| 2 | **Lood en kraaltje** | op een rand: een looddraad met twee spijkertjes, of een glazen kraaltje | Over een looddraad met spijkertjes loopt geen vlak door; over een glazen kraaltje juist wel. |
+| 3 | **Kadertje** | een klein rechthoekje | Het vlak met een kadertje is een rechthoek (of een vierkant). |
+| 4 | **Vorm** | een figuurtje van blokjes | Het vlak heeft precies deze vorm. Draaien en spiegelen mag. |
+| 5 | **Tekens** | zon, maan, blad, druppel | Gelijke tekens horen in hetzelfde vlak, verschillende tekens nooit. |
+| 6 | **Draaipunt** | een rondje met een puntje, in een vakje, op een rand of op een hoekje | Draai het vlak een halve slag om het draaipunt: het ziet er precies hetzelfde uit. |
+| 7 | **Even groot** | een stempel op de rand van het raam: twee blokjes met ≠ | Vlakken die even groot zijn, raken elkaar nergens. |
+| 8 | **Buren** | een getal in een zeshoekje | Het vlak met dit teken grenst aan precies zoveel andere vlakken. |
+| 9 | **Kruispunt** | een getal in een rondje, op een hoekje tussen vier vakjes | Op dit kruispunt komen precies zoveel looddraden samen (0, 2, 3 of 4). |
+| 10 | **Pijl** | een pijl met een getal | Vanaf dit vakje loopt het vlak in de richting van de pijl nog precies zoveel vakjes door. |
+| 11 | **Vlinder** | een vlindertje | Het vlak met een vlinder kun je dubbelvouwen: de twee helften vallen precies op elkaar. |
+| 12 | **Oog** | een oog met een getal | Vanuit het oog zie je, recht omhoog, omlaag en opzij, precies zoveel andere vakjes van je eigen vlak. |
+| 13 | **Het meesterraam** | geen nieuwe regel | Drie of vier regels door elkaar, op grote en rare borden. |
+
+Dat zijn **dertien regels in twaalf hoofdstukken, plus het meesterraam**. De volgorde is zo gekozen dat een makkelijke regel en een lastige elkaar afwisselen, en dat elke nieuwe regel goed samengaat met de vorige.
+
+## 4. De bediening (het belangrijkste)
+
+Op een telefoon, een tablet en een computer. Het moet precies zijn, ook op een kleine telefoon.
+
+**Onderin een grote schakelaar: Glas | Lood.** Je begint in Glas.
+
+- **Glas, vegen**: begin je op een stukje glas, dan groeit dat vlak mee met je vinger: elk vakje waar je overheen gaat, hoort erbij (ook als het eerst bij een ander vlak hoorde; behalve een ster, die blijft altijd van zijn eigen vlak). **Veeg je terug over je eigen spoor, dan gaan die vakjes er weer af**, zoals bij een slang. Zo verbeter je een veeg zonder op te tillen.
+- **Glas, vegen vanaf een leeg vakje**: dat wordt een stukje glas zonder ster, voor als je al weet dat vakjes bij elkaar horen, maar nog niet bij welke ster. Raakt het later een vlak met een ster, dan smelten ze samen.
+- **Glas, tikken**: tik op een leeg vakje naast het vlak dat je net gebruikte, en het komt erbij; ligt het nergens naast, dan wordt het een nieuw stukje glas. Tik op glas, en dat vakje is weer leeg.
+- **Lood**: tik op een rand voor een looddraad (nog een keer: weg), of veeg langs de lijnen: de draad springt naar het dichtstbijzijnde kruispunt, zodat je niet hoeft te mikken. Begin je op een looddraad, dan veeg je ze weg. Een **vergrootglaasje** boven je vinger laat zien welke rand je pakt (je vinger zit er anders zelf voor). Over een looddraad kun je geen glas vegen: aan twee kanten van een looddraad ligt nooit hetzelfde vlak.
+- Tussen twee verschillende vlakken komt vanzelf lood. Lood dat je zelf legt tussen nog lege vakjes, ziet er wat losser uit, als een notitie.
+- **Precies vegen**: een vakje telt pas als je vinger er een stukje in is (niet op het randje), en gaat je vinger schuin over een hoekje, dan neemt het spel het vakje ertussen mee, zodat het vlak heel blijft.
+- **Grote borden**: vanaf 9×9 op een telefoon **knijp je met twee vingers** om in te zoomen, en schuif je met twee vingers. Ook knoppen − en +. Eén vinger tekent altijd en scrolt nooit per ongeluk.
+- **Muis**: zoals vegen. Met de **rechtermuisknop** teken je lood, zonder te wisselen.
+- **Toetsenbord**: pijltjes (je staat op een vakje), **spatie** (vegen aan of uit: met de pijltjes schuif je het vlak mee), Backspace (vakje leeg), **Shift + pijltje** (looddraad aan die kant), L (Glas of Lood), Z ongedaan, Y opnieuw, H hint.
+- **Ongedaan maken, opnieuw en alles wissen**: één veeg is één stap.
+- Geluidje bij elk vakje, en op Android een heel klein trillinkje (een iPhone kan dat niet vanaf een website).
+
+Ik test de bediening met echte vegen in een browser op 360, 390 en 1280 breed, met aanraken, muis en toetsenbord. **In de proefversie speel jij hem op je telefoon, en we gaan pas verder als het lekker voelt.**
+
+## 5. Hulp terwijl je speelt
+
+- **Elk symbool laat zien hoe het ervoor staat**: grijs (nog niet te zeggen), **goud gloeiend** (klopt: het vlak is af en goed), of **rood** (zeker fout, bijvoorbeeld een vlak dat al te groot is). Net zo direct als in Rommelkroon. Een stukje glas zonder ster dat helemaal dicht zit, krijgt een rood streepjesrandje.
+- Is het raam vol en klopt alles, dan is de puzzel opgelost.
+- **De hint in twee stappen** (zoals bij de Kroonschool): eerst alleen welke regel je nu kunt gebruiken en waar ("Kijk naar de 4 rechtsboven: die kan maar één ster bereiken"), met de vakjes opgelicht. Tik nog eens voor wat je kunt doen. Heb je ergens een fout gemaakt, dan wijst de hint eerst die aan. Een hint kost 15 seconden.
+- In elk hoofdstuk een korte uitleg van de nieuwe regel, met een plaatje en een oefenpuzzel.
+
+## 6. Hoofdstukken en de ramen
+
+- **Twaalf hoofdstukken plus het meesterraam**, samen **620 puzzels**: hoofdstuk 1 heeft er 40, hoofdstuk 2 tot en met 12 elk 45, het meesterraam 85.
+- **Elk hoofdstuk**: eerst vijf makkelijke puzzels met alleen de nieuwe regel (en de ster), dan de nieuwe regel samen met het getal, dan met eerdere regels, steeds lastiger. Late hoofdstukken combineren drie of vier regels. Puzzels gaan steeds drie verder open dan je hebt opgelost (zoals bij Rommelkroon).
+- **Elke puzzel is één ruitje van een groot raam.** Het lood van dat ruitje is jouw oplossing, en het glas krijgt de kleuren van het tafereel. Zo ontstaat het tafereel uit de puzzels die je oplost. Een ruitje dat je nog niet hebt, is donker en stoffig.
+- **Het raam en de roos**: het raam zelf zijn de eerste twee derde van de puzzels (in hoofdstuk 2 bijvoorbeeld 30). Is het raam af, dan schijnt de zon erdoorheen, gloeit alles, en gaat het volgende hoofdstuk open. De **roos** bovenin het raam zijn de moeilijkste puzzels: die mogen blijven liggen. Zo kun je altijd verder, zonder alles op te lossen.
+- **De taferelen** (kies jij; dit is mijn voorstel, steeds een eigen tekening, niets nagemaakt):
+  1. De vlaai (Vlaaienbakker)
+  2. De kroon (Rommelkroon)
+  3. De arend boven Parijs (Rommelarend)
+  4. De gracht met de Westertoren (Rommelgracht)
+  5. De muntenschuiver (Rommelschuiver)
+  6. Moeki en Floortje (Huis op stelten)
+  7. Het theater met het rode doek (Uit de coulissen en het Coulissenkoor)
+  8. Een Rommelbeest
+  9. Ruben de Duiker onder water
+  10. Het reuzenrad (Rommelland)
+  11. Het Rommelhotel aan de gracht
+  12. Het vouwvliegtuigje boven de neonstad (Vouwvlieger)
+  13. Het gaatjesbord met het gereedschap: het rommelhoekje zelf (het meesterraam)
+
+  Andere ideeën om te wisselen: Okke de omroeper, de Stoomboot, een speelkaart en fiches (casino), de rommelkast, een dobbelsteen, Hans met de klas (Het Grote Proefwerk).
+
+## 7. Elke dag een raam
+
+- **De puzzel van de dag**: elke dag dezelfde puzzel voor iedereen, in een paar minuten op te lossen. De dag wisselt om middernacht in Nederland (ook als je in een andere tijdzone zit). Op maandag makkelijk (5×5 of 6×6, twee regels), naar het eind van de week lastiger (zondag 8×8, drie regels).
+- **Alleen regels die iedereen kent**: de puzzel van de dag gebruikt alleen de regels van de eerste hoofdstukken (ster, getal, lood en kraaltje, kadertje, vorm en tekens). Staat er een regel in die je nog niet geleerd hebt, dan zie je eerst een kaartje van tien seconden met die regel.
+- **Je reeks, je tijd, en delen** als een rijtje plaatjes, zonder te verraden waar alles zit: per vlak dat je afmaakte een gekleurd ruitje, 💡 voor een hint en 🔨 als je een vlak weer uit elkaar haalde. Bijvoorbeeld `Rommelglas 12 december · 2:31` en daaronder `🟦🟩🟨🟧💡🟥🟪`.
+- **Het raam van de maand**: elke dag van de maand is een ruitje. Een gemiste dag blijft donker (in het archief kun je hem naspelen; dan komt het ruitje er wel in, maar telt het niet mee voor je reeks). Elke maand een eigen tafereel, en **met de feestdagen een feestraam**: in december een kerstraam, in november de Stoomboot en Sinterklaas, oud en nieuw vuurwerk, en verder Koningsdag, Pasen, carnaval, Halloween. De data van Sinterklaas, kerst en oud en nieuw komen uit de feestkalender van de werkplaats (`Scorebord.feest`), de andere uit een vaste lijst.
+- **Op de feestdagen zelf** heeft het bord van de dag een feestvorm: een kerstboom op de kerstdagen, een mijter op pakjesavond, een ster op oudjaar.
+- **Bij Puzzels van vandaag** op de homepage komt een kaart, zoals bij de andere dagpuzzels (pas als jij het spel op de homepage zet).
+
+## 8. De puzzels maken en nakijken
+
+Dit is het belangrijkste werk, en het gebeurt in mijn eigen bestanden (niet in de pagina en niet in de repository; je krijgt ze als zip, zoals bij Rommelgroepjes).
+
+- **De maker** kiest een verdeling van het bord in vlakken (in de vorm van het bord), zet in elk vlak een ster, en zet er symbolen bij die kloppen (meer dan nodig). Daarna haalt hij symbolen één voor één weg, zolang de puzzel precies één oplossing houdt en zonder gokken op te lossen blijft. Symbolen van de nieuwe regel haalt hij het laatst weg.
+- **Twee oplossers, los van elkaar**:
+  1. **De logische oplosser** lost op zoals een mens: per regel eigen redeneringen ("deze 4 kan maar één ster bereiken", "het vlak van de 3 kan niet verder groeien", "een kadertje moet zijn hoeken vullen"), en één stapje vooruitdenken ("als dit vakje bij de rode ster hoort, loopt het vast"). Lukt het daarmee niet, dan valt de puzzel af: dan moet je gokken.
+  2. **De teller** zoekt met een andere aanpak alle oplossingen en moet er precies één vinden.
+- **Een aha, geen sleur**:
+  - **De nieuwe regel moet echt nodig zijn**: zonder die regel (alsof de symbolen er niet staan) moet de puzzel meer oplossingen hebben, of alleen met gokken te doen zijn.
+  - **Niet saai**: na de eerste ronde makkelijke stappen mag niet al bijna alles klaar zijn, en vanaf de zesde puzzel van een hoofdstuk zit er minstens één echte denkstap in.
+  - **Geen lange zoektocht**: hooguit een paar keer vooruitdenken, en nooit twee stappen vooruit tegelijk.
+- **De moeilijkheid** komt uit de oplosser: hoeveel stappen, welke redeneringen en hoe vaak vooruitdenken. Daarmee zet ik de puzzels op volgorde.
+- **De voorraad**: 620 puzzels in de hoofdstukken, en **400 dagen** puzzels van de dag. Elke puzzel wordt ook nog door een aparte controle nagekeken (de opgeslagen oplossing klopt met elke regel, en de teller vindt geen tweede).
+- **Klein op de pagina**: een puzzel is een korte tekst (maat, vorm, sterren, symbolen en de oplossing), gemiddeld zo'n 120 tekens. Alles samen ongeveer 120 kB, in de pagina zelf of in een bestand ernaast.
+- **Al geprobeerd** (7 december): een proefversie van de maker en de logische oplosser met alleen ster en getal. Die maakte 24 puzzels van 5×5 tot 8×8, elk met precies één oplossing en zonder gokken op te lossen, in 10 ms (5×5) tot een paar seconden (8×8). Twee ervan staan in de plaatjes. Het werkt; wel heb ik gezien dat getallen alleen weinig zeggen over de vorm, dus de maker moet soms een getal meer laten staan. De latere regels (kadertje, vorm, draaipunt) leggen de vorm veel sterker vast, en maken het makkelijker.
+
+## 9. Mooi
+
+- **Echt glas** (getekend op een canvas): licht dat door het glas schijnt (lichter linksboven, donkerder rechtsonder), een beetje textuur (belletjes en golfjes, één keer gemaakt), een glimlijntje, en een donkere, wat ruwe looddraad met een glimmend randje en soldeerpuntjes waar drie of vier draden samenkomen. In donker is het een raam 's avonds met licht van binnen: het glas gloeit dieper.
+- **Een feestje bij het oplossen**: er schuift licht over het bord (de zon komt op), het glas gloeit, en daarna vliegt het ruitje klein naar zijn plek in het grote raam.
+- **Rustig geluid**: een tikje glas bij elk vakje (steeds net een ander toontje), een doffe tik bij lood, een helder klokje bij het oplossen, en een klokkenspel als een raam af is.
+- **Soepel en zuinig**: er wordt alleen getekend als er iets verandert, geen beeldjes in rust, en ook op een oudere telefoon vlot. Bij **minder beweging** geen lichtveeg en geen vliegend ruitje, alleen een zacht oplichten.
+- Licht en donker volgen de keuze op de homepage. Op een telefoon vanaf 360 breed.
+
+## 10. De techniek en de rest van de site
+
+- **Eén pagina** (`rommelglas.html`), alles erin, zonder scripts van buiten, met een veiligheidsbeleid zoals Rommelkroon. Een **motor** tussen `// ==== MOTOR begin` en `// ==== MOTOR eind` (de regels, de controle en de hint, in Node te testen), de puzzels, en de weergave.
+- **De gedeelde blokken** (het scorebord-script en de grapjes, en de spelbalk) letterlijk overgenomen.
+- **De opslag `rommelglas-v1`** (klein): per puzzel je beste tijd en hints, wat je nog aan het doen bent, per dag je uitslag van de puzzel van de dag, je instellingen, en `voortgangTotaal`. In `SLEUTELS` (in alle pagina's tegelijk, met het script uit CLAUDE.md).
+- **De REGELS voor het koppelen**: opgeloste puzzels samen (per puzzel de beste keer), de puzzel van de dag zoals bij Rommelkroon (de uitslag van de dag zelf telt), wat je aan het doen bent lopend, en je instellingen als keuze. Geen geld of spullen, dus samenvoegen is veilig. In het gedeelde blok én de scoreserver.
+- **Het scorebord** (`glas`): het aantal opgeloste puzzels in de hoofdstukken (hooguit 620), en als tweede getal je langste dagreeks. Grens 2.000 (ruimte voor later). De **scoreserver** maak ik op de versie die nu in Cloudflare draait (2026-12-08): **daarvoor vraag ik je straks dat bestand te plakken.** De pagina gaat pas echt online (in `SLEUTELS`, met het scorebord) als die in Cloudflare staat.
+- **De homepage**: een icoon (een raampje met een boog en vier ruitjes), het onderschrift "Verdeel het raam in gekleurd glas", de voortgang "x van 620 puzzels" en een kaart bij Puzzels van vandaag. Een eigen advertentie met een paar grappige teksten in `banners.json` (bijvoorbeeld "Glas in lood, zonder snijwonden", "Elke ster wil een eigen stukje glas", "Leg het lood. Zie het licht."). **Het spel op de homepage zet je zelf**, met de werkplaats.
+- **De werkplaats**: het icoon in `SPELICONEN`, `SPELINFO` (om iemand te helpen), en de puzzel van de dag bij Spellen, Antwoorden.
+- **`privacy.html`** bijwerken.
+
+## 11. De stappen
+
+1. **Dit plan** (nu): jij keurt het goed, en kiest de naam en de taferelen.
+2. **De proefversie**: hoofdstuk 1 (ster en getal) met **15 puzzels**, het raam van de vlaai, de bediening helemaal af (vegen, tikken, lood, zoomen, muis en toetsenbord), de vinkjes en rode symbolen, de hint, het feestje en het geluid, in licht en donker. Ik zet hem **onvindbaar** op de site (niet op de homepage, geen advertentie, niet aan de Rommelgracht), met een eigen opslag op je apparaat (`rommelglas-proef`, niet in `SLEUTELS`), zoals bij de proef van Het Grote Proefwerk. Daarvoor hoeft de scoreserver nog niet te veranderen. **Jij speelt hem op je telefoon**, en we gaan pas verder als het tikken en vegen lekker voelt en de puzzels je pakken.
+3. **De rest, hoofdstuk voor hoofdstuk**: de regels van hoofdstuk 2 tot en met 7 en de puzzel van de dag, dan hoofdstuk 8 tot en met 13.
+4. **Online**: de scoreserver, de REGELS, `SLEUTELS`, het scorebord, de homepage-onderdelen, de advertentie, de werkplaats en de privacyverklaring.
+5. Na elke stap: testen met code en in een echte browser (computer en telefoon, aanraken, muis en toetsenbord, licht en donker, zonder fouten of overtredingen van het veiligheidsbeleid), en jou eerst laten zien wat er in de commit gaat.

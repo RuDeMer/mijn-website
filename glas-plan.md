@@ -55,6 +55,14 @@ Van *The Artisan of Glimmith* (Lunarch Studios) nemen we alleen het idee over: e
 
 ---
 
+### Tiende ronde: hoofdstuk 10, de pijl (8 december 2026)
+
+Ruben: "Ja, ga maar verder met hoofdstuk 10."
+
+- **De pijl**: een pijl met een getal. Vanaf het vakje met de pijl loopt het vlak in die richting nog precies zoveel vakjes door, en daarna houdt het op.
+- **Het raam**: bestelling X, van hoofdman Wouter Pijlstra van de schutterij. Een schietschijf met een pijl midden in de roos, voor het gildehuis. Het plan noemde hier het reuzenrad; een schietschijf past beter bij de pijlen en bij de middeleeuwse wereld.
+- **15 puzzels**, elk met een eigen vorm, van een ruit van 12 vakjes tot een zeshoek van 65. Nagekeken: precies één oplossing, zonder gokken op te lossen (ook met alleen hints), en de pijlen zijn steeds echt nodig. Een losse teller rekende er 14 van de 15 helemaal na.
+
 ### Negende ronde: hoofdstuk 9, het kruispunt (8 december 2026)
 
 Ruben: "Ja, ga maar verder met hoofdstuk 9."

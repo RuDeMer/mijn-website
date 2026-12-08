@@ -55,6 +55,22 @@ Van *The Artisan of Glimmith* (Lunarch Studios) nemen we alleen het idee over: e
 
 ---
 
+### Achtste ronde: lood trekken, en elk ruitje een eigen vorm (8 december 2026)
+
+Ruben, na het spelen: "Het speelt minder lekker dan Artisan of Glimmith, want bijvoorbeeld hetzelfde vakje kan niet gescheiden worden door een loodrand. Kijk dus nog eens goed naar Artisan of Glimmith. Daarnaast moet elke puzzel een andere vorm hebben, want steeds 5x5 is heel snel erg saai. Ik snap dat je dan allemaal nieuwe puzzels moet maken, maar het moet een soort progressie zijn, dus natuurlijk en logisch. Doe alles nu al aanpassen."
+
+- **Lood trekken**: veeg langs het lijntje tussen twee vakjes (of klik erop), en er komt lood. Lood scheidt twee vlakken, ook dwars door glas dat er al ligt: dat wordt dan in tweeën geknipt. Is een stuk helemaal door lood omsloten en zit er precies één ster in, dan komt het glas er vanzelf in. Zo kun je een puzzel ook helemaal met lood oplossen, net als met glas.
+- **Elk ruitje een eigen vorm**: 120 verschillende vormen (rechthoek, ruit, kruis, schild, hart, spitsboog, kroon, sleutelgat, vierpas, ring, roos, ...). Per hoofdstuk van klein en eenvoudig (12 vakjes) naar groot en grillig (zo'n 60), met de ronde vormen in de roos. In het grote raam passen ze in hun vak, en de rest van het vak is gewoon glas van het tafereel.
+- **Alle puzzels opnieuw**, voor hoofdstuk 1 tot en met 8. De proef begint daarom één keer opnieuw.
+
+### Zevende ronde: hoofdstuk 7 en 8 (8 december 2026)
+
+Ruben: "Ja, ga maar verder met hoofdstuk 7 en 8, je hoeft niet meer te vragen voor te pushen want dat mag je gewoon zelf doen tot en met hoofdstuk 15."
+
+- **Hoofdstuk 7, even groot**: een stempel op het kozijn; vlakken die even groot zijn, raken elkaar nergens. Bestelling VII van **toneelmeester Mirabel Voetlicht**: het rode doek en twee maskers, voor de stadsschouwburg (het tafereel uit dit plan).
+- **Hoofdstuk 8, buren**: een getal in een zeshoekje; het vlak grenst aan precies zoveel andere vlakken. Bestelling VIII van **imker Mette Raat**: een bijenkorf tussen de bloemen, voor de kapel in de kloostertuin. In plaats van een Rommelbeest, omdat de zeshoekjes zo goed bij een bijenraat passen.
+- Bij allebei staan in de eerste vijf ruitjes een paar getallen op de sterren: alleen het stempel of alleen zeshoekjes leggen een raam niet vast.
+
 ### Zesde ronde: hoofdstuk 6, het draaipunt (8 december 2026)
 
 Ruben: "Ja, ga maar verder met hoofdstuk 6."

@@ -55,6 +55,17 @@ Van *The Artisan of Glimmith* (Lunarch Studios) nemen we alleen het idee over: e
 
 ---
 
+### Twaalfde ronde: hoofdstuk 12, het oog, en hoofdstuk 13, het meesterraam (8 december 2026)
+
+Ruben: "Ja, ga maar verder met hoofdstuk 12 en 13."
+
+- **Het oog**: kijk vanuit het oog recht omhoog, omlaag, naar links en naar rechts. Samen zie je precies zoveel andere vakjes van het eigen vlak als het getal zegt. Je kijkt tot je bij een ander vlak, een gat of de rand van het raam komt; het vakje van het oog zelf telt niet.
+- **Het raam van hoofdstuk 12**: bestelling XII, van bibliothecaris Barend Nachtwaker van de abdij. Een uil bij maanlicht, op een tak boven een plank met boeken, voor de leeszaal. Het plan noemde hier het vouwvliegtuigje boven de neonstad; een uil past beter bij het oog en bij de middeleeuwse wereld.
+- **Het meesterraam**: geen nieuwe regel. In elk ruitje staan drie of vier regels door elkaar, met getallen erbij, op grotere en vreemdere borden (van 18 tot 69 vakjes). Elke regel in een ruitje is echt nodig. Bestelling XIII, van het Gilde van de Glazeniers: het wapen van het gilde voor de gildezaal (het plan noemde hier het gaatjesbord van het rommelhoekje). Is het raam af, dan krijg je een oorkonde en ben je meester glazenier.
+- **30 puzzels**, elk met een eigen vorm. Nagekeken: precies één oplossing, zonder gokken op te lossen (ook met alleen hints). Daarmee zijn alle dertien regels uit het plan er.
+
+---
+
 ### Elfde ronde: hoofdstuk 11, de vlinder (8 december 2026)
 
 Ruben: "Ja, ga maar verder met hoofdstuk 11."

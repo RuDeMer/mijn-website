@@ -1756,14 +1756,15 @@ const GM = (function () {
   //              e = het stempel 'even groot' op het kozijn (vlakken die even groot zijn, raken elkaar nergens),
   //              x12:3 = een kruispunt met 3 op het hoekje linksboven van vakje 12 (daar komen precies 3 looddraden samen),
   //              p12:r3 = een pijl in vakje 12 naar rechts (u, r, d of l) met 3: het vlak loopt in die richting nog precies 3 vakjes door,
-  //              f12 = een vlinder in vakje 12 (het vlak kun je dubbelvouwen, van boven naar beneden of van links naar rechts)
+  //              f12 = een vlinder in vakje 12 (het vlak kun je dubbelvouwen, van boven naar beneden of van links naar rechts),
+  //              o12:3 = een oog met 3 in vakje 12 (recht omhoog, omlaag en opzij zie je samen precies 3 andere vakjes van het eigen vlak)
   //   oplossing: per vakje het nummer van de ster (0-9, a-z), een punt bij een gat
   function lees(tekst) {
     const d = String(tekst).split('|');
     const m = d[0].split('.'), w = +m[0], h = +m[1], N = w * h;
     const gat = new Uint8Array(N);
     if (d[1]) for (const x of d[1].split(',')) gat[+x] = 1;
-    const ster = [], sterVan = new Int32Array(N).fill(-1), getal = new Int32Array(N), getallen = [], lood = [], kraal = [], kader = [], vorm = [], tekens = [], draai = [], buur = [], kruis = [], pijl = [], vlinder = []; let even = false;
+    const ster = [], sterVan = new Int32Array(N).fill(-1), getal = new Int32Array(N), getallen = [], lood = [], kraal = [], kader = [], vorm = [], tekens = [], draai = [], buur = [], kruis = [], pijl = [], vlinder = [], oog = []; let even = false;
     for (const t of (d[2] || '').split(' ')) {
       if (!t) continue;
       if (t[0] === 's') { const c = +t.slice(1); sterVan[c] = ster.length; ster.push(c); }
@@ -1776,13 +1777,14 @@ const GM = (function () {
       else if (t[0] === 'd') { const k = t.slice(1).split(','); draai.push([+k[0], +k[1]]); }
       else if (t[0] === 'b') { const k = t.slice(1).split(':'); buur.push([+k[0], +k[1]]); }
       else if (t[0] === 'f') vlinder.push(+t.slice(1));
+      else if (t[0] === 'o') { const k = t.slice(1).split(':'); oog.push([+k[0], +k[1]]); }
       else if (t[0] === 'p') { const k = t.slice(1).split(':'); pijl.push([+k[0], k[1][0], +k[1].slice(1)]); }
       else if (t[0] === 'x') { const k = t.slice(1).split(':'); kruis.push([+k[0], +k[1]]); }
       else if (t === 'e') even = true;
     }
     const opl = new Int32Array(N).fill(-1);
     if (d[3]) for (let c = 0; c < N; c++) { const ch = d[3][c]; opl[c] = ch === '.' ? -1 : B36.indexOf(ch); }
-    return maak({ w, h, gat, ster, getal, getallen, opl, sterVan, lood, kraal, kader, vorm, tekens, draai, buur, kruis, pijl, vlinder, even, tekst: String(tekst) });
+    return maak({ w, h, gat, ster, getal, getallen, opl, sterVan, lood, kraal, kader, vorm, tekens, draai, buur, kruis, pijl, vlinder, oog, even, tekst: String(tekst) });
   }
   function maak(P) {
     const w = P.w, h = P.h, N = w * h; P.N = N; P.S = P.ster.length;
@@ -1830,6 +1832,9 @@ const GM = (function () {
     P.pijlLoop = P.pijl.map(function (v) { return pijlLoop(P, v); });
     // vlinders: het vlak kun je dubbelvouwen
     P.vlinder = (P.vlinder || []).filter(goedVak); P.vlinderSet = new Set(P.vlinder);
+    // ogen: per oog de vier rijtjes vakjes recht omhoog, rechts, omlaag en links (tot de rand van het raam of een gat)
+    P.oog = (P.oog || []).filter(function (v) { return goedVak(v[0]) && v[1] >= 0 && v[1] <= 40; }); P.oogVan = new Map(P.oog);
+    P.oogLijn = P.oog.map(function (v) { return oogLijnen(P, v[0]); });
     return P;
   }
   function schrijf(P, opl) {
@@ -1837,7 +1842,7 @@ const GM = (function () {
     const t = []; P.ster.forEach(function (c) { t.push('s' + c); }); for (const g of P.getallen) t.push('g' + g[0] + ':' + g[1]);
     for (const e of P.lood) t.push('l' + e); for (const e of P.kraal) t.push('k' + e);
     for (const c of P.kader) t.push('r' + c); for (const v of P.vorm) t.push('v' + v[0] + ':' + v[1]); for (const v of P.tekens) t.push('t' + v[0] + ':' + v[1]); for (const d of P.draai) t.push('d' + d[0] + ',' + d[1]);
-    for (const v of P.buur) t.push('b' + v[0] + ':' + v[1]); for (const v of P.kruis) t.push('x' + v[0] + ':' + v[1]); for (const v of P.pijl) t.push('p' + v[0] + ':' + v[1] + v[2]); for (const c of P.vlinder) t.push('f' + c); if (P.even) t.push('e');
+    for (const v of P.buur) t.push('b' + v[0] + ':' + v[1]); for (const v of P.kruis) t.push('x' + v[0] + ':' + v[1]); for (const v of P.pijl) t.push('p' + v[0] + ':' + v[1] + v[2]); for (const c of P.vlinder) t.push('f' + c); for (const v of P.oog) t.push('o' + v[0] + ':' + v[1]); if (P.even) t.push('e');
     let o = ''; const O = opl || P.opl; for (let c = 0; c < P.N; c++) o += P.gat[c] ? '.' : B36[O[c]];
     return P.w + '.' + P.h + '|' + gaten.join(',') + '|' + t.join(' ') + '|' + o;
   }
@@ -1854,6 +1859,9 @@ const GM = (function () {
   // in dubbele coördinaten (oneven: midden door een rij vakjes, even: tussen twee rijen in). spiegel geeft het spiegelbeeld, of -1
   function spiegel(P, as, c) { let r = (c / P.w) | 0, k = c % P.w; if (as[0]) r = as[1] - 1 - r; else k = as[1] - 1 - k; if (r < 0 || k < 0 || r >= P.h || k >= P.w) return -1; const x = r * P.w + k; return P.gat[x] ? -1 : x; }
   function vouwAssen(P) { if (P._assen) return P._assen; const A = []; for (let K = 1; K <= 2 * P.w - 1; K++) A.push([0, K]); for (let R = 1; R <= 2 * P.h - 1; R++) A.push([1, R]); P._assen = A; return A; }
+  // een oog: de vakjes recht omhoog, rechts, omlaag en links, elk rijtje tot de rand van het raam of een gat
+  function oogLijnen(P, c) { const uit = []; for (const d of [RICHTING.u, RICHTING.r, RICHTING.d, RICHTING.l]) { let r = (c / P.w) | 0, k = c % P.w; const l = [];
+    for (;;) { r += d[0]; k += d[1]; if (r < 0 || k < 0 || r >= P.h || k >= P.w || P.gat[r * P.w + k]) break; l.push(r * P.w + k); } uit.push(l); } return uit; }
   function pijlLoop(P, v) { const d = RICHTING[v[1]]; if (!d) return null; let r = (v[0] / P.w) | 0, k = v[0] % P.w; const loop = [v[0]];
     for (let i = 0; i < v[2]; i++) { r += d[0]; k += d[1]; if (r < 0 || k < 0 || r >= P.h || k >= P.w || P.gat[r * P.w + k]) return null; loop.push(r * P.w + k); }
     r += d[0]; k += d[1]; const na = (r < 0 || k < 0 || r >= P.h || k >= P.w || P.gat[r * P.w + k]) ? -1 : r * P.w + k; return { loop: loop, na: na }; }
@@ -2023,6 +2031,14 @@ const GM = (function () {
           if (k) kan = true; if (k && p) past = true; }
         if (!kan) v = 'fout'; else if (s.dicht) v = past ? 'goed' : 'fout'; }
       sym.set(c, v); if (v !== 'goed') allesGoed = false; }
+    // ogen: hoeveel vakjes van het eigen vlak zie je zeker (L), en hoeveel kunnen het er hooguit worden (U)? (in sym, bij het vakje van het oog)
+    P.oog.forEach(function (ov, i) { const c = ov[0], n = ov[1], s = stukVan(c); let v = null;
+      if (s && s.ster >= 0) { let L = 0, U = 0;
+        for (const lijn of P.oogLijn[i]) { let vorige = c, zeker = true;
+          for (const x of lijn) { if (muur(P, lood, rand(P, vorige, x))) break; const id = cel[x];
+            if (id === s.id) { if (zeker) L++; U++; } else if (!id || id > P.S) { zeker = false; U++; } else break; vorige = x; } }
+        if (L > n || U < n) v = 'fout'; else if (s.dicht) v = L === n ? 'goed' : 'fout'; }
+      sym.set(c, v); if (v !== 'goed') allesGoed = false; });
     // even groot: twee vlakken die af zijn, elkaar raken en even groot zijn
     let even = null; const evenFout = [];
     if (P.even) {
@@ -2257,6 +2273,32 @@ const GM = (function () {
     }
     return true;
   };
+  // 1d5. ogen: vanuit het oog zie je recht omhoog, omlaag en opzij samen precies n andere vakjes van het eigen vlak.
+  // Per richting: hoeveel zie je zeker (de vakjes die zeker van de ster zijn, op een rij), en hoeveel hooguit (tot het eerste vakje dat niet bij de ster kan)?
+  function oogGrens(D, R, b) { const L = [], U = []; let sL = 0, sU = 0;
+    for (const lijn of R) { let l = 0; while (l < lijn.length && D[lijn[l]] === b) l++; let u = l; while (u < lijn.length && (D[lijn[u]] & b)) u++; L.push(l); U.push(u); sL += l; sU += u; }
+    return { L: L, U: U, sL: sL, sU: sU }; }
+  FAM.oog = function (X) {
+    const P = X.P; if (!P.oog.length) return true;
+    const D = X.D;
+    for (let i = 0; i < P.oog.length; i++) {
+      const c = P.oog[i][0], n = P.oog[i][1], R = P.oogLijn[i], nz = n + (n === 1 ? ' vakje' : ' vakjes');
+      let d = D[c];
+      if (d & (d - 1)) { while (d) { const s = laag(d); d &= d - 1; const g = oogGrens(D, R, 1 << s);
+        if ((g.sL > n || g.sU < n) && !weg(X, c, 1 << s, { regel: 'oog', tekst: 'Dit oog kan niet bij die ster horen: dan ziet het nooit precies ' + nz + ' van zijn eigen vlak.', licht: [c, P.ster[s]], ster: s, oog: i })) return false; } continue; }
+      if (!d) return false;
+      const s = laag(d), b = 1 << s, g = oogGrens(D, R, b);
+      if (g.sL > n || g.sU < n) { X.D[c] = 0; return false; }
+      for (let j = 0; j < 4; j++) {
+        const lijn = R[j], min = n - (g.sU - g.U[j]), max = n - (g.sL - g.L[j]);
+        // de andere kanten kunnen samen hooguit zoveel laten zien: in deze richting moet het vlak dus minstens zo ver doorlopen
+        for (let k = g.L[j]; k < min; k++) if (D[lijn[k]] !== b && !vast(X, lijn[k], s, { regel: 'oog', tekst: 'Het oog ziet precies ' + nz + ' van zijn eigen vlak. Naar de andere kanten kan het er niet genoeg zien, dus loopt het vlak in deze richting door tot hier.', licht: [c].concat(lijn.slice(0, min)), ster: s, oog: i })) return false;
+        // ziet het oog in deze richting al het meeste dat kan, dan houdt het vlak daarna op
+        if (g.L[j] === max && max < lijn.length && (D[lijn[max]] & b) && !weg(X, lijn[max], b, { regel: 'oog', tekst: 'Het oog ziet precies ' + nz + ' van zijn eigen vlak. Meer kan het in deze richting niet zien, dus hier houdt het vlak op.', licht: [c].concat(lijn.slice(0, max + 1)), ster: s, oog: i })) return false;
+      }
+    }
+    return true;
+  };
   FAM.kader = function (X) { return X.P.kader.length ? famPlaats(X, 'kader') : true; };
   // 1e. even groot: twee vlakken die even groot zijn, raken elkaar nergens
   FAM.even = function (X) {
@@ -2475,7 +2517,7 @@ const GM = (function () {
     return { aantal: aantal, ergens: ergens, overal: ov };
   }
 
-  const VOLGORDE = ['lood', 'teken', 'draai', 'kruis', 'pijl', 'vlinder', 'vol', 'bereik', 'tever', 'eigenaar', 'even', 'buur', 'kader', 'vorm', 'doorgang', 'vormen'];
+  const VOLGORDE = ['lood', 'teken', 'draai', 'kruis', 'pijl', 'vlinder', 'oog', 'vol', 'bereik', 'tever', 'eigenaar', 'even', 'buur', 'kader', 'vorm', 'doorgang', 'vormen'];
   const NIET_LEEG = function (X) { for (const c of X.P.cellen) if (!X.D[c]) return false; return true; };
   // alles herhalen tot er niets meer verandert
   function propageer(X) {
@@ -2570,7 +2612,7 @@ const GM = (function () {
     }
     function reden(f) { for (let i = X.log.length - 1; i >= 0; i--) { const l = X.log[i]; if (l[0] === f.c || l[0] === f.a || l[0] === f.b) return l[1]; } return { regel: 'ster', tekst: 'Elk vakje hoort bij een ster.', licht: [] }; }
     function maakHint(f, r) {
-      const h = { soort: 'stap', regel: r.regel, tekst: r.tekst, licht: r.licht || [], getal: r.getal, kruis: r.kruis, pijl: r.pijl, symRand: r.rand != null && (P.loodSet.has(r.rand) || P.kraalSet.has(r.rand)) ? r.rand : null };
+      const h = { soort: 'stap', regel: r.regel, tekst: r.tekst, licht: r.licht || [], getal: r.getal, kruis: r.kruis, pijl: r.pijl, oog: r.oog, symRand: r.rand != null && (P.loodSet.has(r.rand) || P.kraalSet.has(r.rand)) ? r.rand : null };
       if (f.e != null) { h.zet = { lood: f.e }; h.doe = 'Leg hier een looddraad: aan deze twee kanten liggen twee verschillende vlakken.'; h.licht = h.licht.concat([f.a, f.b]); h.rand = f.e; }
       else { h.zet = { cel: f.c, ster: f.s, ver: !!f.ver }; h.doe = f.ver ? 'Dit vakje hoort zeker bij deze ster. Veeg er een weg naartoe.' : 'Dit vakje hoort bij het vlak van deze ster.'; h.doel = f.c; h.sterCel = P.ster[f.s]; }
       return h;
@@ -2604,7 +2646,7 @@ const GM = (function () {
   }
 
   return { lees: lees, maak: maak, schrijf: schrijf, rand: rand, randCellen: randCellen, normaal: normaal, stukken: stukken, controle: controle,
-    draaiVakjes: draaiVakjes, draaiBeeld: draaiBeeld, kruisVakjes: kruisVakjes, KRUIS_RAND: KRUIS_RAND, pijlLoop: pijlLoop, RICHTING: RICHTING, spiegel: spiegel, vouwAssen: vouwAssen, grenzen: grenzen, omsloten: omsloten, vormInfo: vormInfo, vormVan: vormVan, isRechthoek: isRechthoek, muur: muur, begin: begin, propageer: propageer, logisch: logisch, tel: tel, hint: hint, denk: denk, opgelost: opgelost, buurGraaf: buurGraaf, popc: popc, laag: laag, FAM: FAM, VOLGORDE: VOLGORDE, B36: B36 };
+    draaiVakjes: draaiVakjes, draaiBeeld: draaiBeeld, kruisVakjes: kruisVakjes, KRUIS_RAND: KRUIS_RAND, pijlLoop: pijlLoop, RICHTING: RICHTING, spiegel: spiegel, vouwAssen: vouwAssen, oogLijnen: oogLijnen, grenzen: grenzen, omsloten: omsloten, vormInfo: vormInfo, vormVan: vormVan, isRechthoek: isRechthoek, muur: muur, begin: begin, propageer: propageer, logisch: logisch, tel: tel, hint: hint, denk: denk, opgelost: opgelost, buurGraaf: buurGraaf, popc: popc, laag: laag, FAM: FAM, VOLGORDE: VOLGORDE, B36: B36 };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = GM;
 // ==== MOTOR eind
@@ -2793,7 +2835,39 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GM;
      "7.8|16,17,18,23,24,25,30,31,32,37,38,39|s10 s4 s26 s8 s36 s47 s53 g4:3 g10:5 g21:9 l18 l29 k13 d5,12 f41 f46 f50|0000112333012233...2244...2244...2544...5544666554666665",
      "9.8|0,1,2,6,7,8,9,10,16,17,18,26,45,53,54,55,61,62,63,64,65,69,70,71|s3 s14 s19 s25 s36 s40 s35 s48 s57 s68 g3:4 g19:3 g25:1 g35:9 l132 k25 d8,10 b46:4 x23:0 x60:0 p29:d2 f24 f56 f66|...001.....20111...2201113.444555566444555566.4477666...88866.....899...",
      "7.9|0,1,5,6,7,13,14,20,49,55,56,57,61,62|s22 s18 s33 s28 s41 s43 s32 s54 s42 s51 g22:7 g43:4 g54:6 l42 k5 v17:11/11/11/10 v25:01/01/11/01/01 v50:111/011 b39:4 x38:0 f19 f29 f53|..011...00112..00112.3001224356662455667248566774.99977...997..",
-     "8.8|0,1,6,7,8,15|s16 s4 s21 s24 s28 s37 s41 s55 s56 s49 s53 s61 g46:8 g53:1 l81 k76 v18:0010/0110/1111 v34:111/111 d7,4 d14,5 d15,12 x38:0 p63:l3 f3 f23 f35 f44|..0111...001112.0000122233334555666445556664455789994a778999bbbb"]];
+     "8.8|0,1,6,7,8,15|s16 s4 s21 s24 s28 s37 s41 s55 s56 s49 s53 s61 g46:8 g53:1 l81 k76 v18:0010/0110/1111 v34:111/111 d7,4 d14,5 d15,12 x38:0 p63:l3 f3 f23 f35 f44|..0111...001112.0000122233334555666445556664455789994a778999bbbb"],
+    // hoofdstuk 12: het oog
+    ["4.3|8,11|s6 s1 s2 o4:3 o5:3|01220002.00.",
+     "4.4|2,3,7|s5 s8 s6 o0:1 o4:2 o12:3 o13:2|00..102.11221122",
+     "6.4|0,1,4,5,6,11,18,23|s9 s20 s10 s17 o2:3 o3:2 o8:3 o19:3 o22:3|..00...1002.110223.1122.",
+     "4.6|0,3,21|s1 s8 s16 s19 s20 o4:4 o6:3 o7:3 o12:1 o18:5 o23:3|.00.11111123212322234.23",
+     "6.5|0,4,5,24,28,29|s15 s25 s10 s11 s20 s27 o3:4 o8:3 o12:3 o16:2 o17:1 o18:3 o21:3 o23:2 o26:2|.000..100023114022114555.145..",
+     "5.6|0,4,25,29|s1 s3 s15 s19 s16 s23 g3:2 g14:7 g28:4 o5:4 o10:5 o17:2 o20:3 o21:3 o24:3|.011.22333222332445324453.455.",
+     "6.5|1,3,5|s0 s7 s4 s12 s16 s26 g4:4 g12:4 g15:6 g19:7 g25:5 o13:3 o17:1 o21:3|0.1.2.311122311442315444355554",
+     "8.5|0,3,4,7,11,12,19,20,27,28|s9 s6 s14 s30 s34 s32 s39 g6:4 g22:2 g35:8 o18:3 o26:4 o29:3 o36:2 o37:2|.00..11.000..123044..123444..33355444336",
+     "6.8|0,1,6,11,16,17,22,23,28,29,34,35,36,41,42,43|s2 s13 s10 s24 s31 s33 s47 g24:2 g47:2 o3:3 o14:3 o18:2 o19:4 o26:3 o32:2 o40:3 o45:3|..0000.1122.1112..1122..3122..3425...5555...5566",
+     "6.7|14,15,20,21,26,27|s19 s7 s10 s9 s16 s38 s29 s33 g29:6 l16 k3 k5 v31:1100/1100/1111 t17:1 t22:1 b5:3 x10:2 p11:u1 o0:3 o4:3 o12:4 o28:3 o30:3|01122201132200..4400..4455..66557766555566",
+     "7.6|10,23|s7 s1 s4 s5 s8 s14 s25 s30 s39 g1:1 r29 v15:1111/1100/1000 v26:111/110 d1,7 o24:3 o28:2 o33:2 o34:2|0122233044.333555533355.666357766888888888",
+     "6.8|1,4,7,10|s6 s2 s21 s18 s35 s36 s38 s46 s42 g18:9 k31 k39 k44 k50 v45:1100/1111/1110 d12,1 x38:0 x47:2 p16:l1 o9:2 o15:3 o17:6 o20:4 o28:2|0.11.20.11.2333222333222333442566444566667866677",
+     "8.7|0,1,6,7,8,15,27,28,40,47,48,49,54,55|s26 s29 s13 s9 s16 s24 s53 s42 s50 g13:5 g42:3 v11:1100/1100/1110/0011 v51:0011/0110/1110 x25:3 x26:3 o2:4 o22:2 o43:2|..0112...301122.43011122550..11657008866.778866...8886..",
+     "8.9|0,1,2,5,6,7,8,9,14,15,16,17,22,23,24,31,64,65,67,68,70,71|s3 s12 s25 s37 s46 s50 s40 s52 s57 s51 g57:3 g69:5 k76 v13:010/011/111/110 v29:01/11 v33:1111/0011/0010/0010/0010 b58:7 x19:2 x52:3 x58:2 p63:u2 o11:1 o45:2 o49:1|...01.....2211....2111...221134.55553344665577476859777788599977..5..9..",
+     "8.9|0,3,4,7,48,55,56,57,62,63,64,65,66,69,70,71|s2 s14 s16 s11 s38 s32 s28 s39 s44 s68 s61 g14:6 g61:2 l27 k61 v58:00111/11111/10000 d9,7 x18:0 x21:2 p1:d0 o13:4 o18:4 o26:1 o30:4 o36:3|.00..11.2223111122224444255664445566644755668887.588888...89aa.....99..."],
+    // hoofdstuk 13: het meesterraam
+    ["5.5|0,4,5,9,20,22,24|s1 s6 s13 s21 g17:6 k12 k29 x8:0 x16:2 p10:r1 p12:r2|.011..111.1122233332.3.3.",
+     "5.5|0,4|s6 s11 s13 s15 g6:6 g13:6 g21:5 r2 t10:0 t17:0 f18|.000.10002111223112233332",
+     "7.5|0,6,28,29,33,34|s1 s9 s5 s21 s15 s18 s26 v20:111/111/001 v31:011/110 d6,4 b8:5 b24:4|.01222.341255534425553442665..466..",
+     "7.6|0,1,5,6,7,8,12,13,14,20|s3 s22 s33 s21 s37 s24 s41 g22:2 g28:2 g33:8 l66 x17:0 x24:3 o10:4 o17:3 o29:3 o34:2 o40:4|..000....000...10022.314522634442264444226",
+     "5.8|1,3,6,8|s5 s2 s4 s19 s32 s22 s31 s38 g2:4 g4:1 g20:7 g21:6 g22:8 g32:7 t15:1 t37:1 p24:l2 p33:u3 e|0.1.20.1.3001134055340555444556645766477",
+     "6.7|24,29,30,35|s8 s6 s9 s16 s37 s27 s39 g5:8 g13:5 g37:6 g39:8 k3 k5 k21 k57 k69 k78 f38 f40 o3:5 o15:4|000000100233222233445666.4556..4556.445666",
+     "7.8|0,1,7,13,19,20,26,27,33,34,40,41,42,48,49,50|s4 s6 s12 s21 s18 s30 s35 s54 g9:7 g31:8 g55:8 r14 d1,8 d7,2 d8,9 x16:2 x18:2 x38:0 x44:2|..00001.22222.33224..33554..33554..66554...55777...77777",
+     "8.6|1,3,5,7|s0 s2 s11 s6 s26 s30 s35 s32 s44 s47 g0:4 g35:6 g40:6 v17:1100/1111/1100 v29:001/111/111/011 b12:2 p18:r2 p22:u0 p46:l0 o27:3|0.1.2.3.0442233504444555044665557776665577768899",
+     "8.9|0,1,2,4,6,7,8,9,14,15,16,17,22,23,24,25,30,31,32,33,38,39|s10 s45 s12 s50 s49 s46 s52 s65 s58 s70 g12:2 g19:7 g21:9 g58:5 g63:5 g70:5 l57 l82 l127 t68:0 t71:0 x29:2 x43:0 x51:0 x52:3 x58:4 x62:3 f57|...0.1....0021....0021....0011....3331..44331155443361554788888577799999",
+     "8.9|16,23,24,31,32,33,38,39,40,41,42,45,46,47,48,49,50,53,54,55|s0 s3 s19 s37 s27 s25 s68 s51 s56 s64 s62 s70 g0:1 g19:9 g25:2 g34:6 g37:8 g51:4 g56:3 g64:2 d7,8 d15,14 p7:l0 p30:l1 o4:5 o10:6 o43:1 e|0111111322222233.222443..554433...4433.....66......76...88876baa99776bbb",
+     "8.8|40,47,48,49,54,55,56,57,58,61,62,63|s16 s11 s21 s7 s15 s34 s45 s31 s32 s53 g5:8 g15:2 g16:8 g31:2 g32:5 k6 k27 k32 k33 k55 k73 r3 r19 r22 p2:d2 p27:r0 p43:l2 f50|0011122300111224001112240055622788556667.888666...9999.....99...",
+     "8.9|0,1,4,5,6,7,8,14,56,62,64,65,68,69,70,71|s10 s3 s9 s20 s23 s17 s19 s29 s24 s58 s55 s66 g10:2 g20:3 g24:9 v18:11/01 v22:011/111/111 v35:0110/0111/0110/1100 t25:2 t41:2 t54:3 t61:3 x19:3 x25:2 x26:3 x53:2 o46:2 o60:2|..01.....20133.455663774888677748899777488999aa48899aaaa.99baa.a..bb....",
+     "9.8|0,1,7,8,9,17,20,24,31,40,47,51,54,62,63,64,70,71|s37 s12 s13 s23 s16 s29 s33 s48 s59 s60 s69 g13:2 g25:6 g48:9 g59:7 l27 l74 l96 d5,7 d9,15 d13,14 b42:4 b46:3 p2:r0 p6:l0 p67:l0|..01234...0012344.00.133.440051.36647051.866677.788.66.7778899...7788a..",
+     "9.9|0,1,7,8,9,17,18,26,63,71,72,73,79,80|s2 s10 s15 s24 s27 s42 s53 s40 s58 s50 s65 s77 g2:7 g15:2 g24:5 g30:9 g40:5 g41:3 g42:3 g65:2 g66:9 x21:0 x31:0 x41:3 x44:3 x46:2 x49:0 x77:2 f43 o6:4 o11:4 o13:2 o28:4 o36:3 o55:5 e|..00000...1110022..4111333.441115336444775596847779996888889996.8a88bb9...abbbb..",
+     "9.9|0,1,7,8,9,17,63,71,72,73,79,80|s4 s25 s18 s50 s24 s44 s45 s30 s42 s49 s61 s65 s76 g12:9 g18:5 g24:1 g31:2 g45:3 g50:7 g56:8 g69:6 g76:5 t29:1 t48:0 x30:3 x35:3 x40:2 x48:0 x55:3 x58:2 x61:0 x66:0 x68:2 f58 o3:4 o15:3 o21:3 o34:2 o35:4 o64:3|..00011...0000111.222003415622773885699993885699993aa5bbbbb3aa5.bbb33aa...ccccc.."]];
   // het hoofdstuk dat open ligt (zie kiesHoofdstuk)
   let H = null, RUITJES = [], TIPS = {}, BON = null, LUDO_KLAAR = [], TAFEREEL = [], REGELS = [];
   const TIPS1 = {
@@ -2877,6 +2951,20 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GM;
     9: 'Nu met alles wat je al kent: getallen, lood, kraaltjes en figuurtjes.',
     12: 'De roos van de kruidentuin: de drie moeilijkste puzzels. Ze mogen ook blijven liggen.',
   };
+  const TIPS12 = {
+    0: 'Nieuw: een oog met een getal. Kijk vanuit het oog recht omhoog, omlaag, naar links en naar rechts: samen zie je precies zoveel andere vakjes van het eigen vlak.',
+    1: 'Het oog kijkt alleen recht, nooit schuin. Bij een ander vlak, een gat of de rand van het raam houdt het op.',
+    5: 'Nu staan er ook getallen los in het raam.',
+    9: 'Nu met alles wat je al kent: getallen, lood, kraaltjes en figuurtjes.',
+    12: 'De roos van de nacht: de drie moeilijkste puzzels. Ze mogen ook blijven liggen.',
+  };
+  const TIPS13 = {
+    0: 'Het meesterraam: er komt geen nieuwe regel bij. In elk ruitje staan drie of vier regels door elkaar. Kijk eerst welke er in dit ruitje staan.',
+    1: 'Weet je even niet meer hoe een regel werkt? Onder Ludo\'s lesje staan ze allemaal.',
+    5: 'De borden worden groter en de vormen vreemder. Begin waar de meeste regels samenkomen.',
+    9: 'Nog even, en het wapen van het gilde is af.',
+    12: 'De roos van het meesterraam: de drie moeilijkste puzzels van de hele werkplaats. Ze mogen ook blijven liggen.',
+  };
   // ---------------------------------------------------------------- het verhaal: het atelier van Meester Ludo
   const GEZICHT = "<svg class=\"gezicht\" viewBox=\"0 0 64 64\" aria-hidden=\"true\"><circle cx=\"32\" cy=\"32\" r=\"30.5\" fill=\"#E9D3A8\" stroke=\"#2A2018\" stroke-width=\"2\"/><clipPath id=\"lg-rond\"><circle cx=\"32\" cy=\"32\" r=\"29.5\"/></clipPath><g clip-path=\"url(#lg-rond)\"><path d=\"M10 66 C12 51 52 51 54 66Z\" fill=\"#6B4A2E\"/><path d=\"M22 66 V55 M42 66 V55\" stroke=\"#4A3220\" stroke-width=\"2\"/><path d=\"M25 52 l7 7 7-7\" fill=\"#EDE6D6\"/><ellipse cx=\"16.5\" cy=\"34\" rx=\"3.8\" ry=\"5\" fill=\"#DFA27E\"/><ellipse cx=\"47.5\" cy=\"34\" rx=\"3.8\" ry=\"5\" fill=\"#DFA27E\"/><ellipse cx=\"32\" cy=\"34\" rx=\"15\" ry=\"16.5\" fill=\"#EDB993\"/><path d=\"M17 35 C17.5 50 25 57 32 57 C39 57 46.5 50 47 35 C44 43 38 45.5 32 45.5 C26 45.5 20 43 17 35Z\" fill=\"#F4F2EC\" stroke=\"#CFC9BD\" stroke-width=\"1\"/><path d=\"M23.5 42.2 C27.5 38.5 30.8 40 32 41 C33.2 40 36.5 38.5 40.5 42.2 C36.5 44.3 34 43.3 32 42.6 C30 43.3 27.5 44.3 23.5 42.2Z\" fill=\"#E9E6DF\" stroke=\"#BDB7AC\" stroke-width=\".8\"/><path d=\"M32 32.5 C30 36 30.2 38.2 32.6 38.6\" fill=\"none\" stroke=\"#B5704F\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><circle cx=\"21.5\" cy=\"38\" r=\"2.6\" fill=\"#E07F6C\" opacity=\".45\"/><circle cx=\"42.5\" cy=\"38\" r=\"2.6\" fill=\"#E07F6C\" opacity=\".45\"/><circle cx=\"25.6\" cy=\"31.6\" r=\"4.8\" fill=\"rgba(255,255,255,.4)\" stroke=\"#2A2018\" stroke-width=\"1.8\"/><circle cx=\"38.4\" cy=\"31.6\" r=\"4.8\" fill=\"rgba(255,255,255,.4)\" stroke=\"#2A2018\" stroke-width=\"1.8\"/><path d=\"M30.4 31.4 h3.2\" stroke=\"#2A2018\" stroke-width=\"1.6\"/><circle cx=\"25.6\" cy=\"32\" r=\"1.3\" fill=\"#2A2018\"/><circle cx=\"38.4\" cy=\"32\" r=\"1.3\" fill=\"#2A2018\"/><path d=\"M21 26.6 q4.6 -2.6 9 -.4 M34 26.2 q4.4 -2.2 9 .4\" stroke=\"#F4F2EC\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M14.5 24.5 C14.5 11 49.5 11 49.5 24.5 Z\" fill=\"#53704C\"/><path d=\"M12.5 24.6 C22 20.6 42 20.6 51.5 24.6 C48.5 27.8 15.5 27.8 12.5 24.6Z\" fill=\"#3D5638\"/><path d=\"M20 16.5 C26 13.5 38 13.5 44 16.5\" stroke=\"rgba(255,255,255,.22)\" stroke-width=\"1.6\" fill=\"none\"/><circle cx=\"32\" cy=\"12.8\" r=\"1.6\" fill=\"#3D5638\"/></g></svg>";
   let gezNr = 0;
@@ -2916,6 +3004,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GM;
   const BON11 = { rom: 'XI', titel: 'Een vlinder voor de kruidentuin', klant: 'Kruidenvrouw Hilde Zwaluwstaart', opdracht: 'Een raam met een grote vlinder boven de bloemen, voor de kapel bij de kruidentuin.',
     notitie: 'Een vlinder is links precies zoals rechts. Een vlak met een vlinder kun je dubbelvouwen: dan vallen de twee helften op elkaar. – L.',
     geleverd: 'Een zakje gedroogde lavendel met een briefje: “Het raam zit in de kapel bij de kruidentuin. Als de zon erdoor schijnt, fladdert er een vlinder van licht over de bedden, en de echte vlinders komen kijken wie dat is. De lavendel is voor in de werkplaats, dan ruikt het er naar de zomer.” – Hilde Zwaluwstaart' };
+  const BON12 = { rom: 'XII', titel: 'Een uil voor de bibliotheek', klant: 'Bibliothecaris Barend Nachtwaker', opdracht: 'Een raam met een uil bij maanlicht, voor de leeszaal van de abdij.',
+    notitie: 'Een uil kijkt recht voor zich uit, en mist niets. Een oog met een getal zegt hoeveel vakjes van zijn vlak het recht omhoog, omlaag en opzij ziet. – L.',
+    geleverd: 'Een oud boek met een koperen slot, en een briefje: “Het raam zit in de leeszaal. Bij volle maan valt er een uil van licht over de lange tafel, en de monniken lezen sindsdien tot diep in de nacht. Dit boek over het licht is voor u. Het sleuteltje zit in de rug.” – Barend Nachtwaker' };
+  const KLAAR12 = ['Oehoe!', 'Scherp gezien.', 'Geen vakje over het hoofd gezien.', 'De uil knippert goedkeurend.', 'Je kijkt al zo scherp als een uil.', 'Recht vooruit, en het klopt.', 'Daar valt het maanlicht doorheen.', 'De bibliothecaris gaat dit prachtig vinden.', 'Zelfs in het donker zie je het.', 'Wijs gelegd.', 'Een raam om bij te lezen.', 'Het raam is bijna af. Nog even!', 'Een ruitje van de roos! Daar schijnt de maan.', 'Dit is het lastigste stuk van de hele uil.', 'De roos is af. De uil houdt de wacht.'];
+  const BON13 = { rom: 'XIII', titel: 'Het meesterraam', klant: 'Het Gilde van de Glazeniers', opdracht: 'Een raam met het wapen van het gilde, voor de gildezaal: je meesterproef.',
+    notitie: 'Er komt geen nieuwe regel meer bij. In elk ruitje staan er drie of vier door elkaar, op grote en vreemde borden. Je kent ze allemaal. – L.',
+    geleverd: 'Een oorkonde met het rode zegel van het gilde: “Het meesterraam hangt in de gildezaal, en het is het mooiste raam dat daar ooit heeft gehangen. Het Gilde van de Glazeniers verklaart bij deze dat de leerling van Meester Ludo voortaan zelf meester glazenier mag heten. Het licht is van u.” – De gildemeesters' };
+  const KLAAR13 = ['Dat is meesterwerk.', 'Drie regels tegelijk, en geen enkele vergeten.', 'Het gilde kijkt mee, en knikt.', 'Je hebt alles onthouden wat ik je leerde.', 'Zo legt een meester het glas.', 'Ik hoef je niets meer te vertellen.', 'De gildemeesters fluisteren al over je.', 'Elk lood op zijn plek.', 'Je hand is zeker geworden.', 'Zelfs ik zou het zo niet kunnen.', 'Nog even, dan hangt het wapen in de gildezaal.', 'Het raam is bijna af. Nog even!', 'Een ruitje van de roos! Dat is het werk van een meester.', 'Dit is het lastigste ruitje dat ik ooit zag.', 'De roos is af. Er valt niets meer te leren: je bent een meester.'];
   const KLAAR11 = ['Links precies zoals rechts.', 'Dubbelgevouwen, en het past.', 'Daar fladdert hij al.', 'Zo licht als een vlindervleugel.', 'De kruidenvrouw gaat dit prachtig vinden.', 'Spiegelglad.', 'Twee helften, één vlinder.', 'De bloemen buigen ervoor.', 'Je vouwt al als een papiermaker.', 'Zelfs de bijen kijken op.', 'Een raam vol zomer.', 'Het raam is bijna af. Nog even!', 'Een ruitje van de roos! Daar schijnt de zon op de bloemen.', 'Dit is het lastigste stuk van de hele vlinder.', 'De roos is af. De vlinder kan vliegen.'];
   const KLAAR7 = ['Het doek kan op.', 'Iedereen staat op zijn eigen plek.', 'Geen speler verstopt zich achter een ander.', 'Daar klapt de zaal voor.', 'Even groot naast elkaar? Nergens.', 'De toneelmeester knikt.', 'Een rol op maat.', 'Zo zie je iedereen staan.', 'Het voetlicht gaat aan.', 'Nog één repetitie, en dan de première.', 'Bravo! Bravo!', 'Het raam is bijna af. Nog even!', 'Een ruitje van de roos! Daar hangt de kroonluchter.', 'Dit is het lastigste stuk van het hele toneel.', 'De roos is af. Een staande ovatie voor jou.'];
   const KLAAR8 = ['Zo zoet als honing.', 'Elke cel weet hoeveel buren ze heeft.', 'De bijen zoemen tevreden.', 'Geen buur te veel, geen buur te weinig.', 'Daar vliegt er een langs.', 'Precies zoals de raat.', 'De imker gaat dit prachtig vinden.', 'Je bouwt al net zo netjes als een bij.', 'De bloemen gaan er nog harder van bloeien.', 'Een korf vol licht.', 'Zelfs de koningin is tevreden.', 'Het raam is bijna af. Nog even!', 'Een ruitje van de roos! Daar schijnt de zon op de bloemen.', 'Dit is het lastigste stuk van de hele korf.', 'De roos is af. Je bent de beste bouwer van de tuin.'];
@@ -2926,7 +3022,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GM;
     'Je handen worden al vlugger dan de mijne.', 'Zo hoort glas te liggen.', 'De bakker gaat dit prachtig vinden.', 'Ik schenk zo een beker kruidenthee voor je in.', 'Zelfs de kaarsvlam staat er even stil voor.', 'Vakwerk. Het licht blijft er graag in hangen.', 'Een ruitje van de roos! Die doe ik je niet na.', 'Dit is het moeilijkste stukje van de hele roos.', 'De roos is af. Ik ben trots op je.'];
   const KLAAR2 = ['Strak langs de spijkertjes.', 'Geen kraaltje gemist.', 'De koning zal tevreden zijn.', 'Het licht valt erdoor als door een kroonjuweel.', 'De hofsmid zou er jaloers op zijn.', 'Zo kan het naar de burcht.',
     'Je leest het lood al als een boek.', 'Daar kijkt straks de hele troonzaal naar.', 'Glas voor een koning, en het past.', 'Ik hoor de herauten al blazen.', 'Dat is vakwerk voor het hof.', 'Het raam is bijna af. Nog even!', 'Een ruitje van de roos! Daar zit een edelsteen in.', 'Dit is het lastigste stukje van de kroon.', 'De roos is af. Zelfs de koning kan dit niet.'];
-  const REGELNAAM = { ster: 'Ster', getal: 'Getal', lood: 'Lood', kraal: 'Kraaltje', kader: 'Kadertje', vorm: 'Vorm', teken: 'Tekens', draai: 'Draaipunt', even: 'Even groot', buur: 'Buren', kruis: 'Kruispunt', pijl: 'Pijl', vlinder: 'Vlinder', denk: 'Vooruitdenken' };
+  const REGELNAAM = { ster: 'Ster', getal: 'Getal', lood: 'Lood', kraal: 'Kraaltje', kader: 'Kadertje', vorm: 'Vorm', teken: 'Tekens', draai: 'Draaipunt', even: 'Even groot', buur: 'Buren', kruis: 'Kruispunt', pijl: 'Pijl', vlinder: 'Vlinder', oog: 'Oog', denk: 'Vooruitdenken' };
 
   // ---------------------------------------------------------------- opslag (alleen op dit apparaat, bewust niet in SLEUTELS)
   function leeg() { return { v: 1, ronde: 2, op: {}, bezig: {}, inst: { g: 1 }, tips: {}, uitleg: 0, laatste: null, h: 0, brieven: {} }; }
@@ -3181,6 +3277,27 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GM;
     for (const z of [-1, 1]) { ctx.beginPath(); ctx.arc(z * s * 0.1, -s * 0.27, s * 0.024, 0, Math.PI * 2); ctx.fill(); }
     ctx.restore(); ctx.lineCap = 'butt';
   }
+  // een oog met een getal: een amandel met een blauwe iris, en het getal wit in de iris (rood als het zeker fout is)
+  function tekenOog(ctx, x, y, s, n, st) {
+    const kl = st === 'fout' ? '#B3261E' : '#21170F', w = s * 0.37, hh = s * 0.215;
+    const amandel = () => { ctx.beginPath(); ctx.moveTo(x - w, y); ctx.quadraticCurveTo(x, y - hh * 2, x + w, y); ctx.quadraticCurveTo(x, y + hh * 2, x - w, y); ctx.closePath(); };
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    // wimpers, met een licht randje
+    const wimpers = () => { ctx.beginPath(); for (const a of [-0.55, 0, 0.55]) { const bx = x + a * w * 0.62, by = y - hh * (1 - (a * 0.62) ** 2); ctx.moveTo(bx, by); ctx.lineTo(bx + a * s * 0.05, by - s * 0.09); } };
+    ctx.lineWidth = Math.max(3, s * 0.085); ctx.strokeStyle = 'rgba(255,250,235,.92)'; amandel(); ctx.stroke(); wimpers(); ctx.stroke();
+    amandel(); ctx.fillStyle = st === 'fout' ? '#FBE1DD' : '#FBF6E9'; ctx.fill();
+    ctx.save(); amandel(); ctx.clip();
+    const r = s * 0.165, g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r);
+    if (st === 'fout') { g.addColorStop(0, '#F4B1AA'); g.addColorStop(0.6, '#D9675E'); g.addColorStop(1, '#8E2420'); }
+    else if (st === 'goed') { g.addColorStop(0, '#9FD0F4'); g.addColorStop(0.6, '#3C79C8'); g.addColorStop(1, '#C9973F'); }
+    else { g.addColorStop(0, '#8EC2EE'); g.addColorStop(0.6, '#2B5EA8'); g.addColorStop(1, '#163463'); }
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+    ctx.restore();
+    ctx.lineWidth = Math.max(1.2, s * 0.03); ctx.strokeStyle = kl; amandel(); ctx.stroke(); ctx.lineWidth = Math.max(1, s * 0.024); wimpers(); ctx.stroke(); ctx.lineCap = 'butt';
+    ctx.font = '800 ' + Math.round(s * 0.23) + 'px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = Math.max(2, s * 0.055); ctx.strokeStyle = st === 'fout' ? '#5E1410' : '#0F2142'; ctx.strokeText(String(n), x, y + s * 0.012);
+    ctx.fillStyle = '#FFFFFF'; ctx.fillText(String(n), x, y + s * 0.012);
+  }
   // de iconen van de regels (voor de uitleg en de chips)
   const ICOON = {
     ster: '<svg viewBox="0 0 56 56" aria-hidden="true"><rect x="2" y="2" width="52" height="52" rx="10" fill="#5FA2DB" stroke="#231A26" stroke-width="2.5"/><polygon points="28,8 32.9,21.3 47,21.8 35.9,30.5 39.8,44.2 28,36.2 16.2,44.2 20.1,30.5 9,21.8 23.1,21.3" fill="#F4CF55" stroke="#2A1E10" stroke-width="2.2" stroke-linejoin="round"/></svg>',
@@ -3197,6 +3314,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GM;
   ICOON.kruis = '<svg viewBox="0 0 56 56" aria-hidden="true"><rect x="2" y="2" width="52" height="52" rx="10" fill="#23855A"/><path d="M12 2H28V28H2V12A10 10 0 0 1 12 2Z" fill="#C0392B"/><path d="M28 2H44A10 10 0 0 1 54 12V28H28Z" fill="#E8961E"/><rect x="2" y="2" width="52" height="52" rx="10" fill="none" stroke="#231A26" stroke-width="2.5"/><path d="M3 28H53M28 3V28" stroke="#3C3B43" stroke-width="5"/><circle cx="28" cy="28" r="12" fill="rgba(255,250,235,.92)"/><circle cx="28" cy="28" r="10" fill="#DCE1E8" stroke="#21170F" stroke-width="2.2"/><text x="28" y="33.6" text-anchor="middle" font-size="15" font-weight="800" fill="#21170F" font-family="Bricolage Grotesque, system-ui, sans-serif">3</text></svg>';
   ICOON.pijl = '<svg viewBox="0 0 56 56" aria-hidden="true"><rect x="2" y="2" width="52" height="52" rx="10" fill="#2B5EA8" stroke="#231A26" stroke-width="2.5"/><g stroke-linecap="round" stroke-linejoin="round"><path d="M9 28H38M48 28L36 19V37Z M17 28L10 21H7L13 28L7 35H10Z" fill="rgba(255,250,235,.92)" stroke="rgba(255,250,235,.92)" stroke-width="7"/><path d="M9 28H38" stroke="#6B4A2E" stroke-width="3.2"/><path d="M48 28L36 19V37Z" fill="#3C3B43"/><path d="M17 28L10 21H7L13 28L7 35H10Z" fill="#C0392B"/></g><circle cx="27" cy="28" r="8.5" fill="#FBF1D6" stroke="#21170F" stroke-width="1.8"/><text x="27" y="33" text-anchor="middle" font-size="14" font-weight="800" fill="#21170F" font-family="Bricolage Grotesque, system-ui, sans-serif">3</text></svg>';
   ICOON.vlinder = '<svg viewBox="0 0 56 56" aria-hidden="true"><rect x="2" y="2" width="52" height="52" rx="10" fill="#23855A" stroke="#231A26" stroke-width="2.5"/><path d="M28 6V50" stroke="rgba(255,250,235,.55)" stroke-width="1.6" stroke-dasharray="3 3"/><g stroke="#21170F" stroke-width="1.8"><ellipse cx="17.5" cy="22" rx="10" ry="8" transform="rotate(25 17.5 22)" fill="#E8961E"/><ellipse cx="38.5" cy="22" rx="10" ry="8" transform="rotate(-25 38.5 22)" fill="#E8961E"/><ellipse cx="20" cy="36" rx="7" ry="6" transform="rotate(-25 20 36)" fill="#8E2453"/><ellipse cx="36" cy="36" rx="7" ry="6" transform="rotate(25 36 36)" fill="#8E2453"/></g><circle cx="16" cy="21" r="2.4" fill="#FBF6E9"/><circle cx="40" cy="21" r="2.4" fill="#FBF6E9"/><ellipse cx="28" cy="29" rx="2.4" ry="11" fill="#21170F"/><path d="M28 19Q26 12 22 10M28 19Q30 12 34 10" stroke="#21170F" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>';
+  ICOON.oog = '<svg viewBox="0 0 56 56" aria-hidden="true"><rect x="2" y="2" width="52" height="52" rx="10" fill="#8E2453" stroke="#231A26" stroke-width="2.5"/><g stroke-linecap="round" stroke-linejoin="round"><path d="M7 30Q28 6 49 30Q28 54 7 30Z M17 21L14 13M28 18V10M39 21L42 13" fill="rgba(255,250,235,.92)" stroke="rgba(255,250,235,.92)" stroke-width="6"/><path d="M7 30Q28 6 49 30Q28 54 7 30Z" fill="#FBF6E9" stroke="#21170F" stroke-width="2"/><path d="M17 21L14 13M28 18V10M39 21L42 13" stroke="#21170F" stroke-width="2"/></g><circle cx="28" cy="30" r="10" fill="#2B5EA8" stroke="#21170F" stroke-width="1.6"/><text x="28" y="35.5" text-anchor="middle" font-size="15" font-weight="800" fill="#FFFFFF" stroke="#0F2142" stroke-width="3" paint-order="stroke" font-family="Bricolage Grotesque, system-ui, sans-serif">3</text></svg>';
   const REGELDEF = {
     ster: { id: 'ster', naam: 'Ster', zin: 'Elk vlak heeft precies één ster.' },
     getal: { id: 'getal', naam: 'Getal', zin: 'Het vlak met dit getal heeft precies zoveel vakjes. Een getal kan op een ster staan, of ergens anders in het vlak.' },
@@ -3208,6 +3326,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GM;
     even: { id: 'even', naam: 'Even groot', zin: 'Staat het stempel met de twee blokjes op het kozijn, dan raken vlakken die even groot zijn elkaar nergens. Alleen een hoekje raken mag wel.' },
     buur: { id: 'buur', naam: 'Buren', zin: 'Het vlak met een zeshoekje grenst aan precies zoveel andere vlakken. Alleen een hoekje raken telt niet.' },
     vlinder: { id: 'vlinder', naam: 'Vlinder', zin: 'Het vlak met een vlinder kun je dubbelvouwen, van boven naar beneden of van links naar rechts: dan vallen de twee helften precies op elkaar.' },
+    oog: { id: 'oog', naam: 'Oog', zin: 'Een oog met een getal. Kijk vanuit het oog recht omhoog, omlaag, naar links en naar rechts: samen zie je precies zoveel andere vakjes van het eigen vlak. Bij een ander vlak, een gat of de rand van het raam houd je op.' },
     pijl: { id: 'pijl', naam: 'Pijl', zin: 'Een pijl met een getal: vanaf dit vakje loopt het vlak in de richting van de pijl nog precies zoveel vakjes door. Het vakje daarna hoort bij een ander vlak, of het is de rand van het raam.' },
     kruis: { id: 'kruis', naam: 'Kruispunt', zin: 'Een getal in een rondje, op een hoekje tussen vier vakjes. Op dat kruispunt komen precies zoveel looddraden samen: 0, 2, 3 of 4.' },
     draai: { id: 'draai', naam: 'Draaipunt', zin: 'Een rondje met een puntje, in een vakje, op een rand of op een hoekje. Draai het vlak een halve slag om het draaipunt: het ziet er precies hetzelfde uit.' },
@@ -3414,11 +3533,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GM;
           if (st === 'goed') gloed(ctx, x, y, s * 0.42, 'rgba(255,236,150,.6)');
           tekenGetal(ctx, x, y, s, n, st, false);
           if (st) vinkje(ctx, x + s * 0.3, y - s * 0.3, s, st === 'fout');
-        } else if (P.kaderSet.has(c) || P.vormVan.has(c) || P.tekenVan.has(c) || (P.buurVan && P.buurVan.has(c)) || (P.pijlVan && P.pijlVan.has(c)) || (P.vlinderSet && P.vlinderSet.has(c))) {
+        } else if (P.kaderSet.has(c) || P.vormVan.has(c) || P.tekenVan.has(c) || (P.buurVan && P.buurVan.has(c)) || (P.pijlVan && P.pijlVan.has(c)) || (P.vlinderSet && P.vlinderSet.has(c)) || (P.oogVan && P.oogVan.has(c))) {
           const st = B.con ? B.con.sym.get(c) : null, gr = Math.ceil(s * 1.05);
           if (st === 'goed') gloed(ctx, x, y, s * 0.42, 'rgba(255,236,150,.6)');
-          const pv = P.pijlVan && P.pijlVan.get(c), sl = P.kaderSet.has(c) ? 'kader' : P.vormVan.has(c) ? 'vorm' + P.vormVan.get(c) : P.tekenVan.has(c) ? 'teken' + P.tekenVan.get(c) : pv ? 'pijl' + pv[1] + pv[2] : P.vlinderSet && P.vlinderSet.has(c) ? 'vlinder' : 'buur' + P.buurVan.get(c);
-          const sp3 = sprite(sl + st, gr, f, (x2, cx, cy) => { if (P.kaderSet.has(c)) tekenKader(x2, cx, cy, s, st); else if (P.vormVan.has(c)) tekenFiguur(x2, cx, cy, s, P.vormVan.get(c), st); else if (P.tekenVan.has(c)) tekenTeken(x2, cx, cy, s, P.tekenVan.get(c), st); else if (pv) tekenPijl(x2, cx, cy, s, pv[1], pv[2], st); else if (P.vlinderSet && P.vlinderSet.has(c)) tekenVlinder(x2, cx, cy, s, st); else tekenBuur(x2, cx, cy, s, P.buurVan.get(c), st); });
+          const pv = P.pijlVan && P.pijlVan.get(c), sl = P.kaderSet.has(c) ? 'kader' : P.vormVan.has(c) ? 'vorm' + P.vormVan.get(c) : P.tekenVan.has(c) ? 'teken' + P.tekenVan.get(c) : pv ? 'pijl' + pv[1] + pv[2] : P.vlinderSet && P.vlinderSet.has(c) ? 'vlinder' : P.oogVan && P.oogVan.has(c) ? 'oog' + P.oogVan.get(c) : 'buur' + P.buurVan.get(c);
+          const sp3 = sprite(sl + st, gr, f, (x2, cx, cy) => { if (P.kaderSet.has(c)) tekenKader(x2, cx, cy, s, st); else if (P.vormVan.has(c)) tekenFiguur(x2, cx, cy, s, P.vormVan.get(c), st); else if (P.tekenVan.has(c)) tekenTeken(x2, cx, cy, s, P.tekenVan.get(c), st); else if (pv) tekenPijl(x2, cx, cy, s, pv[1], pv[2], st); else if (P.vlinderSet && P.vlinderSet.has(c)) tekenVlinder(x2, cx, cy, s, st); else if (P.oogVan && P.oogVan.has(c)) tekenOog(x2, cx, cy, s, P.oogVan.get(c), st); else tekenBuur(x2, cx, cy, s, P.buurVan.get(c), st); });
           ctx.drawImage(sp3, x - gr / 2, y - gr / 2, gr, gr);
           if (st) vinkje(ctx, x + s * 0.3, y - s * 0.3, s, st === 'fout');
         }
@@ -3773,6 +3892,60 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GM;
     for (const z of [-1, 1]) { v.push({ t: 'band', x1: 0.5, y1: 0.68, x2: 0.5 + z * 0.1, y2: 0.55, d: 0.014, k: '#21170F' }); v.push({ t: 'ell', cx: 0.5 + z * 0.1, cy: 0.55, rx: 0.028, ry: 0.028, k: '#21170F' }); }
     return v;
   })();
+  // een ster met vijf punten, als veelhoek (voor de ramen)
+  function sterPoly(cx, cy, R, r) { const p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; p.push([cx + q * Math.cos(a), cy + q * Math.sin(a)]); } return p; }
+  // De uil, voor de bibliotheek: de maan en twee sterren in de roos, een nachtlucht, een uil op een tak, en een plank met boeken
+  const TAF_UIL = (function () {
+    const v = [];
+    v.push({ t: 'rect', x: 0, y: 0, w: 1, h: RH, k: '#1B2A55' });
+    // de maan in het midden van de roos, sterren ernaast en in de lucht
+    v.push({ t: 'ell', cx: 0.5, cy: 0.2, rx: 0.115, ry: 0.115, k: '#3A4C80' });
+    v.push({ t: 'ell', cx: 0.5, cy: 0.2, rx: 0.095, ry: 0.095, k: '#F2E6B0' });
+    v.push({ t: 'ell', cx: 0.47, cy: 0.17, rx: 0.025, ry: 0.025, k: '#E0D190' }); v.push({ t: 'ell', cx: 0.53, cy: 0.24, rx: 0.018, ry: 0.018, k: '#E0D190' });
+    for (const x of [0.3, 0.7]) v.push({ t: 'poly', p: sterPoly(x, 0.38, 0.07, 0.03), k: '#FBF1D6' });
+    for (const [x, y] of [[0.08, 0.58], [0.2, 0.7], [0.9, 0.6], [0.8, 0.78], [0.12, 1.02], [0.9, 1.0], [0.06, 1.3], [0.94, 1.28]]) v.push({ t: 'poly', p: sterPoly(x, y, 0.035, 0.015), k: '#FBF1D6' });
+    // de tak met bladeren
+    v.push({ t: 'band', x1: -0.05, y1: 1.52, x2: 1.05, y2: 1.44, d: 0.04, k: '#5A3A22' });
+    v.push({ t: 'band', x1: 0.78, y1: 1.46, x2: 0.95, y2: 1.32, d: 0.02, k: '#5A3A22' });
+    for (const [x, y] of [[0.08, 1.46], [0.18, 1.56], [0.84, 1.36], [0.94, 1.31], [0.86, 1.49]]) v.push({ t: 'ell', cx: x, cy: y, rx: 0.05, ry: 0.03, k: '#2E6B3A' });
+    // de uil: vleugels, lijf, buik met vlekjes, kop met oorpluimen, gezicht, ogen, snavel en pootjes
+    v.push({ t: 'ell', cx: 0.5, cy: 1.16, rx: 0.26, ry: 0.33, k: '#7A4E2D' });
+    for (const z of [-1, 1]) v.push({ t: 'ell', cx: 0.5 + z * 0.2, cy: 1.2, rx: 0.09, ry: 0.24, k: '#5A3A22' });
+    v.push({ t: 'ell', cx: 0.5, cy: 1.25, rx: 0.15, ry: 0.21, k: '#C9A27A' });
+    for (const [x, y] of [[0.45, 1.16], [0.55, 1.16], [0.5, 1.24], [0.44, 1.32], [0.56, 1.32]]) v.push({ t: 'ell', cx: x, cy: y, rx: 0.022, ry: 0.016, k: '#7A4E2D' });
+    for (const z of [-1, 1]) v.push({ t: 'poly', p: [[0.5 + z * 0.2, 0.8], [0.5 + z * 0.24, 0.6], [0.5 + z * 0.1, 0.72]], k: '#5A3A22' });
+    v.push({ t: 'ell', cx: 0.5, cy: 0.84, rx: 0.23, ry: 0.19, k: '#7A4E2D' });
+    for (const z of [-1, 1]) { v.push({ t: 'ell', cx: 0.5 + z * 0.095, cy: 0.86, rx: 0.1, ry: 0.1, k: '#E9D3A8' }); v.push({ t: 'ell', cx: 0.5 + z * 0.095, cy: 0.86, rx: 0.065, ry: 0.065, k: '#F4CF55' }); v.push({ t: 'ell', cx: 0.5 + z * 0.095, cy: 0.865, rx: 0.033, ry: 0.033, k: '#21170F' }); }
+    v.push({ t: 'poly', p: [[0.465, 0.93], [0.535, 0.93], [0.5, 1.01]], k: '#E8961E' });
+    for (const z of [-1, 1]) v.push({ t: 'ell', cx: 0.5 + z * 0.07, cy: 1.48, rx: 0.045, ry: 0.025, k: '#E8961E' });
+    // de plank met boeken onderaan
+    v.push({ t: 'rect', x: 0, y: 1.62, w: 1, h: RH, k: '#5A3A22' });
+    const kl = ['#C0392B', '#2B5EA8', '#23855A', '#E8961E', '#6E4AA0', '#8E2453', '#2B5EA8', '#C0392B', '#23855A', '#E8961E', '#6E4AA0', '#8E2453'];
+    let x = 0.01; kl.forEach((k, i) => { const b = 0.07 + (i % 3) * 0.012; v.push({ t: 'rect', x: x, y: 1.65 + (i % 2) * 0.03, w: b - 0.008, h: RH, k: k }); x += b; });
+    return v;
+  })();
+  // Het wapen van het gilde, voor het meesterraam: een kroon en twee sterren in de roos, gouden stralen op rood, een blauw schild met een gouden ster, een kroon erboven en een lint eronder
+  const TAF_GILDE = (function () {
+    const v = [];
+    v.push({ t: 'rect', x: 0, y: 0, w: 1, h: RH, k: '#8E2453' });
+    // de roos: een gouden kroon in het midden, twee sterren opzij
+    v.push({ t: 'poly', p: [[0.4, 0.27], [0.4, 0.14], [0.44, 0.2], [0.47, 0.1], [0.5, 0.18], [0.53, 0.1], [0.56, 0.2], [0.6, 0.14], [0.6, 0.27]], k: '#E8B940' });
+    v.push({ t: 'ell', cx: 0.5, cy: 0.23, rx: 0.025, ry: 0.025, k: '#C0392B' });
+    for (const x of [0.3, 0.7]) v.push({ t: 'poly', p: sterPoly(x, 0.39, 0.08, 0.035), k: '#E8B940' });
+    // gouden stralen vanuit het schild
+    for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8 + Math.PI / 16, L = Math.sin(a) < 0 ? Math.min(0.9, 0.56 / -Math.sin(a)) : 0.9; v.push({ t: 'band', x1: 0.5, y1: 1.15, x2: 0.5 + Math.cos(a) * L, y2: 1.15 + Math.sin(a) * L, d: 0.035, k: '#C9973F' }); }
+    // de kroon boven het schild
+    v.push({ t: 'poly', p: [[0.34, 0.76], [0.34, 0.6], [0.4, 0.68], [0.45, 0.54], [0.5, 0.66], [0.55, 0.54], [0.6, 0.68], [0.66, 0.6], [0.66, 0.76]], k: '#E8B940' });
+    for (const x of [0.42, 0.5, 0.58]) v.push({ t: 'ell', cx: x, cy: 0.72, rx: 0.022, ry: 0.022, k: x === 0.5 ? '#2B5EA8' : '#C0392B' });
+    // het schild: een gouden rand, blauw erin, met een gouden ster
+    const schild = (d) => [[0.2 + d, 0.78 + d], [0.8 - d, 0.78 + d], [0.8 - d, 1.12], [0.75 - d * 0.8, 1.32], [0.63 - d * 0.5, 1.49 - d * 0.6], [0.5, 1.6 - d * 1.4], [0.37 + d * 0.5, 1.49 - d * 0.6], [0.25 + d * 0.8, 1.32], [0.2 + d, 1.12]];
+    v.push({ t: 'poly', p: schild(0), k: '#E8B940' }); v.push({ t: 'poly', p: schild(0.04), k: '#2B5EA8' });
+    v.push({ t: 'poly', p: sterPoly(0.5, 1.13, 0.17, 0.075), k: '#F4CF55' });
+    // het lint onder het schild
+    v.push({ t: 'poly', p: [[0.04, 1.62], [0.14, 1.66], [0.14, 1.76], [0.04, 1.8], [0.08, 1.71]], k: '#7A1D3F' }); v.push({ t: 'poly', p: [[0.96, 1.62], [0.86, 1.66], [0.86, 1.76], [0.96, 1.8], [0.92, 1.71]], k: '#7A1D3F' });
+    v.push({ t: 'band', x1: 0.14, y1: 1.71, x2: 0.86, y2: 1.71, d: 0.065, k: '#E8B940' }); v.push({ t: 'band', x1: 0.14, y1: 1.71, x2: 0.86, y2: 1.71, d: 0.045, k: '#C0392B' });
+    return v;
+  })();
   function binnen(f, x, y) {
     switch (f.t) {
       case 'rect': if (f.in === 'zijkant' && !(((x - 0.5) / 0.43) ** 2 <= 1)) return false; return x >= f.x && x <= f.x + f.w && y >= f.y && y <= f.y + f.h;
@@ -3865,6 +4038,18 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GM;
         voor: ['Er zat vanochtend een vlinder op de vensterbank, en even later stond <b>kruidenvrouw Hilde Zwaluwstaart</b> in de deur. Ze wil een raam voor de kapel bij haar kruidentuin: een grote vlinder boven de bloemen.', 'Een vlinder is links precies zoals rechts. Daarom staan er nu <b>vlinders</b> in het glas:'],
         regels: [['vlinder', 'Het vlak met een vlinder kun je dubbelvouwen, langs een rechte lijn van boven naar beneden of van links naar rechts. Dan vallen de twee helften precies op elkaar.']],
         na: ['Waar de vouw komt, zegt de vlinder niet: dat zoek je zelf uit. De vouw kan midden door een rij vakjes lopen, of precies tussen twee rijen in.'] } },
+    { nr: 12, pre: 'g12', kort: 'de uil', bon: BON12, tips: TIPS12, klaar: KLAAR12, taf: TAF_UIL, regels: ['ster', 'getal', 'lood', 'kraal', 'kader', 'vorm', 'teken', 'draai', 'even', 'buur', 'kruis', 'pijl', 'vlinder', 'oog'], raam: 'Het raam met de uil, voor de bibliotheek',
+      onder: 'Veeg vanaf een ster om glas te leggen, of langs een lijntje om lood te trekken. Een oog zegt hoeveel vakjes van zijn vlak het recht omhoog, omlaag en opzij ziet. Weet je een vlak zeker? Zet het vast.',
+      brief: { kop: 'Een brief bij maanlicht', groet: 'Met wakkere ogen,',
+        voor: ['Er tikte vannacht een uil tegen het raam, met een briefje aan zijn poot. Het kwam van <b>bibliothecaris Barend Nachtwaker</b> van de abdij. Hij wil een raam voor de leeszaal: een uil bij maanlicht, die over de boeken waakt.', 'Een uil kijkt recht voor zich uit, en mist niets. Daarom staan er nu <b>ogen</b> in het glas:'],
+        regels: [['oog', 'Een oog met een getal. Kijk vanuit het oog recht omhoog, omlaag, naar links en naar rechts. Samen zie je precies zoveel andere vakjes van het eigen vlak. Je kijkt tot je bij een ander vlak, een gat of de rand van het raam komt.']],
+        na: ['Het vakje van het oog zelf telt niet mee. En een oog kijkt niet om een hoekje: vakjes van het vlak die schuin of achter een bocht liggen, ziet het niet.'] } },
+    { nr: 13, pre: 'g13', kort: 'het meesterraam', meester: true, bon: BON13, tips: TIPS13, klaar: KLAAR13, taf: TAF_GILDE, regels: ['ster', 'getal', 'lood', 'kraal', 'kader', 'vorm', 'teken', 'draai', 'even', 'buur', 'kruis', 'pijl', 'vlinder', 'oog'], raam: 'Het meesterraam, met het wapen van het gilde',
+      onder: 'Veeg vanaf een ster om glas te leggen, of langs een lijntje om lood te trekken. In elk ruitje staan drie of vier regels door elkaar. Weet je een vlak zeker? Zet het vast.',
+      brief: { kop: 'Een brief van het gilde', groet: 'Met trots,',
+        voor: ['Vanochtend kwam er een bode van <b>het Gilde van de Glazeniers</b>, met een brief en een rood lakzegel. Het gilde heeft gehoord wat je allemaal gemaakt hebt, en het wil je laten proberen: <b>het meesterraam</b>, met het wapen van het gilde.', 'Er komt geen nieuwe regel meer bij: je kent ze nu allemaal. In elk ruitje staan er drie of vier door elkaar, op grote en vreemde borden. Kijk dus eerst goed welke regels er in een ruitje staan.'],
+        regels: [],
+        na: ['Is het raam af, dan hangt het in de gildezaal, en mag je jezelf <b>meester glazenier</b> noemen. Ik heb er alle vertrouwen in.'] } },
   ].filter((h, k) => PUZZELS[k] && PUZZELS[k].length);
   HOOFDSTUK.forEach(h => { h.ruitjes = (PUZZELS[h.nr - 1] || []).map((t, i) => ({ id: h.pre + '-' + String(i + 1).padStart(2, '0'), nr: i + 1, t: t, roos: i >= 12 })); });
   function raamKlaar(k) { const h = HOOFDSTUK[k]; return !!h && h.ruitjes.length >= 12 && h.ruitjes.slice(0, 12).every(r => opslag.op[r.id]); }
@@ -4077,6 +4262,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GM;
         else if (lood.has(e)) t += ', ' + kant + ' lood';
         else if (P.kraalSet.has(e)) { const v = con.rand.get(e); t += ', ' + kant + ' een kraaltje' + (v === 'goed' ? ' dat klopt' : v === 'fout' ? ' dat niet klopt' : ''); }
       }
+      if (P.oogVan && P.oogVan.has(c)) { const v = con.sym.get(c); t += ', een oog met ' + P.oogVan.get(c) + (v === 'goed' ? ' dat klopt' : v === 'fout' ? ' dat niet klopt' : ''); }
       if (P.vlinderSet && P.vlinderSet.has(c)) { const v = con.sym.get(c); t += ', een vlinder' + (v === 'goed' ? ' die klopt' : v === 'fout' ? ' die niet klopt' : ''); }
       if (P.pijlVan && P.pijlVan.has(c)) { const pv = P.pijlVan.get(c), v = con.sym.get(c); t += ', een pijl naar ' + ({ u: 'boven', r: 'rechts', d: 'onder', l: 'links' })[pv[1]] + ' met ' + pv[2] + (v === 'goed' ? ' die klopt' : v === 'fout' ? ' die niet klopt' : ''); }
       if (P.buurVan && P.buurVan.has(c)) { const v = con.sym.get(c); t += ', een zeshoekje met ' + P.buurVan.get(c) + (v === 'goed' ? ' dat klopt' : v === 'fout' ? ' dat niet klopt' : ''); }
@@ -4446,7 +4632,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GM;
     const html = '<h2 id="dlg-titel">' + (raamAf ? 'Het raam is af!' : 'Ruitje ' + (i + 1) + ' is klaar!') + '</h2>' +
       '<div class="cijfers"><span><b>' + Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0') + '</b>tijd</span><span><b>' + hints + '</b>' + (hints === 1 ? 'hint' : 'hints') + '</span>' + (o && (o[0] !== t || o[1] !== hints) ? '<span><b>' + Math.floor(o[0] / 60) + ':' + String(o[0] % 60).padStart(2, '0') + '</b>beste</span>' : '') + '</div>' +
       '<div class="klaar-raam"><canvas id="raam-klein" width="260" height="477" aria-label="Het raam met het nieuwe ruitje"></canvas></div>' +
-      (raamAf ? '<p style="text-align:center"><span class="stempel">GELEVERD · DE ZON SCHIJNT ERDOOR</span></p><p class="papier" style="padding:.6rem .8rem;transform:rotate(-.6deg);margin:.6rem 0">' + BON.geleverd + '</p><p class="klein" style="text-align:center">' + (HOOFDSTUK[HOOFDSTUK.indexOf(H) + 1] ? 'Er ligt een nieuwe bestelling klaar: Bestelling ' + HOOFDSTUK[HOOFDSTUK.indexOf(H) + 1].bon.rom + ', van ' + HOOFDSTUK[HOOFDSTUK.indexOf(H) + 1].bon.klant.replace(/^De /, 'de ') + '. De roos bovenin mag nog.' : 'De volgende bestelling ligt klaar na de proef. De roos bovenin mag nog.') + '</p>'
+      (raamAf ? '<p style="text-align:center"><span class="stempel">' + (H.meester ? 'GELEVERD · MEESTER GLAZENIER' : 'GELEVERD · DE ZON SCHIJNT ERDOOR') + '</span></p><p class="papier" style="padding:.6rem .8rem;transform:rotate(-.6deg);margin:.6rem 0">' + BON.geleverd + '</p><p class="klein" style="text-align:center">' + (HOOFDSTUK[HOOFDSTUK.indexOf(H) + 1] ? 'Er ligt een nieuwe bestelling klaar: Bestelling ' + HOOFDSTUK[HOOFDSTUK.indexOf(H) + 1].bon.rom + ', van ' + HOOFDSTUK[HOOFDSTUK.indexOf(H) + 1].bon.klant.replace(/^(De|Het) /, m => m.toLowerCase()) + '. De roos bovenin mag nog.' : H.meester ? 'Je bent nu meester glazenier. Alle bestellingen zijn geleverd, en het licht valt door elk raam in de stad. De roos bovenin mag nog.' : 'De volgende bestelling ligt klaar na de proef. De roos bovenin mag nog.') + '</p>'
         : '<div class="ludozegt">' + gezicht() + '<span class="hand">“' + LUDO_KLAAR[i % LUDO_KLAAR.length] + '”</span></div><p class="klein" style="text-align:center">Het ruitje gaat naar zijn plek in het raam.</p>') +
       '<div class="dlg-knoppen">' + (raamAf && HOOFDSTUK[HOOFDSTUK.indexOf(H) + 1] ? '<button class="knop hoofd" id="d-nieuw" type="button">Naar bestelling ' + HOOFDSTUK[HOOFDSTUK.indexOf(H) + 1].bon.rom + '</button>' : volgende >= 0 ? '<button class="knop hoofd" id="d-volg" type="button">Volgende ruitje</button>' : '') + '<button class="knop" id="d-raam" type="button">Naar de bestelling</button><button class="knop" id="d-blijf" type="button">Bekijk je glas</button></div>';
     dialoog(html);

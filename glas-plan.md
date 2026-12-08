@@ -40,6 +40,15 @@ Ruben: "Maak hoofdstuk 2 maar en haal het draakje rechts weg."
 - In de proef heeft hoofdstuk 2 net als hoofdstuk 1 **15 puzzels** (12 in het raam, 3 in de roos): eerst twee met alleen lood of alleen kraaltjes, dan drie met allebei, en vanaf de zesde met getallen erbij, steeds lastiger. Hoofdstuk 2 gaat open als het raam van de vlaai af is. Bovenaan het overzicht kies je de bestelling.
 - Over lood met spijkertjes kun je geen glas vegen; een kraaltje gloeit goud als het klopt en wordt rood als er twee sterren aan weerskanten liggen.
 
+### Vijfde ronde: hoofdstuk 3 tot en met 5, en op weg naar 50 (8 december 2026)
+
+Ruben: "Ja, zet hoofdstuk 2 maar voor me open. Begin ook maar aan de volgende 50 hoofdstukken."
+
+- **Alles open**: met de link `rommelglas.html#alles-open` staan op dat apparaat alle bestellingen open.
+- **Hoofdstuk 3, het kadertje** (de arend, voor de Orde van de Zilveren Arend), **4, de vorm** (de toren aan de gracht, voor havenmeester Ida Kielhout) en **5, de tekens** (de schatkist, voor muntmeester Floris Schelling), elk met 15 puzzels, een brief van Ludo en een eigen raam.
+- Alleen kadertjes, figuurtjes of tekens zijn op een groter bord te weinig om de puzzel vast te leggen; daarom staat er bij ruitje 3 tot en met 5 van die hoofdstukken een getal op een paar sterren (zoals bij de eerste puzzels van hoofdstuk 1).
+- **Voorstel voor 50 hoofdstukken**: dit plan heeft 12 regels en het meesterraam (hoofdstuk 13). Daarna komen er geen nieuwe regels meer bij (anders wordt het te veel om te onthouden), maar wel nieuwe bestellingen: elk hoofdstuk een klant uit dezelfde wereld (de bakkersgilde, de bibliotheek van de burcht, de sterrenwacht, het theater, de kermis, de tuinman van de koning, ...), een eigen raam en een eigen mengsel van twee tot vier regels, op steeds grotere en vreemdere borden. Zo zijn het er samen 52 (de 2 die er al waren en 50 nieuwe).
+
 Een dagelijkse puzzel, net zo snel en verslavend als Rommelkroon. Je verdeelt een raam in vlakken van gekleurd glas. Tussen twee vlakken loopt een looddraad. Kleine symbolen in het raam zeggen hoe de vlakken eruit moeten zien. Een puzzel duurt een paar minuten, met een aha-moment, en je tikt en veegt op het bord.
 
 Van *The Artisan of Glimmith* (Lunarch Studios) nemen we alleen het idee over: een raster verdelen in vlakken, volgens regels. Alles is eigen werk: de naam, de regels, de symbolen, de puzzels, de ramen, de taferelen, de geluiden en de teksten. Ik heb dat spel niet bekeken en ga dat ook niet doen.

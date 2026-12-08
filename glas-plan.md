@@ -31,6 +31,15 @@ Ruben: "Ik vind Meester Ludo en dat handschrift echt goed. Kunnen we de kat wegh
 - De werkbon heet nu **bestelling** (met Romeinse cijfers), je bent Ludo's **leerling**, en de werkplaats staat in de oude toren bij de Rommelpoort. Goed glas houdt een beetje van het licht vast.
 - Voor de volgende hoofdstukken: elke bestelling komt van iemand uit die wereld (de koning voor de kroon, de ridders voor de arend, enzovoort).
 
+### Vierde ronde: hoofdstuk 2 (8 december 2026)
+
+Ruben: "Maak hoofdstuk 2 maar en haal het draakje rechts weg."
+
+- Het draakje bij het vuur is weg, ook uit de brief en de zinnen van Ludo.
+- **Hoofdstuk 2, de kroon**: de regel lood en kraaltje, zoals in dit plan (over lood met twee spijkertjes loopt geen vlak door, over een glazen kraaltje juist wel). Bestelling II komt van Koning Olbrecht de Milde: een raam met een gouden kroon, boven zijn troon. De hofsmid heeft het lood en de kraaltjes er al in gezet.
+- In de proef heeft hoofdstuk 2 net als hoofdstuk 1 **15 puzzels** (12 in het raam, 3 in de roos): eerst twee met alleen lood of alleen kraaltjes, dan drie met allebei, en vanaf de zesde met getallen erbij, steeds lastiger. Hoofdstuk 2 gaat open als het raam van de vlaai af is. Bovenaan het overzicht kies je de bestelling.
+- Over lood met spijkertjes kun je geen glas vegen; een kraaltje gloeit goud als het klopt en wordt rood als er twee sterren aan weerskanten liggen.
+
 Een dagelijkse puzzel, net zo snel en verslavend als Rommelkroon. Je verdeelt een raam in vlakken van gekleurd glas. Tussen twee vlakken loopt een looddraad. Kleine symbolen in het raam zeggen hoe de vlakken eruit moeten zien. Een puzzel duurt een paar minuten, met een aha-moment, en je tikt en veegt op het bord.
 
 Van *The Artisan of Glimmith* (Lunarch Studios) nemen we alleen het idee over: een raster verdelen in vlakken, volgens regels. Alles is eigen werk: de naam, de regels, de symbolen, de puzzels, de ramen, de taferelen, de geluiden en de teksten. Ik heb dat spel niet bekeken en ga dat ook niet doen.

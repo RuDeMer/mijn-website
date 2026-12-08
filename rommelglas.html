@@ -1746,14 +1746,15 @@ const GM = (function () {
   //   tekens:    spaties ertussen; s12 = een ster in vakje 12, g12:4 = het getal 4 in vakje 12,
   //              l25 = een looddraad met spijkertjes op rand 25, k25 = een glazen kraaltje op rand 25 (zie rand()),
   //              r12 = een kadertje in vakje 12 (het vlak is een rechthoek), v12:111/010 = een vorm in vakje 12 (rijen met /, 1 is een blokje),
-  //              t12:2 = een teken in vakje 12 (0 zon, 1 maan, 2 blad, 3 druppel)
+  //              t12:2 = een teken in vakje 12 (0 zon, 1 maan, 2 blad, 3 druppel),
+  //              d5,8 = een draaipunt, in dubbele coördinaten (rij, kolom): oneven is het midden van een vakje, even een rand of een hoekje
   //   oplossing: per vakje het nummer van de ster (0-9, a-z), een punt bij een gat
   function lees(tekst) {
     const d = String(tekst).split('|');
     const m = d[0].split('.'), w = +m[0], h = +m[1], N = w * h;
     const gat = new Uint8Array(N);
     if (d[1]) for (const x of d[1].split(',')) gat[+x] = 1;
-    const ster = [], sterVan = new Int32Array(N).fill(-1), getal = new Int32Array(N), getallen = [], lood = [], kraal = [], kader = [], vorm = [], tekens = [];
+    const ster = [], sterVan = new Int32Array(N).fill(-1), getal = new Int32Array(N), getallen = [], lood = [], kraal = [], kader = [], vorm = [], tekens = [], draai = [];
     for (const t of (d[2] || '').split(' ')) {
       if (!t) continue;
       if (t[0] === 's') { const c = +t.slice(1); sterVan[c] = ster.length; ster.push(c); }
@@ -1763,10 +1764,11 @@ const GM = (function () {
       else if (t[0] === 'r') kader.push(+t.slice(1));
       else if (t[0] === 'v') { const k = t.slice(1).split(':'); vorm.push([+k[0], k[1]]); }
       else if (t[0] === 't') { const k = t.slice(1).split(':'); tekens.push([+k[0], +k[1]]); }
+      else if (t[0] === 'd') { const k = t.slice(1).split(','); draai.push([+k[0], +k[1]]); }
     }
     const opl = new Int32Array(N).fill(-1);
     if (d[3]) for (let c = 0; c < N; c++) { const ch = d[3][c]; opl[c] = ch === '.' ? -1 : B36.indexOf(ch); }
-    return maak({ w, h, gat, ster, getal, getallen, opl, sterVan, lood, kraal, kader, vorm, tekens, tekst: String(tekst) });
+    return maak({ w, h, gat, ster, getal, getallen, opl, sterVan, lood, kraal, kader, vorm, tekens, draai, tekst: String(tekst) });
   }
   function maak(P) {
     const w = P.w, h = P.h, N = w * h; P.N = N; P.S = P.ster.length;
@@ -1800,13 +1802,16 @@ const GM = (function () {
     for (const v of P.tekens) { if (eerste[v[1]] == null) eerste[v[1]] = v[0]; else P.tekenZelfde.push([eerste[v[1]], v[0]]); }
     const reps = Object.keys(eerste).map(function (k) { return eerste[k]; });
     for (let i = 0; i < reps.length; i++) for (let j = i + 1; j < reps.length; j++) P.tekenAnders.push([reps[i], reps[j]]);
+    // draaipunten: welke vakjes raken het punt (die horen samen bij één vlak)
+    P.draai = (P.draai || []).filter(function (d) { return d[0] >= 1 && d[1] >= 1 && d[0] <= 2 * h - 1 && d[1] <= 2 * w - 1 && draaiVakjes(P, d).every(function (c) { return !P.gat[c]; }); });
+    P.draaiVak = P.draai.map(function (d) { return draaiVakjes(P, d); });
     return P;
   }
   function schrijf(P, opl) {
     const gaten = []; for (let c = 0; c < P.N; c++) if (P.gat[c]) gaten.push(c);
     const t = []; P.ster.forEach(function (c) { t.push('s' + c); }); for (const g of P.getallen) t.push('g' + g[0] + ':' + g[1]);
     for (const e of P.lood) t.push('l' + e); for (const e of P.kraal) t.push('k' + e);
-    for (const c of P.kader) t.push('r' + c); for (const v of P.vorm) t.push('v' + v[0] + ':' + v[1]); for (const v of P.tekens) t.push('t' + v[0] + ':' + v[1]);
+    for (const c of P.kader) t.push('r' + c); for (const v of P.vorm) t.push('v' + v[0] + ':' + v[1]); for (const v of P.tekens) t.push('t' + v[0] + ':' + v[1]); for (const d of P.draai) t.push('d' + d[0] + ',' + d[1]);
     let o = ''; const O = opl || P.opl; for (let c = 0; c < P.N; c++) o += P.gat[c] ? '.' : B36[O[c]];
     return P.w + '.' + P.h + '|' + gaten.join(',') + '|' + t.join(' ') + '|' + o;
   }
@@ -1834,6 +1839,10 @@ const GM = (function () {
   // de vorm van een stel vakjes, als tekst (om te vergelijken met een figuurtje)
   function vormVan(P, cellen) { return vormTekst(cellen.map(function (c) { return [(c / P.w) | 0, c % P.w]; })); }
   function isRechthoek(P, cellen) { let r0 = 1e9, r1 = -1, c0 = 1e9, c1 = -1; for (const c of cellen) { const r = (c / P.w) | 0, k = c % P.w; if (r < r0) r0 = r; if (r > r1) r1 = r; if (k < c0) c0 = k; if (k > c1) c1 = k; } return (r1 - r0 + 1) * (c1 - c0 + 1) === cellen.length; }
+
+  // ---- draaipunten: d = [R, K] in dubbele coördinaten; een halve slag om het punt brengt vakje (r, k) naar (R-1-r, K-1-k)
+  function draaiVakjes(P, d) { const R = d[0], K = d[1], rs = R % 2 ? [(R - 1) / 2] : [R / 2 - 1, R / 2], ks = K % 2 ? [(K - 1) / 2] : [K / 2 - 1, K / 2], uit = []; for (const r of rs) for (const k of ks) uit.push(r * P.w + k); return uit; }
+  function draaiBeeld(P, d, c) { const r = d[0] - 1 - ((c / P.w) | 0), k = d[1] - 1 - (c % P.w); if (r < 0 || k < 0 || r >= P.h || k >= P.w) return -1; const x = r * P.w + k; return P.gat[x] ? -1 : x; }
 
   // ---- de stukken glas van een speler
   // cel[c] = 0 (leeg, helder glas) of het nummer van een stuk; ster s heeft altijd stuk s + 1.
@@ -1903,7 +1912,8 @@ const GM = (function () {
     const stukVan = function (c) { const id = cel[c]; return id ? st.get(id) : null; };
     for (const c of P.kader) { const s = stukVan(c); let v = null;
       if (s) { let r0 = 1e9, r1 = -1, c0 = 1e9, c1 = -1; for (const x of s.cellen) { const r = (x / P.w) | 0, k = x % P.w; if (r < r0) r0 = r; if (r > r1) r1 = r; if (k < c0) c0 = k; if (k > c1) c1 = k; }
-        let kan = true; for (let r = r0; r <= r1 && kan; r++) for (let k = c0; k <= c1; k++) { const x = r * P.w + k; if (P.gat[x] || (P.sterVan[x] >= 0 && cel[x] !== s.id)) { kan = false; break; } }
+        // een stukje glas zonder ster mag nog bij één ster binnen zijn rechthoek horen, niet bij twee
+        let kan = true, andere = -1; for (let r = r0; r <= r1 && kan; r++) for (let k = c0; k <= c1; k++) { const x = r * P.w + k; if (P.gat[x]) { kan = false; break; } if (P.sterVan[x] >= 0 && cel[x] !== s.id) { if (s.ster >= 0 || (andere >= 0 && andere !== P.sterVan[x])) { kan = false; break; } andere = P.sterVan[x]; } }
         if (!kan) v = 'fout'; else if (s.dicht) v = (s.ster >= 0 && isRechthoek(P, s.cellen)) ? 'goed' : 'fout'; }
       sym.set(c, v); if (v !== 'goed') allesGoed = false; }
     for (const vv of P.vorm) { const c = vv[0], info = vormInfo(vv[1]), s = stukVan(c); let v = null;
@@ -1915,7 +1925,21 @@ const GM = (function () {
         for (const u of P.tekens) { const su = stukVan(u[0]); if (u[1] !== tv[1] && su === s) anders = true; if (u[1] === tv[1] && su !== s) { allesHier = false; if (su && su.ster >= 0 && s.ster >= 0) anders = true; } }
         if (anders) v = 'fout'; else if (s.dicht && s.ster >= 0 && allesHier) v = 'goed'; }
       sym.set(c, v); if (v !== 'goed') allesGoed = false; }
-    return { stukken: st, getal: getal, ster: ster, rand: randSt, sym: sym, losFout: losFout, vol: vol, klaar: allesGoed && losFout.length === 0 };
+    // draaipunten: per punt null, 'goed' of 'fout'
+    const draaiSt = new Map();
+    P.draai.forEach(function (d, i) {
+      const T = P.draaiVak[i], ids = new Set(T.map(function (c) { return cel[c]; })); let v = null;
+      const sterStukken = Array.from(ids).filter(function (id) { return id && id <= P.S; });
+      if (sterStukken.length > 1) v = 'fout';
+      else if (ids.size === 1 && cel[T[0]]) {
+        // gedraaid mag een stukje glas zonder ster nog op één ster uitkomen (daar hoort het dan bij), niet op twee
+        const s = st.get(cel[T[0]]); let past = true, kan = true, andere = 0;
+        for (const c of s.cellen) { const x = draaiBeeld(P, d, c); if (x < 0) { kan = false; break; } if (cel[x] !== s.id) { past = false; if (cel[x] && cel[x] <= P.S) { if (s.ster >= 0 || (andere && andere !== cel[x])) { kan = false; break; } andere = cel[x]; } } }
+        if (!kan) v = 'fout'; else if (s.dicht && s.ster >= 0) v = past ? 'goed' : 'fout';
+      }
+      draaiSt.set(i, v); if (v !== 'goed') allesGoed = false;
+    });
+    return { stukken: st, getal: getal, ster: ster, rand: randSt, sym: sym, draai: draaiSt, losFout: losFout, vol: vol, klaar: allesGoed && losFout.length === 0 };
   }
 
   // ---- het redeneren (de logische oplosser): domeinen per vakje, en families van redeneringen
@@ -2047,6 +2071,32 @@ const GM = (function () {
     }
     return true;
   }
+  // 1d. draaipunten: het vlak ziet er na een halve slag om het punt precies hetzelfde uit
+  FAM.draai = function (X) {
+    const P = X.P, D = X.D;
+    for (let i = 0; i < P.draai.length; i++) {
+      const d = P.draai[i], T = P.draaiVak[i];
+      // de vakjes om het punt horen bij hetzelfde vlak
+      let m = P.alle; for (const c of T) m &= D[c];
+      for (const c of T) if (D[c] !== m && !weg(X, c, ~m, { regel: 'draai', tekst: 'Het draaipunt ligt midden in één vlak: de vakjes eromheen horen bij dezelfde ster.', licht: T.slice() })) return false;
+      // bij welke ster kan het punt horen? Alles wat zeker van die ster is, moet gedraaid ook bij die ster kunnen
+      let dd = m;
+      if (dd & (dd - 1)) {
+        while (dd) { const s = laag(dd); dd &= dd - 1; const b = 1 << s; let kan = true;
+          for (const c of P.cellen) if (D[c] === b) { const x = draaiBeeld(P, d, c); if (x < 0 || !(D[x] & b)) { kan = false; break; } }
+          if (!kan) for (const c of T) if (!weg(X, c, b, { regel: 'draai', tekst: 'Dit draaipunt kan niet bij die ster horen: draai je zijn vlak een halve slag, dan klopt het niet meer.', licht: T.concat([P.ster[s]]), ster: s })) return false; }
+        continue;
+      }
+      if (!dd) return false;
+      const s = laag(dd), b = 1 << s;
+      for (const c of P.cellen) {
+        if (!(D[c] & b)) continue; const x = draaiBeeld(P, d, c);
+        if (x < 0 || !(D[x] & b)) { if (!weg(X, c, b, { regel: 'draai', tekst: 'Het vlak draait om het draaipunt: gedraaid komt dit vakje op een plek die niet bij het vlak kan, dus hoort het er niet bij.', licht: x < 0 ? [c] : [c, x], ster: s })) return false; }
+        else if (D[c] === b && D[x] !== b) { if (!vast(X, x, s, { regel: 'draai', tekst: 'Het vlak draait om het draaipunt: dit vakje ligt precies tegenover een vakje dat er al bij hoort.', licht: [c, x], ster: s })) return false; }
+      }
+    }
+    return true;
+  };
   FAM.kader = function (X) { return X.P.kader.length ? famPlaats(X, 'kader') : true; };
   FAM.vorm = function (X) { return X.P.vorm.length ? famPlaats(X, 'vorm') : true; };
   // 2. een vlak met een getal dat vol is: er kan niets meer bij
@@ -2199,7 +2249,7 @@ const GM = (function () {
     return { aantal: aantal, ergens: ergens, overal: ov };
   }
 
-  const VOLGORDE = ['lood', 'teken', 'vol', 'bereik', 'tever', 'eigenaar', 'kader', 'vorm', 'doorgang', 'vormen'];
+  const VOLGORDE = ['lood', 'teken', 'draai', 'vol', 'bereik', 'tever', 'eigenaar', 'kader', 'vorm', 'doorgang', 'vormen'];
   const NIET_LEEG = function (X) { for (const c of X.P.cellen) if (!X.D[c]) return false; return true; };
   // alles herhalen tot er niets meer verandert
   function propageer(X) {
@@ -2328,7 +2378,7 @@ const GM = (function () {
   }
 
   return { lees: lees, maak: maak, schrijf: schrijf, rand: rand, randCellen: randCellen, normaal: normaal, stukken: stukken, controle: controle,
-    vormInfo: vormInfo, vormVan: vormVan, isRechthoek: isRechthoek, muur: muur, begin: begin, propageer: propageer, logisch: logisch, tel: tel, hint: hint, denk: denk, opgelost: opgelost, buurGraaf: buurGraaf, popc: popc, laag: laag, FAM: FAM, VOLGORDE: VOLGORDE, B36: B36 };
+    draaiVakjes: draaiVakjes, draaiBeeld: draaiBeeld, vormInfo: vormInfo, vormVan: vormVan, isRechthoek: isRechthoek, muur: muur, begin: begin, propageer: propageer, logisch: logisch, tel: tel, hint: hint, denk: denk, opgelost: opgelost, buurGraaf: buurGraaf, popc: popc, laag: laag, FAM: FAM, VOLGORDE: VOLGORDE, B36: B36 };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = GM;
 // ==== MOTOR eind
@@ -2421,7 +2471,23 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GM;
      "7.7||s7 s4 s29 s11 s25 s34 s30 s38 s40 s41 g5:8 g35:9 l2 l83 v18:1/1 v26:0001/1101/1111/0001 v32:111/001/001 t9:0 t14:0 t22:0 t28:0 t37:1 t42:1|0011111022134122443412244445226664527776897777688",
      "7.7|0,1,5,6,7,13,35,41,42,43,47,48|s2 s4 s15 s26 s14 s33 s37 s38 g2:8 g37:4 l7 l56 v27:110/111/111 v39:111/110/100 t9:2 t16:2 t22:1 t23:2 t30:1 t31:2|..011...20033.420033342003334220555.66755...665..",
      "8.7||s1 s3 s4 s9 s14 s17 s18 s28 s39 s34 s50 s54 g1:4 g3:4 g13:6 g54:9 l22 l25 k45 k53 v15:11 v29:0001/1111/0110 v33:01/11/11/11/11 v42:01/11/10 t8:3 t16:3 t44:2 t45:2 t47:2|00112222031122440566667855977778559a778855aabbbb55abbbbb",
-     "8.8||s1 s3 s15 s32 s21 s28 s30 s45 s50 s55 s48 s60 s63 g3:6 g45:9 g50:9 g55:2 l102 k97 r35 v8:11/11/11 v14:1111/0011 v19:0011/1110/1110 v20:1111/0101 v59:111 t5:1 t6:1 t37:3 t44:3 t54:3|001122220011112200334444333554643335577788887779a8887779a88bbbcc"]];
+     "8.8||s1 s3 s15 s32 s21 s28 s30 s45 s50 s55 s48 s60 s63 g3:6 g45:9 g50:9 g55:2 l102 k97 r35 v8:11/11/11 v14:1111/0011 v19:0011/1110/1110 v20:1111/0101 v59:111 t5:1 t6:1 t37:3 t44:3 t54:3|001122220011112200334444333554643335577788887779a8887779a88bbbcc"],
+    // hoofdstuk 6: het draaipunt
+    ["4.4||s6 s7 s10 s13 s15 d2,3 d5,4 d7,2|0001000122223344",
+     "4.4||s8 s5 s11 s3 s10 s13 d3,1 d3,6 d6,5|0123012204425544",
+     "5.4||s5 s1 s4 s12 s19 d2,5 d3,9 d6,6|01112011120033200334",
+     "5.5||s0 s4 s6 s15 s18 s13 s24 s19 d2,1 d1,6 d6,1 d6,5 d5,8|0111102222344553644766666",
+     "5.5||s5 s4 s9 s11 s14 s15 s24 d1,8 d3,6 d5,5 d7,5|0001102222033345555566666",
+     "5.5||s12 s7 s13 s9 s15 g3:7 g11:5 g17:4 d2,4 d5,9|0112301123000234442342223",
+     "6.5||s18 s1 s14 s17 s20 s25 s29 g4:7 g7:7 g20:1 g23:8 g24:6 d1,5 d9,5 d9,10|011123022223022333004333055566",
+     "6.6|14,15,20,21|s2 s25 s8 s9 s30 s35 s32 g4:7 g6:8 g7:8 g17:8 d9,1 d9,11 d11,6|00000011233011..3341..35411335416635",
+     "6.6||s18 s13 s3 s17 s22 s35 s27 s32 g1:7 g9:5 g15:7 d5,1 d3,10 d9,9 d9,11 d9,5|012233012233012133011145066645777745",
+     "7.6||s21 s16 s10 s6 s27 s37 s39 g21:5 l11 l27 l64 k55 v1:100/100/111/111 d5,1 d4,11 d11,8|012222301222330111334011134405555445556644",
+     "7.7|0,1,5,6,7,13|s3 s16 s31 s20 s27 s30 s42 s47 s41 s43 g4:6 g17:9 l36 l38 k48 v15:010/111/111/100 v18:1100/0110/0110/0111 d12,1 d12,10 d12,13 d13,5|..000...12200.11122031112244155222465557786999778",
+     "7.7||s4 s11 s13 s7 s32 s21 s42 s25 s48 g41:9 g42:8 l50 l78 k35 d1,5 d5,13 d3,2 d7,7 d7,2 d13,10|0000012334411255441125564712556441266644116668888",
+     "7.7|0,1,5,6,7,13,35,41,42,43,47,48|s8 s17 s26 s14 s20 s37 s33 s39 s46 g26:8 g31:9 l48 k33 k61 v22:111/111/100 d3,7 d6,13 d11,10|..012...00122.333122433352243555266.55577...558..",
+     "8.7||s0 s5 s20 s14 s30 s25 s43 s27 s54 s40 s48 g22:8 g44:9 g45:7 k16 k102 v9:10/11/11/10 v18:1111/1111/0010 v23:11/11/11/01/01 d3,14 d8,7 d10,1 d13,3|011111110022223300222244056728449667884496666884aaa66884",
+     "8.8||s0 s5 s15 s29 s39 s25 s36 s42 s48 s62 g30:7 g42:9 l57 k20 v10:11111/11000/11000 v38:11111/00011 v49:111000/111111 d3,2 d5,11 d7,15 d15,14|0011111200113322001133345555533455666664557776678887777788888899"]];
   // het hoofdstuk dat open ligt (zie kiesHoofdstuk)
   let H = null, RUITJES = [], TIPS = {}, BON = null, LUDO_KLAAR = [], TAFEREEL = [], REGELS = [];
   const TIPS1 = {
@@ -2469,6 +2535,16 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GM;
     10: 'Een raam met een boog: waar geen vakjes zijn, is het raam dicht.',
     12: 'De roos van de schat: de drie moeilijkste puzzels. Ze mogen ook blijven liggen.',
   };
+  const TIPS6 = {
+    0: 'Nieuw: een draaipunt. Draai het vlak een halve slag om het punt: het ziet er precies hetzelfde uit. Elk vakje heeft dus een maatje aan de overkant van het punt.',
+    1: 'Staat het draaipunt midden in een vakje, dan is dat vakje het midden van zijn vlak.',
+    2: 'Een draaipunt op een hoekje: de vier vakjes eromheen horen bij één vlak.',
+    5: 'De getallen doen weer mee.',
+    7: 'In dit raam staat weer een pilaar: daar komt geen glas.',
+    9: 'Nu met alles wat je al kent: getallen, lood, kraaltjes en figuurtjes.',
+    10: 'Een raam met een boog: waar geen vakjes zijn, is het raam dicht.',
+    12: 'De roos van de kaartenkamer: de drie moeilijkste puzzels. Ze mogen ook blijven liggen.',
+  };
   // ---------------------------------------------------------------- het verhaal: het atelier van Meester Ludo
   const GEZICHT = "<svg class=\"gezicht\" viewBox=\"0 0 64 64\" aria-hidden=\"true\"><circle cx=\"32\" cy=\"32\" r=\"30.5\" fill=\"#E9D3A8\" stroke=\"#2A2018\" stroke-width=\"2\"/><clipPath id=\"lg-rond\"><circle cx=\"32\" cy=\"32\" r=\"29.5\"/></clipPath><g clip-path=\"url(#lg-rond)\"><path d=\"M10 66 C12 51 52 51 54 66Z\" fill=\"#6B4A2E\"/><path d=\"M22 66 V55 M42 66 V55\" stroke=\"#4A3220\" stroke-width=\"2\"/><path d=\"M25 52 l7 7 7-7\" fill=\"#EDE6D6\"/><ellipse cx=\"16.5\" cy=\"34\" rx=\"3.8\" ry=\"5\" fill=\"#DFA27E\"/><ellipse cx=\"47.5\" cy=\"34\" rx=\"3.8\" ry=\"5\" fill=\"#DFA27E\"/><ellipse cx=\"32\" cy=\"34\" rx=\"15\" ry=\"16.5\" fill=\"#EDB993\"/><path d=\"M17 35 C17.5 50 25 57 32 57 C39 57 46.5 50 47 35 C44 43 38 45.5 32 45.5 C26 45.5 20 43 17 35Z\" fill=\"#F4F2EC\" stroke=\"#CFC9BD\" stroke-width=\"1\"/><path d=\"M23.5 42.2 C27.5 38.5 30.8 40 32 41 C33.2 40 36.5 38.5 40.5 42.2 C36.5 44.3 34 43.3 32 42.6 C30 43.3 27.5 44.3 23.5 42.2Z\" fill=\"#E9E6DF\" stroke=\"#BDB7AC\" stroke-width=\".8\"/><path d=\"M32 32.5 C30 36 30.2 38.2 32.6 38.6\" fill=\"none\" stroke=\"#B5704F\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><circle cx=\"21.5\" cy=\"38\" r=\"2.6\" fill=\"#E07F6C\" opacity=\".45\"/><circle cx=\"42.5\" cy=\"38\" r=\"2.6\" fill=\"#E07F6C\" opacity=\".45\"/><circle cx=\"25.6\" cy=\"31.6\" r=\"4.8\" fill=\"rgba(255,255,255,.4)\" stroke=\"#2A2018\" stroke-width=\"1.8\"/><circle cx=\"38.4\" cy=\"31.6\" r=\"4.8\" fill=\"rgba(255,255,255,.4)\" stroke=\"#2A2018\" stroke-width=\"1.8\"/><path d=\"M30.4 31.4 h3.2\" stroke=\"#2A2018\" stroke-width=\"1.6\"/><circle cx=\"25.6\" cy=\"32\" r=\"1.3\" fill=\"#2A2018\"/><circle cx=\"38.4\" cy=\"32\" r=\"1.3\" fill=\"#2A2018\"/><path d=\"M21 26.6 q4.6 -2.6 9 -.4 M34 26.2 q4.4 -2.2 9 .4\" stroke=\"#F4F2EC\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M14.5 24.5 C14.5 11 49.5 11 49.5 24.5 Z\" fill=\"#53704C\"/><path d=\"M12.5 24.6 C22 20.6 42 20.6 51.5 24.6 C48.5 27.8 15.5 27.8 12.5 24.6Z\" fill=\"#3D5638\"/><path d=\"M20 16.5 C26 13.5 38 13.5 44 16.5\" stroke=\"rgba(255,255,255,.22)\" stroke-width=\"1.6\" fill=\"none\"/><circle cx=\"32\" cy=\"12.8\" r=\"1.6\" fill=\"#3D5638\"/></g></svg>";
   let gezNr = 0;
@@ -2487,6 +2563,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GM;
   const BON5 = { rom: 'V', titel: 'Een schat voor de schatkamer', klant: 'Muntmeester Floris Schelling', opdracht: 'Een raam met een open kist vol gouden munten, voor de schatkamer onder de munt.',
     notitie: 'De muntmeester stempelt alles: zon, maan, blad en druppel. Gelijke tekens horen in hetzelfde vlak, verschillende nooit. – L.',
     geleverd: 'Een briefje met een lakzegel in de vorm van een munt: “Als de zon door het raam valt, glinstert de hele schatkamer, en ik tel mijn munten sindsdien twee keer zo graag. Bij deze een schelling voor de moeite, en nog een voor uw leerling.” – Floris Schelling' };
+  const BON6 = { rom: 'VI', titel: 'Een windroos voor de kaartenkamer', klant: 'Kaartenmaker Joris Wijdland', opdracht: 'Een raam met een windroos, voor de kaartenkamer in de noordtoren.',
+    notitie: 'Een kaartenmaker draait zijn kaarten alle kanten op. Waar een draaipunt staat, ziet het vlak er na een halve slag precies hetzelfde uit. – L.',
+    geleverd: 'Een opgerold briefje met een lintje: “Het raam zit in de noordtoren. Als de zon erdoor schijnt, ligt er een windroos van licht op mijn tekentafel, en sindsdien teken ik geen enkele kaart meer scheef. Ik stuur u een kaart van het hele rijk, met uw werkplaats erop.” – Joris Wijdland' };
+  const KLAAR6 = ['Draai het om, en het klopt nog steeds.', 'Noord tegenover zuid, precies zoals het hoort.', 'De windroos wijst de goede kant op.', 'Een halve slag, en geen vakje verschoven.', 'Daar kan een schipper op varen.', 'Zo recht als een kompasnaald.', 'De kaartenmaker gaat dit in zijn atlas tekenen.', 'Ondersteboven net zo mooi.', 'Je weet al uit welke hoek de wind waait.', 'Geen kaart in het rijk is zo precies.', 'Het draait als een molen in de wind.', 'Het raam is bijna af. Nog even!', 'Een ruitje van de roos! Daar staat de poolster in.', 'Dit is het lastigste stuk van de hele windroos.', 'De roos is af. Je vindt de weg nu overal.'];
   const KLAAR3 = ['Recht als een lans.', 'Een rechthoek waar een ridder van droomt.', 'De arend slaat zijn vleugels al uit.', 'Strak als een harnas.', 'Geen hoekje te veel.', 'De schildknapen gaan dit poetsen.', 'Zo recht heb ik het zelden gezien.', 'Daar kan het toernooi beginnen.', 'Een raam voor helden.', 'De grootmeester zal knikken.', 'Zelfs het vizier zit recht.', 'Het raam is bijna af. Houd vol!', 'Een ruitje van de roos! Dat is ridderwerk.', 'Dit is het lastigste stuk van de hele arend.', 'De roos is af. Je bent tot ridder van het glas geslagen.'];
   const KLAAR4 = ['Past als een steen in de kade.', 'Gedraaid, gespiegeld, en toch goed.', 'Ik hoor de klok al slaan.', 'Glad als de gracht bij windstil weer.', 'De schippers gaan dit zien.', 'Die vorm zat erin verstopt.', 'Je hebt een oog voor stenen.', 'Daar vaart zo een bootje langs.', 'Zo sluit de kade weer aan.', 'De havenmeester wordt blij.', 'Elke steen op zijn plek.', 'Het raam is bijna af. Nog even!', 'Een ruitje van de roos! Daar slaat de klok op.', 'Dit is het lastigste stuk van de hele toren.', 'De roos is af. De hele haven luidt de klok.'];
   const KLAAR5 = ['Dat glimt als een nieuwe munt.', 'De zon bij de zon, de maan bij de maan.', 'Een schatkamer waard.', 'Geen munt verkeerd geteld.', 'De muntmeester gaat dit stempelen.', 'Blad bij blad, druppel bij druppel.', 'Ik hoor de munten al rinkelen.', 'Je bent zo zuinig met glas als een muntmeester.', 'Dit is goud waard.', 'Zo komt de kist vol.', 'Glas dat meer waard is dan zilver.', 'Het raam is bijna af. Nog even!', 'Een ruitje van de roos! Daar zit een edelsteen in.', 'Dit is het lastigste stuk van de hele schat.', 'De roos is af. Je bent rijker dan de muntmeester.'];
@@ -2494,7 +2574,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GM;
     'Je handen worden al vlugger dan de mijne.', 'Zo hoort glas te liggen.', 'De bakker gaat dit prachtig vinden.', 'Ik schenk zo een beker kruidenthee voor je in.', 'Zelfs de kaarsvlam staat er even stil voor.', 'Vakwerk. Het licht blijft er graag in hangen.', 'Een ruitje van de roos! Die doe ik je niet na.', 'Dit is het moeilijkste stukje van de hele roos.', 'De roos is af. Ik ben trots op je.'];
   const KLAAR2 = ['Strak langs de spijkertjes.', 'Geen kraaltje gemist.', 'De koning zal tevreden zijn.', 'Het licht valt erdoor als door een kroonjuweel.', 'De hofsmid zou er jaloers op zijn.', 'Zo kan het naar de burcht.',
     'Je leest het lood al als een boek.', 'Daar kijkt straks de hele troonzaal naar.', 'Glas voor een koning, en het past.', 'Ik hoor de herauten al blazen.', 'Dat is vakwerk voor het hof.', 'Het raam is bijna af. Nog even!', 'Een ruitje van de roos! Daar zit een edelsteen in.', 'Dit is het lastigste stukje van de kroon.', 'De roos is af. Zelfs de koning kan dit niet.'];
-  const REGELNAAM = { ster: 'Ster', getal: 'Getal', lood: 'Lood', kraal: 'Kraaltje', kader: 'Kadertje', vorm: 'Vorm', teken: 'Tekens', denk: 'Vooruitdenken' };
+  const REGELNAAM = { ster: 'Ster', getal: 'Getal', lood: 'Lood', kraal: 'Kraaltje', kader: 'Kadertje', vorm: 'Vorm', teken: 'Tekens', draai: 'Draaipunt', denk: 'Vooruitdenken' };
 
   // ---------------------------------------------------------------- opslag (alleen op dit apparaat, bewust niet in SLEUTELS)
   function leeg() { return { v: 1, op: {}, bezig: {}, inst: { g: 1 }, tips: {}, uitleg: 0, laatste: null, h: 0, brieven: {} }; }
@@ -2653,6 +2733,28 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GM;
     if (k === 2) { ctx.beginPath(); ctx.moveTo(x - R * 0.6, y + R * 0.5); ctx.quadraticCurveTo(x, y - R * 0.05, x + R * 0.6, y - R * 0.5); ctx.stroke(); }
     if (k === 0) { ctx.beginPath(); ctx.arc(x, y, R * 0.36, 0, 7); ctx.strokeStyle = kl; ctx.stroke(); }
   }
+  // een draaipunt: een koperen rondje met een puntje, en twee pijltjes die een halve slag maken; goud als het klopt, rood als het zeker fout is
+  function tekenDraai(ctx, x, y, r, st, extra) {
+    if (st === 'goed' || extra) gloed(ctx, x, y, r * 2.2, 'rgba(255,230,140,' + (extra ? 0.95 : 0.85) + ')');
+    const kl = st === 'fout' ? '#6E0E0E' : '#21170F';
+    // de pijltjes om het rondje, met een licht randje
+    const boog = (a0, a1) => { ctx.beginPath(); ctx.arc(x, y, r * 1.45, a0, a1); };
+    const kop = a => { const ex = x + Math.cos(a) * r * 1.45, ey = y + Math.sin(a) * r * 1.45, tx = -Math.sin(a), ty = Math.cos(a), nx = Math.cos(a), ny = Math.sin(a);
+      ctx.beginPath(); ctx.moveTo(ex + tx * r * 0.62, ey + ty * r * 0.62); ctx.lineTo(ex + nx * r * 0.42 - tx * r * 0.12, ey + ny * r * 0.42 - ty * r * 0.12); ctx.lineTo(ex - nx * r * 0.42 - tx * r * 0.12, ey - ny * r * 0.42 - ty * r * 0.12); ctx.closePath(); };
+    const delen = [[Math.PI * 1.08, Math.PI * 1.72], [Math.PI * 0.08, Math.PI * 0.72]];
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (const [a0, a1] of delen) { boog(a0, a1); ctx.strokeStyle = 'rgba(255,250,235,.92)'; ctx.lineWidth = Math.max(3, r * 0.62); ctx.stroke(); kop(a1); ctx.fillStyle = 'rgba(255,250,235,.92)'; ctx.lineWidth = Math.max(2, r * 0.36); ctx.stroke(); ctx.fill(); }
+    for (const [a0, a1] of delen) { boog(a0, a1); ctx.strokeStyle = kl; ctx.lineWidth = Math.max(1.2, r * 0.22); ctx.stroke(); kop(a1); ctx.fillStyle = kl; ctx.fill(); }
+    // het rondje van koper (of goud, of rood) met een schaduwtje
+    ctx.beginPath(); ctx.arc(x + r * 0.14, y + r * 0.2, r, 0, 7); ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fill();
+    const g = ctx.createRadialGradient(x - r * 0.4, y - r * 0.45, r * 0.05, x, y, r * 1.05);
+    if (st === 'goed' || extra) { g.addColorStop(0, '#FFFBE0'); g.addColorStop(0.5, '#F4D86A'); g.addColorStop(1, '#B9821F'); }
+    else if (st === 'fout') { g.addColorStop(0, '#FFE8E6'); g.addColorStop(0.55, '#EE8A82'); g.addColorStop(1, '#A3201A'); }
+    else { g.addColorStop(0, '#F3D2B8'); g.addColorStop(0.5, '#B8693A'); g.addColorStop(1, '#5E2F16'); }
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = Math.max(1, r * 0.2); ctx.strokeStyle = kl; ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, r * 0.3, 0, 7); ctx.fillStyle = kl; ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, r * 0.66, Math.PI * 1.1, Math.PI * 1.45); ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = Math.max(1, r * 0.18); ctx.stroke(); ctx.lineCap = 'butt';
+  }
   // de iconen van de regels (voor de uitleg en de chips)
   const ICOON = {
     ster: '<svg viewBox="0 0 56 56" aria-hidden="true"><rect x="2" y="2" width="52" height="52" rx="10" fill="#5FA2DB" stroke="#231A26" stroke-width="2.5"/><polygon points="28,8 32.9,21.3 47,21.8 35.9,30.5 39.8,44.2 28,36.2 16.2,44.2 20.1,30.5 9,21.8 23.1,21.3" fill="#F4CF55" stroke="#2A1E10" stroke-width="2.2" stroke-linejoin="round"/></svg>',
@@ -2661,6 +2763,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GM;
     kraal: '<svg viewBox="0 0 56 56" aria-hidden="true"><rect x="2" y="2" width="52" height="52" rx="10" fill="#23855A" stroke="#231A26" stroke-width="2.5"/><path d="M28 4V52" stroke="rgba(255,255,255,.4)" stroke-width="1.6" stroke-dasharray="3 3"/><circle cx="28" cy="28" r="9.5" fill="#F4CF55" opacity=".35"/><circle cx="28" cy="28" r="7.5" fill="#E6F4F7" stroke="#1F2333" stroke-width="1.8"/><circle cx="25.6" cy="25.4" r="2.4" fill="#FFF"/></svg>',
     kader: '<svg viewBox="0 0 56 56" aria-hidden="true"><rect x="2" y="2" width="52" height="52" rx="10" fill="#2B5EA8" stroke="#231A26" stroke-width="2.5"/><rect x="13" y="18" width="30" height="20" fill="none" stroke="rgba(255,250,235,.92)" stroke-width="8"/><rect x="13" y="18" width="30" height="20" fill="none" stroke="#21170F" stroke-width="3.4"/><path d="M11 16h5v5h-5zM40 16h5v5h-5zM11 35h5v5h-5zM40 35h5v5h-5z" fill="#21170F"/></svg>',
     vorm: '<svg viewBox="0 0 56 56" aria-hidden="true"><rect x="2" y="2" width="52" height="52" rx="10" fill="#6E4AA0" stroke="#231A26" stroke-width="2.5"/><path d="M11 15h34v13h-11v13h-12v-13h-11z" fill="rgba(255,250,235,.92)"/><path d="M14 18h8v8h-8zM24 18h8v8h-8zM34 18h8v8h-8zM24 28h8v8h-8z" fill="#21170F"/></svg>',
+    draai: '<svg viewBox="0 0 56 56" aria-hidden="true"><rect x="2" y="2" width="52" height="52" rx="10" fill="#1F9C93" stroke="#231A26" stroke-width="2.5"/><g fill="none" stroke-linecap="round"><path d="M12.96 22.53A16 16 0 0 1 40.26 17.71M43.04 33.47A16 16 0 0 1 15.74 38.28" stroke="rgba(255,250,235,.92)" stroke-width="7"/><path d="M12.96 22.53A16 16 0 0 1 40.26 17.71M43.04 33.47A16 16 0 0 1 15.74 38.28" stroke="#21170F" stroke-width="3"/></g><path d="M44 22.6 L44.4 13.6 L36.4 19.6Z M12 33.4 L11.6 42.4 L19.6 36.4Z" fill="#21170F" stroke="rgba(255,250,235,.92)" stroke-width="1.4" stroke-linejoin="round"/><circle cx="28" cy="28" r="8.5" fill="rgba(255,250,235,.92)"/><circle cx="28" cy="28" r="6.5" fill="#C9973F" stroke="#21170F" stroke-width="2.2"/><circle cx="28" cy="28" r="2.1" fill="#21170F"/></svg>',
     teken: '<svg viewBox="0 0 56 56" aria-hidden="true"><rect x="2" y="2" width="52" height="52" rx="10" fill="#23855A" stroke="#231A26" stroke-width="2.5"/><g stroke="#21170F" stroke-width="2" stroke-linejoin="round"><path d="M19 9v4M19 27v4M8 20h4M26 20h4M11.2 12.2l2.8 2.8M24 25l2.8 2.8M11.2 27.8l2.8-2.8M24 15l2.8-2.8"/><circle cx="19" cy="20" r="5.5" fill="#F4CF55"/><path d="M38 30 L44 40 A7 7 0 1 1 32 40 Z" fill="#4A8FD9"/></g></svg>',
   };
   const REGELDEF = {
@@ -2671,6 +2774,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GM;
     kader: { id: 'kader', naam: 'Kadertje', zin: 'Het vlak met een kadertje is een rechthoek (of een vierkant).' },
     vorm: { id: 'vorm', naam: 'Vorm', zin: 'Het vlak met een figuurtje heeft precies die vorm, met evenveel blokjes. Draaien en spiegelen mag.' },
     teken: { id: 'teken', naam: 'Tekens', zin: 'Gelijke tekens (zon, maan, blad, druppel) horen in hetzelfde vlak, verschillende tekens nooit.' },
+    draai: { id: 'draai', naam: 'Draaipunt', zin: 'Een rondje met een puntje, in een vakje, op een rand of op een hoekje. Draai het vlak een halve slag om het draaipunt: het ziet er precies hetzelfde uit.' },
   };
 
   // ---------------------------------------------------------------- het bord tekenen
@@ -2888,6 +2992,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GM;
           ctx.drawImage(sp, M.x - gb / 2, M.y - gb / 2, gb, gb);
         }
       }
+      // de draaipunten: in het midden van een vakje, op een rand of op een hoekje (dubbele coördinaten)
+      if (P.draai && P.draai.length) {
+        const rd = Math.max(4.5, s * 0.13), gd = Math.ceil(rd * 4.8);
+        P.draai.forEach((d, i) => {
+          const st = B.con && B.con.draai ? B.con.draai.get(i) : null, x = m + d[1] / 2 * s, y = m + d[0] / 2 * s;
+          const sp = sprite('draai' + st + (B.gloei > 0 ? 'x' : ''), gd, f, (x2, cx, cy) => tekenDraai(x2, cx, cy, rd, st, B.gloei > 0));
+          ctx.drawImage(sp, x - gd / 2, y - gd / 2, gd, gd);
+        });
+      }
       ctx.restore();
     }
     // het licht van de hint op een spijkertje of kraaltje
@@ -3042,6 +3155,29 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GM;
     for (const [x, y] of [[0.1, 1.66], [0.24, 1.72], [0.78, 1.68], [0.9, 1.74], [0.62, 1.76]]) v.push({ t: 'ell', cx: x, cy: y, rx: 0.045, ry: 0.025, k: '#E9C043' });
     return v;
   })();
+  // De windroos, voor de kaartenkamer: de poolster in de roos, de zee met golven en een schip, en een windroos op een oude kaart
+  const TAF_WINDROOS = (function () {
+    const v = [], ster = (cx, cy, r, k) => { const p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.42 : r; p.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]); } v.push({ t: 'poly', p: p, k: k }); };
+    v.push({ t: 'rect', x: 0, y: 0, w: 1, h: RH, k: '#2B5EA8' });
+    ster(0.5, 0.2, 0.13, '#F4CF55'); ster(0.3, 0.38, 0.075, '#E6DECB'); ster(0.7, 0.38, 0.075, '#E6DECB');
+    // de zee met golven
+    v.push({ t: 'rect', x: 0, y: 0.5, w: 1, h: RH, k: '#1F9C93' });
+    for (const y of [0.57, 0.65, 1.7, 1.79]) for (let i = 0; i < 4; i++) v.push({ t: 'band', x1: i / 4 + 0.02, y1: y + 0.02, x2: i / 4 + 0.16, y2: y - 0.02, d: 0.024, k: '#5FA2DB' });
+    // een schip linksonder, een zeeslang rechtsonder
+    v.push({ t: 'poly', p: [[0, 1.66], [0.26, 1.66], [0.21, 1.77], [0.04, 1.77]], k: '#7A4E2D' });
+    v.push({ t: 'poly', p: [[0.12, 1.42], [0.12, 1.64], [0.25, 1.64]], k: '#FBF6E9' }); v.push({ t: 'rect', x: 0.1, y: 1.4, w: 0.022, h: 0.27, k: '#7A4E2D' });
+    v.push({ t: 'ell', cx: 0.83, cy: 1.75, rx: 0.13, ry: 0.06, k: '#23855A' }); v.push({ t: 'ell', cx: 0.94, cy: 1.64, rx: 0.045, ry: 0.08, k: '#23855A' });
+    // een gouden rand, en de windroos erin
+    v.push({ t: 'ell', cx: 0.5, cy: 1.16, rx: 0.47, ry: 0.47, k: '#E9C043' });
+    v.push({ t: 'ell', cx: 0.5, cy: 1.16, rx: 0.415, ry: 0.415, k: '#2B5EA8' });
+    const C = [0.5, 1.16], punt = (a, L, b, k1, k2) => { const tx = C[0] + Math.cos(a) * L, ty = C[1] + Math.sin(a) * L, px = -Math.sin(a) * b, py = Math.cos(a) * b;
+      v.push({ t: 'poly', p: [C, [tx, ty], [C[0] + px, C[1] + py]], k: k1 }); v.push({ t: 'poly', p: [C, [tx, ty], [C[0] - px, C[1] - py]], k: k2 }); };
+    for (let i = 0; i < 4; i++) punt(Math.PI / 4 + i * Math.PI / 2, 0.36, 0.13, '#E6DECB', '#5FA2DB');
+    for (let i = 0; i < 4; i++) punt(-Math.PI / 2 + i * Math.PI / 2, 0.46, 0.14, i === 0 ? '#C0392B' : '#E9C043', i === 0 ? '#8E2453' : '#E8961E');
+    v.push({ t: 'ell', cx: 0.5, cy: 1.16, rx: 0.075, ry: 0.075, k: '#C0392B' });
+    v.push({ t: 'ell', cx: 0.5, cy: 1.16, rx: 0.038, ry: 0.038, k: '#F4CF55' });
+    return v;
+  })();
   function binnen(f, x, y) {
     switch (f.t) {
       case 'rect': if (f.in === 'zijkant' && !(((x - 0.5) / 0.43) ** 2 <= 1)) return false; return x >= f.x && x <= f.x + f.w && y >= f.y && y <= f.y + f.h;
@@ -3092,6 +3228,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GM;
         voor: ['Muntmeester <b>Floris Schelling</b> wil een raam voor de schatkamer onder de munt: een open kist vol goud.', 'Op zijn munten slaat hij vier tekens, en die staan nu ook op het glas:'],
         regels: [['teken', 'Een zon, een maan, een blad en een druppel. Gelijke tekens horen in hetzelfde vlak; verschillende tekens nooit.']],
         na: ['Een teken hoeft niet naast zijn maatje te staan: twee zonnen aan de andere kant van het raam horen toch bij hetzelfde vlak.'] } },
+    { nr: 6, pre: 'g6', kort: 'de windroos', bon: BON6, tips: TIPS6, klaar: KLAAR6, taf: TAF_WINDROOS, regels: ['ster', 'getal', 'lood', 'kraal', 'kader', 'vorm', 'teken', 'draai'], raam: 'Het raam met de windroos, voor de kaartenmaker',
+      onder: 'Veeg vanaf een ster over de vakjes. Draai een vlak met een draaipunt een halve slag om het punt: dan ziet het er precies hetzelfde uit. Weet je een vlak zeker? Zet het vast.',
+      brief: { kop: 'Een kaart met een windroos', groet: 'Met de wind in de rug,',
+        voor: ['Kaartenmaker <b>Joris Wijdland</b> tekent alle kaarten van het rijk, hoog in de noordtoren boven de stadspoort. Hij wil een raam met een windroos voor zijn kaartenkamer.', 'Een kaartenmaker draait zijn kaarten de hele dag om, en een goede windroos ziet er ondersteboven net zo uit. Daarom staan er in dit raam <b>draaipunten</b>:'],
+        regels: [['draai', 'Een koperen rondje met een puntje, in een vakje, op een rand of op een hoekje. Draai het vlak een halve slag om het punt: het ziet er precies hetzelfde uit.']],
+        na: ['Weet je één vakje van zo\'n vlak, dan weet je er meteen twee: het vakje aan de overkant van het punt hoort er ook bij. Net als bij de windroos, waar het noorden tegenover het zuiden staat.'] } },
   ].filter((h, k) => PUZZELS[k] && PUZZELS[k].length);
   HOOFDSTUK.forEach(h => { h.ruitjes = (PUZZELS[h.nr - 1] || []).map((t, i) => ({ id: h.pre + '-' + String(i + 1).padStart(2, '0'), nr: i + 1, t: t, roos: i >= 12 })); });
   function raamKlaar(k) { const h = HOOFDSTUK[k]; return !!h && h.ruitjes.length >= 12 && h.ruitjes.slice(0, 12).every(r => opslag.op[r.id]); }
@@ -3299,6 +3441,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GM;
         if (P.loodSet.has(e)) t += ', ' + kant + ' lood met spijkertjes';
         else if (P.kraalSet.has(e)) { const v = con.rand.get(e); t += ', ' + kant + ' een kraaltje' + (v === 'goed' ? ' dat klopt' : v === 'fout' ? ' dat niet klopt' : ''); }
       }
+      if (P.draai) P.draai.forEach((dp, i) => {
+        const T = P.draaiVak[i]; if (T.indexOf(c) < 0) return;
+        let waar;
+        if (T.length === 1) waar = 'een draaipunt in het midden van dit vakje';
+        else if (T.length === 2) { const ander = T[0] === c ? T[1] : T[0]; waar = 'een draaipunt op de rand ' + (ander === c + 1 ? 'rechts' : ander === c - 1 ? 'links' : ander > c ? 'onder' : 'boven'); }
+        else { const rr = ((dp[0] / 2) | 0) > r ? 'onder' : 'boven', kk = ((dp[1] / 2) | 0) > k ? 'rechts' : 'links'; waar = 'een draaipunt op het hoekje ' + kk + rr; }
+        const v = con.draai ? con.draai.get(i) : null; t += ', ' + waar + (v === 'goed' ? ' dat klopt' : v === 'fout' ? ' dat niet klopt' : '');
+      });
       d.setAttribute('aria-label', t);
     }
     $('cellen').setAttribute('aria-activedescendant', 'vak-' + Math.max(0, cursor));

@@ -55,6 +55,14 @@ Van *The Artisan of Glimmith* (Lunarch Studios) nemen we alleen het idee over: e
 
 ---
 
+### Zesde ronde: hoofdstuk 6, het draaipunt (8 december 2026)
+
+Ruben: "Ja, ga maar verder met hoofdstuk 6."
+
+- **Hoofdstuk 6, het draaipunt**: bestelling VI is van **kaartenmaker Joris Wijdland**, voor de kaartenkamer in de noordtoren. In plaats van Moeki en Floortje (hierboven bij de taferelen) is het raam een **windroos** geworden: Ruben wil geen kat in de werkplaats, en een windroos ziet er na een halve slag ook hetzelfde uit. 15 puzzels, een brief van Ludo, eigen tips en zinnen.
+- Een draaipunt kan in het midden van een vakje staan, op een rand of op een hoekje. Het is koper zolang het vlak nog niet af is, goud als het klopt en rood als het zeker fout is.
+- Daarbij een foutje in de controle hersteld: een stukje glas zonder ster kon bij een kadertje of een draaipunt onterecht rood worden.
+
 ## 1. De naam
 
 1. **Rommelglas** (mijn voorkeur): past bij Rommelkroon, Rommelbel en Rommelwoord, kort, en je hoort meteen waar het over gaat. Pagina `rommelglas.html`, opslag `rommelglas-v1`.

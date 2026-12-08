@@ -1753,14 +1753,15 @@ const GM = (function () {
   //              t12:2 = een teken in vakje 12 (0 zon, 1 maan, 2 blad, 3 druppel),
   //              d5,8 = een draaipunt, in dubbele coördinaten (rij, kolom): oneven is het midden van een vakje, even een rand of een hoekje
   //              b12:3 = een zeshoekje met 3 in vakje 12 (het vlak grenst aan precies 3 andere vlakken),
-  //              e = het stempel 'even groot' op het kozijn (vlakken die even groot zijn, raken elkaar nergens)
+  //              e = het stempel 'even groot' op het kozijn (vlakken die even groot zijn, raken elkaar nergens),
+  //              x12:3 = een kruispunt met 3 op het hoekje linksboven van vakje 12 (daar komen precies 3 looddraden samen)
   //   oplossing: per vakje het nummer van de ster (0-9, a-z), een punt bij een gat
   function lees(tekst) {
     const d = String(tekst).split('|');
     const m = d[0].split('.'), w = +m[0], h = +m[1], N = w * h;
     const gat = new Uint8Array(N);
     if (d[1]) for (const x of d[1].split(',')) gat[+x] = 1;
-    const ster = [], sterVan = new Int32Array(N).fill(-1), getal = new Int32Array(N), getallen = [], lood = [], kraal = [], kader = [], vorm = [], tekens = [], draai = [], buur = []; let even = false;
+    const ster = [], sterVan = new Int32Array(N).fill(-1), getal = new Int32Array(N), getallen = [], lood = [], kraal = [], kader = [], vorm = [], tekens = [], draai = [], buur = [], kruis = []; let even = false;
     for (const t of (d[2] || '').split(' ')) {
       if (!t) continue;
       if (t[0] === 's') { const c = +t.slice(1); sterVan[c] = ster.length; ster.push(c); }
@@ -1772,11 +1773,12 @@ const GM = (function () {
       else if (t[0] === 't') { const k = t.slice(1).split(':'); tekens.push([+k[0], +k[1]]); }
       else if (t[0] === 'd') { const k = t.slice(1).split(','); draai.push([+k[0], +k[1]]); }
       else if (t[0] === 'b') { const k = t.slice(1).split(':'); buur.push([+k[0], +k[1]]); }
+      else if (t[0] === 'x') { const k = t.slice(1).split(':'); kruis.push([+k[0], +k[1]]); }
       else if (t === 'e') even = true;
     }
     const opl = new Int32Array(N).fill(-1);
     if (d[3]) for (let c = 0; c < N; c++) { const ch = d[3][c]; opl[c] = ch === '.' ? -1 : B36.indexOf(ch); }
-    return maak({ w, h, gat, ster, getal, getallen, opl, sterVan, lood, kraal, kader, vorm, tekens, draai, buur, even, tekst: String(tekst) });
+    return maak({ w, h, gat, ster, getal, getallen, opl, sterVan, lood, kraal, kader, vorm, tekens, draai, buur, kruis, even, tekst: String(tekst) });
   }
   function maak(P) {
     const w = P.w, h = P.h, N = w * h; P.N = N; P.S = P.ster.length;
@@ -1816,6 +1818,9 @@ const GM = (function () {
     // zeshoekjes (buren) en het stempel 'even groot'
     P.buur = (P.buur || []).filter(function (v) { return goedVak(v[0]) && v[1] >= 0 && v[1] <= 30; }); P.buurVan = new Map(P.buur);
     P.even = !!P.even;
+    // kruispunten: het hoekje linksboven van vakje c, met de vier vakjes eromheen (linksboven, rechtsboven, linksonder, rechtsonder)
+    P.kruis = (P.kruis || []).filter(function (v) { const c = v[0]; return [0, 2, 3, 4].indexOf(v[1]) >= 0 && kruisVakjes(P, c) !== null; });
+    P.kruisVak = P.kruis.map(function (v) { return kruisVakjes(P, v[0]); });
     return P;
   }
   function schrijf(P, opl) {
@@ -1823,13 +1828,17 @@ const GM = (function () {
     const t = []; P.ster.forEach(function (c) { t.push('s' + c); }); for (const g of P.getallen) t.push('g' + g[0] + ':' + g[1]);
     for (const e of P.lood) t.push('l' + e); for (const e of P.kraal) t.push('k' + e);
     for (const c of P.kader) t.push('r' + c); for (const v of P.vorm) t.push('v' + v[0] + ':' + v[1]); for (const v of P.tekens) t.push('t' + v[0] + ':' + v[1]); for (const d of P.draai) t.push('d' + d[0] + ',' + d[1]);
-    for (const v of P.buur) t.push('b' + v[0] + ':' + v[1]); if (P.even) t.push('e');
+    for (const v of P.buur) t.push('b' + v[0] + ':' + v[1]); for (const v of P.kruis) t.push('x' + v[0] + ':' + v[1]); if (P.even) t.push('e');
     let o = ''; const O = opl || P.opl; for (let c = 0; c < P.N; c++) o += P.gat[c] ? '.' : B36[O[c]];
     return P.w + '.' + P.h + '|' + gaten.join(',') + '|' + t.join(' ') + '|' + o;
   }
   // randen: rand(a, b) geeft een nummer voor de rand tussen twee buren (rechts: 2c, onder: 2c + 1)
   function rand(P, a, b) { if (a > b) { const x = a; a = b; b = x; } return b === a + 1 ? 2 * a : 2 * a + 1; }
   function randCellen(P, e) { const c = e >> 1; return (e & 1) ? [c, c + P.w] : [c, c + 1]; }
+  // kruispunt op het hoekje linksboven van vakje c: de vier vakjes eromheen, of null als er een gat of de rand van het raam is
+  function kruisVakjes(P, c) { const w = P.w, r = (c / w) | 0, k = c % w; if (c < 0 || c >= P.N || r < 1 || k < 1) return null; const T = [c - w - 1, c - w, c - 1, c]; for (const x of T) if (P.gat[x]) return null; return T; }
+  // de vier looddraden die op een kruispunt samenkomen: tussen [linksboven, rechtsboven], [linksonder, rechtsonder], [linksboven, linksonder] en [rechtsboven, rechtsonder]
+  const KRUIS_RAND = [[0, 1], [2, 3], [0, 2], [1, 3]];
 
   // ---- vormen: '111/010' wordt een lijst blokjes, met alle manieren om hem te draaien en te spiegelen
   const VORMCACHE = new Map();
@@ -1970,6 +1979,15 @@ const GM = (function () {
         if (nb.size > n) v = 'fout'; else if (bekend) v = nb.size === n ? 'goed' : 'fout';
       }
       sym.set(c, v); if (v !== 'goed') allesGoed = false; }
+    // kruispunten: hoeveel looddraden komen er samen? (zeker lood: twee vlakken met een ster, of lood dat je legde; zeker geen lood: hetzelfde stuk glas)
+    const kruisSt = new Map();
+    P.kruis.forEach(function (kv, i) {
+      const T = P.kruisVak[i], n = kv[1]; let an = 0, ze = 0;
+      for (const ab of KRUIS_RAND) { const a = T[ab[0]], b = T[ab[1]], x = cel[a], y = cel[b];
+        if (x && x === y) ze++; else if (muur(P, lood, rand(P, a, b)) || (x && y && x <= P.S && y <= P.S)) an++; }
+      let v = null; if (an > n || 4 - ze < n) v = 'fout'; else if (an + ze === 4) v = an === n ? 'goed' : 'fout';
+      kruisSt.set(i, v); if (v !== 'goed') allesGoed = false;
+    });
     // even groot: twee vlakken die af zijn, elkaar raken en even groot zijn
     let even = null; const evenFout = [];
     if (P.even) {
@@ -1981,7 +1999,7 @@ const GM = (function () {
     }
     // lood van de speler midden in één stuk glas (aan allebei de kanten hetzelfde vlak): dat kan niet kloppen
     const binnen = []; if (lood) lood.forEach(function (e) { if (P.loodSet.has(e)) return; const ab = randCellen(P, e); if (cel[ab[0]] && cel[ab[0]] === cel[ab[1]]) binnen.push(e); });
-    return { stukken: st, getal: getal, ster: ster, rand: randSt, sym: sym, draai: draaiSt, even: even, evenFout: evenFout, losFout: losFout, binnen: binnen, vol: vol, klaar: allesGoed && losFout.length === 0 && binnen.length === 0 };
+    return { stukken: st, getal: getal, ster: ster, rand: randSt, sym: sym, draai: draaiSt, kruis: kruisSt, even: even, evenFout: evenFout, losFout: losFout, binnen: binnen, vol: vol, klaar: allesGoed && losFout.length === 0 && binnen.length === 0 };
   }
 
   // ---- het redeneren (de logische oplosser): domeinen per vakje, en families van redeneringen
@@ -2136,6 +2154,33 @@ const GM = (function () {
         if (x < 0 || !(D[x] & b)) { if (!weg(X, c, b, { regel: 'draai', tekst: 'Het vlak draait om het draaipunt: gedraaid komt dit vakje op een plek die niet bij het vlak kan, dus hoort het er niet bij.', licht: x < 0 ? [c] : [c, x], ster: s })) return false; }
         else if (D[c] === b && D[x] !== b) { if (!vast(X, x, s, { regel: 'draai', tekst: 'Het vlak draait om het draaipunt: dit vakje ligt precies tegenover een vakje dat er al bij hoort.', licht: [c, x], ster: s })) return false; }
       }
+    }
+    return true;
+  };
+  // 1d2. kruispunten: op het hoekje komen precies zoveel looddraden samen. Per kruispunt alle manieren waarop de vier vakjes
+  // gelijk of anders kunnen zijn (15), met het goede aantal looddraden; een ster blijft over als hij in één van die manieren past.
+  const KRUIS_DELEN = (function () { const uit = { 0: [], 2: [], 3: [], 4: [] };
+    for (let a = 0; a < 1; a++) for (let b = 0; b <= 1; b++) for (let c = 0; c <= Math.max(a, b) + 1; c++) for (let d = 0; d <= Math.max(a, b, c) + 1; d++) {
+      const L = [a, b, c, d]; let n = 0; for (const ab of KRUIS_RAND) if (L[ab[0]] !== L[ab[1]]) n++; if (uit[n]) uit[n].push(L); }
+    return uit; })();
+  function verdeelbaar(ms, i, used) { if (i >= ms.length) return true; let m = ms[i] & ~used; while (m) { const b = m & -m; m &= m - 1; if (verdeelbaar(ms, i + 1, used | b)) return true; } return false; }
+  FAM.kruis = function (X) {
+    const P = X.P; if (!P.kruis.length) return true;
+    const D = X.D;
+    for (let i = 0; i < P.kruis.length; i++) {
+      const T = P.kruisVak[i], n = P.kruis[i][1], dd = T.map(function (c) { return D[c]; }), sup = [0, 0, 0, 0];
+      for (const L of KRUIS_DELEN[n]) {
+        const k = Math.max.apply(null, L) + 1, ms = []; for (let b = 0; b < k; b++) ms.push(P.alle);
+        for (let j = 0; j < 4; j++) ms[L[j]] &= dd[j];
+        if (ms.some(function (m) { return !m; })) continue;
+        for (let b = 0; b < k; b++) { const rest = ms.filter(function (_, x) { return x !== b; }); let m = ms[b], goed = 0;
+          while (m) { const bit = m & -m; m &= m - 1; if (verdeelbaar(rest, 0, bit)) goed |= bit; }
+          if (goed) for (let j = 0; j < 4; j++) if (L[j] === b) sup[j] |= goed; }
+      }
+      const tk = n === 0 ? 'Op dit kruispunt komt geen lood samen: de vier vakjes eromheen horen bij hetzelfde vlak.'
+        : n === 4 ? 'Op dit kruispunt komen vier looddraden samen: twee vakjes naast elkaar eromheen horen nooit bij hetzelfde vlak.'
+        : 'Op dit kruispunt komen precies ' + n + ' looddraden samen: hoort dit vakje bij die ster, dan klopt dat niet meer.';
+      for (let j = 0; j < 4; j++) if (dd[j] & ~sup[j]) { if (!weg(X, T[j], ~sup[j], { regel: 'kruis', tekst: tk, licht: T.slice(), kruis: i })) return false; }
     }
     return true;
   };
@@ -2357,7 +2402,7 @@ const GM = (function () {
     return { aantal: aantal, ergens: ergens, overal: ov };
   }
 
-  const VOLGORDE = ['lood', 'teken', 'draai', 'vol', 'bereik', 'tever', 'eigenaar', 'even', 'buur', 'kader', 'vorm', 'doorgang', 'vormen'];
+  const VOLGORDE = ['lood', 'teken', 'draai', 'kruis', 'vol', 'bereik', 'tever', 'eigenaar', 'even', 'buur', 'kader', 'vorm', 'doorgang', 'vormen'];
   const NIET_LEEG = function (X) { for (const c of X.P.cellen) if (!X.D[c]) return false; return true; };
   // alles herhalen tot er niets meer verandert
   function propageer(X) {
@@ -2452,7 +2497,7 @@ const GM = (function () {
     }
     function reden(f) { for (let i = X.log.length - 1; i >= 0; i--) { const l = X.log[i]; if (l[0] === f.c || l[0] === f.a || l[0] === f.b) return l[1]; } return { regel: 'ster', tekst: 'Elk vakje hoort bij een ster.', licht: [] }; }
     function maakHint(f, r) {
-      const h = { soort: 'stap', regel: r.regel, tekst: r.tekst, licht: r.licht || [], getal: r.getal, symRand: r.rand != null && (P.loodSet.has(r.rand) || P.kraalSet.has(r.rand)) ? r.rand : null };
+      const h = { soort: 'stap', regel: r.regel, tekst: r.tekst, licht: r.licht || [], getal: r.getal, kruis: r.kruis, symRand: r.rand != null && (P.loodSet.has(r.rand) || P.kraalSet.has(r.rand)) ? r.rand : null };
       if (f.e != null) { h.zet = { lood: f.e }; h.doe = 'Leg hier een looddraad: aan deze twee kanten liggen twee verschillende vlakken.'; h.licht = h.licht.concat([f.a, f.b]); h.rand = f.e; }
       else { h.zet = { cel: f.c, ster: f.s, ver: !!f.ver }; h.doe = f.ver ? 'Dit vakje hoort zeker bij deze ster. Veeg er een weg naartoe.' : 'Dit vakje hoort bij het vlak van deze ster.'; h.doel = f.c; h.sterCel = P.ster[f.s]; }
       return h;
@@ -2486,7 +2531,7 @@ const GM = (function () {
   }
 
   return { lees: lees, maak: maak, schrijf: schrijf, rand: rand, randCellen: randCellen, normaal: normaal, stukken: stukken, controle: controle,
-    draaiVakjes: draaiVakjes, draaiBeeld: draaiBeeld, grenzen: grenzen, omsloten: omsloten, vormInfo: vormInfo, vormVan: vormVan, isRechthoek: isRechthoek, muur: muur, begin: begin, propageer: propageer, logisch: logisch, tel: tel, hint: hint, denk: denk, opgelost: opgelost, buurGraaf: buurGraaf, popc: popc, laag: laag, FAM: FAM, VOLGORDE: VOLGORDE, B36: B36 };
+    draaiVakjes: draaiVakjes, draaiBeeld: draaiBeeld, kruisVakjes: kruisVakjes, KRUIS_RAND: KRUIS_RAND, grenzen: grenzen, omsloten: omsloten, vormInfo: vormInfo, vormVan: vormVan, isRechthoek: isRechthoek, muur: muur, begin: begin, propageer: propageer, logisch: logisch, tel: tel, hint: hint, denk: denk, opgelost: opgelost, buurGraaf: buurGraaf, popc: popc, laag: laag, FAM: FAM, VOLGORDE: VOLGORDE, B36: B36 };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = GM;
 // ==== MOTOR eind
@@ -2627,7 +2672,23 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GM;
      "8.8|0,1,2,4,6,7,8,9,14,15,16,17,22,23,24,25,30,31,32,33,38,39|s10 s27 s26 s54 s56 s41 s47 s58 s59 g10:5 g41:9 l24 l39 l80 k41 v62:1100/0110/0011/0111 d15,4 d15,8 b40:2 b46:4 b49:5|...0.1....0001....2011....2111....1133..455553364555553347788333",
      "7.8|0,1,5,6,7,13,24,31,42,48,49,50,54,55|s2 s11 s14 s37 s16 s32 s28 s43 s45 g29:9 g45:7 k31 v10:11111/00010/00010 t40:2 t53:0 d10,1 b12:4 b21:2 b36:7 b51:3|..000...11111.2344155233.155633.5556333355.78888...888..",
      "9.8|0,1,7,8,9,17,18,26,45,53,54,62,63,64,70,71|s2 s3 s16 s30 s13 s27 s32 s43 s55 s40 s68 s60 g13:2 g21:9 k6 k41 k42 k60 k98 k100 k110 v6:10/11/11 v35:111/011 v47:0010/0110/1110/0111 d8,1 d13,14 b25:4 b37:4 b38:7 b41:6 b52:6 b58:6 b59:3 b65:4|..01112...0034422..0333322.503336777503899977.0889999..8889abb...888aa..",
-     "9.8|0,1,7,8,9,17,18,26,54,62,63,64,70,71|s2 s15 s30 s22 s29 s42 s65 s58 s53 s45 s68 s67 g11:9 g22:4 g42:9 g69:4 l105 k22 k44 k72 k99 k101 v24:1110/0011/0011/0010 v56:001/011/111/010 t39:3 t55:3 d11,9 b5:4 b21:7 b23:2 b28:3 b41:5 b47:4 b52:5|..00111...2223311..2223311.444222155444675558946675558.66675aa...6bbaa.."]];
+     "9.8|0,1,7,8,9,17,18,26,54,62,63,64,70,71|s2 s15 s30 s22 s29 s42 s65 s58 s53 s45 s68 s67 g11:9 g22:4 g42:9 g69:4 l105 k22 k44 k72 k99 k101 v24:1110/0011/0011/0010 v56:001/011/111/010 t39:3 t55:3 d11,9 b5:4 b21:7 b23:2 b28:3 b41:5 b47:4 b52:5|..00111...2223311..2223311.444222155444675558946675558.66675aa...6bbaa.."],
+    // hoofdstuk 9: het kruispunt
+    ["4.3|4,7|s5 s9 s11 x6:0 x10:3|0000.00.1122",
+     "5.5|0,1,3,4,5,9,10,14|s2 s6 s12 s20 s24 g6:6 g24:2 x13:0 x22:0 x23:3|..0...122..122.3112231144",
+     "4.6|0,3,20,23|s6 s8 s7 s11 s12 g6:6 g12:5 x10:0 x13:3 x19:0|.00.1002100344334433.43.",
+     "6.4|0,5,18,23|s2 s3 s11 s19 s21 g2:7 g3:2 g11:7 x8:0 x14:3 x20:3|.0011.000022032222.3442.",
+     "4.6|1,3|s4 s7 s14 s11 s20 s19 g14:5 x9:2 x10:3 x13:3 x14:0 x17:3 x19:3|0.1.00110223422345254555",
+     "5.6|2,7,12,17,22|s15 s11 s3 s24 s27 s25 g10:6 g18:3 g21:5 g29:5 x6:2 x21:2|01.2201.2201.2200.3204.3354444",
+     "7.6|0,1,5,6,7,13,28,34,35,36,40,41|s2 s3 s10 s39 s26 s21 s29 g9:8 g32:5 x17:0 x18:2 x19:2 x22:2 x24:0 x27:0 x30:2 x38:0|..011...22234.55223445222344.66634...663..",
+     "7.6|0,1,5,6,7,13,14,20,35,38,41|s2 s11 s15 s21 s27 s37 s39 g4:8 g21:1 g34:5 x11:3 x17:0 x19:0 x25:2 x30:3 x31:3 x37:0 x40:2|..001...22211..22211.32111445556644.55.64.",
+     "8.5|0,1,6,7,8,15|s9 s12 s14 s16 s25 s27 s30 g4:7 g22:3 g26:8 g37:7 x11:0 x20:4 x26:0 x29:3 x30:3 x34:0 x36:2 x38:0|..0000...000112.344451223445566644456666",
+     "8.6|0,1,5,6,14,38,40,41,45,46|s2 s47 s16 s9 s18 s21 s32 s44 g26:8 v37:110/011/011/010 x11:2 x12:3 x17:2 x18:2 x25:2 x26:2 x27:2 x33:2 x34:0 x44:3|..000..1234455.12344455133344551633345.1..777..1",
+     "7.8|0,6,7,13,21,27,28,34,35,36,40,41,42,48,49,55|s9 s18 s12 s22 s20 s30 s38 s50 s52 g9:8 g30:2 l64 v51:111/110/100 x9:0 x16:3 x18:2 x19:2 x30:3 x32:2 x39:2 x52:2|.00000..00012.3311124.31122..55112...666...76688..76888.",
+     "7.8|0,1,5,6,8,12,44,45,51,52,55|s9 s7 s19 s23 s24 s46 s37 s50 s48 g50:4 k70 r18 v32:01/11/10/11/11 x17:0 x22:2 x23:2 x27:2 x29:0 x31:2 x32:3 x36:2 x39:2 x48:3|..000..1.000.2130002233344523333552666352277..55877..55.",
+     "7.8|0,6,7,13,14,20,35,41,42,48,49,55|s3 s4 s30 s11 s27 s21 s38 s54 s51 s52 g33:8 g51:2 v24:001/011/111/111 x11:4 x19:3 x26:0 x30:0 x32:2 x40:2 x44:0 x46:0 x47:2 x54:3|.00011..00231..02244.52224445222444.66666..66667..88997.",
+     "7.8|0,6,7,13,42,48,49,55|s8 s11 s5 s22 s26 s20 s33 s52 s50 s51 g11:9 g20:3 l4 l106 x10:2 x12:2 x17:2 x18:0 x22:2 x23:2 x24:0 x26:3 x30:3 x31:3 x32:2 x36:0 x40:2 x44:3 x45:0 x46:0 x51:3 x52:2|.00122..00112.3111145331164533766653377766.87776..89776.",
+     "9.8|0,4,8,54,55,61,62,63,64,65,69,70,71|s1 s7 s10 s11 s40 s36 s30 s23 s25 s68 s44 s57 g7:6 g11:8 v9:11 v51:011/011/111/110 d1,5 x20:3 x21:3 x22:2 x23:2 x24:3 x25:3 x30:2 x33:3 x35:0 x40:3 x43:2 x46:0 x47:2 x50:3 x52:3 x57:2 x58:3 x60:0|.000.111.22344411155364778855364488855334998a5533399aa..bb999.....b99..."]];
   // het hoofdstuk dat open ligt (zie kiesHoofdstuk)
   let H = null, RUITJES = [], TIPS = {}, BON = null, LUDO_KLAAR = [], TAFEREEL = [], REGELS = [];
   const TIPS1 = {
@@ -2689,6 +2750,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GM;
     9: 'Nu met alles wat je al kent: getallen, lood, kraaltjes en figuurtjes.',
     12: 'De roos van de kloostertuin: de drie moeilijkste puzzels. Ze mogen ook blijven liggen.',
   };
+  const TIPS9 = {
+    0: 'Nieuw: een kruispunt. Het getal in het rondje zegt hoeveel looddraden er op dat hoekje samenkomen.',
+    1: 'Een 0 betekent: de vier vakjes eromheen horen bij één vlak. Een 4: daar kruisen twee looddraden elkaar.',
+    2: 'Eén looddraad kan nooit: lood houdt nooit zomaar op een hoekje op.',
+    5: 'Nu staan er ook getallen los in het raam.',
+    9: 'Nu met alles wat je al kent: getallen, lood, kraaltjes en figuurtjes.',
+    12: 'De roos van de vissershaven: de drie moeilijkste puzzels. Ze mogen ook blijven liggen.',
+  };
   // ---------------------------------------------------------------- het verhaal: het atelier van Meester Ludo
   const GEZICHT = "<svg class=\"gezicht\" viewBox=\"0 0 64 64\" aria-hidden=\"true\"><circle cx=\"32\" cy=\"32\" r=\"30.5\" fill=\"#E9D3A8\" stroke=\"#2A2018\" stroke-width=\"2\"/><clipPath id=\"lg-rond\"><circle cx=\"32\" cy=\"32\" r=\"29.5\"/></clipPath><g clip-path=\"url(#lg-rond)\"><path d=\"M10 66 C12 51 52 51 54 66Z\" fill=\"#6B4A2E\"/><path d=\"M22 66 V55 M42 66 V55\" stroke=\"#4A3220\" stroke-width=\"2\"/><path d=\"M25 52 l7 7 7-7\" fill=\"#EDE6D6\"/><ellipse cx=\"16.5\" cy=\"34\" rx=\"3.8\" ry=\"5\" fill=\"#DFA27E\"/><ellipse cx=\"47.5\" cy=\"34\" rx=\"3.8\" ry=\"5\" fill=\"#DFA27E\"/><ellipse cx=\"32\" cy=\"34\" rx=\"15\" ry=\"16.5\" fill=\"#EDB993\"/><path d=\"M17 35 C17.5 50 25 57 32 57 C39 57 46.5 50 47 35 C44 43 38 45.5 32 45.5 C26 45.5 20 43 17 35Z\" fill=\"#F4F2EC\" stroke=\"#CFC9BD\" stroke-width=\"1\"/><path d=\"M23.5 42.2 C27.5 38.5 30.8 40 32 41 C33.2 40 36.5 38.5 40.5 42.2 C36.5 44.3 34 43.3 32 42.6 C30 43.3 27.5 44.3 23.5 42.2Z\" fill=\"#E9E6DF\" stroke=\"#BDB7AC\" stroke-width=\".8\"/><path d=\"M32 32.5 C30 36 30.2 38.2 32.6 38.6\" fill=\"none\" stroke=\"#B5704F\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><circle cx=\"21.5\" cy=\"38\" r=\"2.6\" fill=\"#E07F6C\" opacity=\".45\"/><circle cx=\"42.5\" cy=\"38\" r=\"2.6\" fill=\"#E07F6C\" opacity=\".45\"/><circle cx=\"25.6\" cy=\"31.6\" r=\"4.8\" fill=\"rgba(255,255,255,.4)\" stroke=\"#2A2018\" stroke-width=\"1.8\"/><circle cx=\"38.4\" cy=\"31.6\" r=\"4.8\" fill=\"rgba(255,255,255,.4)\" stroke=\"#2A2018\" stroke-width=\"1.8\"/><path d=\"M30.4 31.4 h3.2\" stroke=\"#2A2018\" stroke-width=\"1.6\"/><circle cx=\"25.6\" cy=\"32\" r=\"1.3\" fill=\"#2A2018\"/><circle cx=\"38.4\" cy=\"32\" r=\"1.3\" fill=\"#2A2018\"/><path d=\"M21 26.6 q4.6 -2.6 9 -.4 M34 26.2 q4.4 -2.2 9 .4\" stroke=\"#F4F2EC\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M14.5 24.5 C14.5 11 49.5 11 49.5 24.5 Z\" fill=\"#53704C\"/><path d=\"M12.5 24.6 C22 20.6 42 20.6 51.5 24.6 C48.5 27.8 15.5 27.8 12.5 24.6Z\" fill=\"#3D5638\"/><path d=\"M20 16.5 C26 13.5 38 13.5 44 16.5\" stroke=\"rgba(255,255,255,.22)\" stroke-width=\"1.6\" fill=\"none\"/><circle cx=\"32\" cy=\"12.8\" r=\"1.6\" fill=\"#3D5638\"/></g></svg>";
   let gezNr = 0;
@@ -2717,6 +2786,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GM;
   const BON8 = { rom: 'VIII', titel: 'Een korf voor de kloostertuin', klant: 'Imker Mette Raat', opdracht: 'Een raam met een bijenkorf tussen de bloemen, voor de kapel in de kloostertuin.',
     notitie: 'Een bij in haar honingcel weet precies hoeveel buren ze heeft. Een zeshoekje zegt aan hoeveel andere vlakken zijn vlak grenst. – L.',
     geleverd: 'Een pot honing met een lintje: “Het raam zit in de kapel. De bijen vliegen er de hele dag langs, alsof ze willen kijken wie er zo mooi gebouwd heeft. Deze honing is van de eerste oogst, voor u en uw leerling.” – Mette Raat' };
+  const BON9 = { rom: 'IX', titel: 'Een net voor de vissers', klant: 'Netboetster Aagje Knoop', opdracht: 'Een raam met de zee van onderen, met een net vol vissen, voor de kapel van het vissersgilde aan de haven.',
+    notitie: 'Een netboetster telt haar knopen. Een kruispunt zegt hoeveel looddraden er op dat hoekje samenkomen. – L.',
+    geleverd: 'Een mand gerookte vis met een briefje: “Het raam zit in de kapel aan de haven. Als de zon erop staat, lijkt het of je onder water staat, en de oude vissers blijven er na de mis nog lang naar kijken. Elke knoop zit goed, dat zag ik meteen.” – Aagje Knoop' };
+  const KLAAR9 = ['Elke knoop zit goed.', 'Zo vang je geen vis, maar wel licht.', 'De vissen zwemmen er zo doorheen.', 'Strak als een nieuw net.', 'Geen losse draad te zien.', 'De netboetster knikt.', 'Daar kan het gilde mee uitvaren.', 'Je knoopt al net zo vlug als zij.', 'Het water glinstert ervan.', 'Zo diep heb ik nog nooit gekeken.', 'Een net vol licht.', 'Het raam is bijna af. Nog even!', 'Een ruitje van de roos! Daar schijnt de zon door het water.', 'Dit is het lastigste stuk van het hele net.', 'De roos is af. Je bent de beste netboeter van de haven.'];
   const KLAAR7 = ['Het doek kan op.', 'Iedereen staat op zijn eigen plek.', 'Geen speler verstopt zich achter een ander.', 'Daar klapt de zaal voor.', 'Even groot naast elkaar? Nergens.', 'De toneelmeester knikt.', 'Een rol op maat.', 'Zo zie je iedereen staan.', 'Het voetlicht gaat aan.', 'Nog één repetitie, en dan de première.', 'Bravo! Bravo!', 'Het raam is bijna af. Nog even!', 'Een ruitje van de roos! Daar hangt de kroonluchter.', 'Dit is het lastigste stuk van het hele toneel.', 'De roos is af. Een staande ovatie voor jou.'];
   const KLAAR8 = ['Zo zoet als honing.', 'Elke cel weet hoeveel buren ze heeft.', 'De bijen zoemen tevreden.', 'Geen buur te veel, geen buur te weinig.', 'Daar vliegt er een langs.', 'Precies zoals de raat.', 'De imker gaat dit prachtig vinden.', 'Je bouwt al net zo netjes als een bij.', 'De bloemen gaan er nog harder van bloeien.', 'Een korf vol licht.', 'Zelfs de koningin is tevreden.', 'Het raam is bijna af. Nog even!', 'Een ruitje van de roos! Daar schijnt de zon op de bloemen.', 'Dit is het lastigste stuk van de hele korf.', 'De roos is af. Je bent de beste bouwer van de tuin.'];
   const KLAAR3 = ['Recht als een lans.', 'Een rechthoek waar een ridder van droomt.', 'De arend slaat zijn vleugels al uit.', 'Strak als een harnas.', 'Geen hoekje te veel.', 'De schildknapen gaan dit poetsen.', 'Zo recht heb ik het zelden gezien.', 'Daar kan het toernooi beginnen.', 'Een raam voor helden.', 'De grootmeester zal knikken.', 'Zelfs het vizier zit recht.', 'Het raam is bijna af. Houd vol!', 'Een ruitje van de roos! Dat is ridderwerk.', 'Dit is het lastigste stuk van de hele arend.', 'De roos is af. Je bent tot ridder van het glas geslagen.'];
@@ -2726,7 +2799,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GM;
     'Je handen worden al vlugger dan de mijne.', 'Zo hoort glas te liggen.', 'De bakker gaat dit prachtig vinden.', 'Ik schenk zo een beker kruidenthee voor je in.', 'Zelfs de kaarsvlam staat er even stil voor.', 'Vakwerk. Het licht blijft er graag in hangen.', 'Een ruitje van de roos! Die doe ik je niet na.', 'Dit is het moeilijkste stukje van de hele roos.', 'De roos is af. Ik ben trots op je.'];
   const KLAAR2 = ['Strak langs de spijkertjes.', 'Geen kraaltje gemist.', 'De koning zal tevreden zijn.', 'Het licht valt erdoor als door een kroonjuweel.', 'De hofsmid zou er jaloers op zijn.', 'Zo kan het naar de burcht.',
     'Je leest het lood al als een boek.', 'Daar kijkt straks de hele troonzaal naar.', 'Glas voor een koning, en het past.', 'Ik hoor de herauten al blazen.', 'Dat is vakwerk voor het hof.', 'Het raam is bijna af. Nog even!', 'Een ruitje van de roos! Daar zit een edelsteen in.', 'Dit is het lastigste stukje van de kroon.', 'De roos is af. Zelfs de koning kan dit niet.'];
-  const REGELNAAM = { ster: 'Ster', getal: 'Getal', lood: 'Lood', kraal: 'Kraaltje', kader: 'Kadertje', vorm: 'Vorm', teken: 'Tekens', draai: 'Draaipunt', even: 'Even groot', buur: 'Buren', denk: 'Vooruitdenken' };
+  const REGELNAAM = { ster: 'Ster', getal: 'Getal', lood: 'Lood', kraal: 'Kraaltje', kader: 'Kadertje', vorm: 'Vorm', teken: 'Tekens', draai: 'Draaipunt', even: 'Even groot', buur: 'Buren', kruis: 'Kruispunt', denk: 'Vooruitdenken' };
 
   // ---------------------------------------------------------------- opslag (alleen op dit apparaat, bewust niet in SLEUTELS)
   function leeg() { return { v: 1, ronde: 2, op: {}, bezig: {}, inst: { g: 1 }, tips: {}, uitleg: 0, laatste: null, h: 0, brieven: {} }; }
@@ -2935,6 +3008,21 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GM;
     ctx.font = '800 ' + Math.round(s * 0.3) + 'px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = kl; ctx.fillText(String(n), x, y + s * 0.015);
   }
+  // een kruispunt: een tinnen knoop met een getal, op een hoekje tussen vier vakjes (goud als het klopt, rood als het zeker fout is)
+  function tekenKruis(ctx, x, y, s, n, st, extra) {
+    const r = Math.max(6, s * 0.18), kl = st === 'fout' ? '#B3261E' : '#21170F';
+    if (st === 'goed' || extra) gloed(ctx, x, y, r * 2, 'rgba(255,230,140,' + (extra ? 0.9 : 0.7) + ')');
+    ctx.beginPath(); ctx.arc(x + r * 0.12, y + r * 0.16, r, 0, 7); ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, r + Math.max(1.5, r * 0.18), 0, 7); ctx.fillStyle = 'rgba(255,250,235,.92)'; ctx.fill();
+    const g = ctx.createRadialGradient(x - r * 0.4, y - r * 0.45, r * 0.05, x, y, r * 1.05);
+    if (st === 'goed' || extra) { g.addColorStop(0, '#FFFBE0'); g.addColorStop(0.5, '#F4D86A'); g.addColorStop(1, '#C9973F'); }
+    else if (st === 'fout') { g.addColorStop(0, '#FFF0EE'); g.addColorStop(0.6, '#F4B1AA'); g.addColorStop(1, '#D9675E'); }
+    else { g.addColorStop(0, '#FFFFFF'); g.addColorStop(0.55, '#DCE1E8'); g.addColorStop(1, '#9AA3B0'); }
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = g; ctx.fill();
+    ctx.lineWidth = Math.max(1.2, r * (st === 'fout' ? 0.2 : 0.15)); ctx.strokeStyle = kl; ctx.stroke();
+    ctx.font = '800 ' + Math.round(r * 1.3) + 'px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = kl; ctx.fillText(String(n), x, y + r * 0.06);
+  }
   // de iconen van de regels (voor de uitleg en de chips)
   const ICOON = {
     ster: '<svg viewBox="0 0 56 56" aria-hidden="true"><rect x="2" y="2" width="52" height="52" rx="10" fill="#5FA2DB" stroke="#231A26" stroke-width="2.5"/><polygon points="28,8 32.9,21.3 47,21.8 35.9,30.5 39.8,44.2 28,36.2 16.2,44.2 20.1,30.5 9,21.8 23.1,21.3" fill="#F4CF55" stroke="#2A1E10" stroke-width="2.2" stroke-linejoin="round"/></svg>',
@@ -2948,6 +3036,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GM;
     buur: '<svg viewBox="0 0 56 56" aria-hidden="true"><rect x="2" y="2" width="52" height="52" rx="10" fill="#6E4AA0" stroke="#231A26" stroke-width="2.5"/><path d="M28 10 L43.6 19 V37 L28 46 L12.4 37 V19 Z" fill="#F4CF55" stroke="rgba(255,250,235,.92)" stroke-width="6" stroke-linejoin="round" paint-order="stroke"/><path d="M28 10 L43.6 19 V37 L28 46 L12.4 37 V19 Z" fill="none" stroke="#21170F" stroke-width="2.2" stroke-linejoin="round"/><text x="28" y="35.5" text-anchor="middle" font-size="21" font-weight="800" fill="#21170F" font-family="Bricolage Grotesque, system-ui, sans-serif">3</text></svg>',
     teken: '<svg viewBox="0 0 56 56" aria-hidden="true"><rect x="2" y="2" width="52" height="52" rx="10" fill="#23855A" stroke="#231A26" stroke-width="2.5"/><g stroke="#21170F" stroke-width="2" stroke-linejoin="round"><path d="M19 9v4M19 27v4M8 20h4M26 20h4M11.2 12.2l2.8 2.8M24 25l2.8 2.8M11.2 27.8l2.8-2.8M24 15l2.8-2.8"/><circle cx="19" cy="20" r="5.5" fill="#F4CF55"/><path d="M38 30 L44 40 A7 7 0 1 1 32 40 Z" fill="#4A8FD9"/></g></svg>',
   };
+  ICOON.kruis = '<svg viewBox="0 0 56 56" aria-hidden="true"><rect x="2" y="2" width="52" height="52" rx="10" fill="#23855A"/><path d="M12 2H28V28H2V12A10 10 0 0 1 12 2Z" fill="#C0392B"/><path d="M28 2H44A10 10 0 0 1 54 12V28H28Z" fill="#E8961E"/><rect x="2" y="2" width="52" height="52" rx="10" fill="none" stroke="#231A26" stroke-width="2.5"/><path d="M3 28H53M28 3V28" stroke="#3C3B43" stroke-width="5"/><circle cx="28" cy="28" r="12" fill="rgba(255,250,235,.92)"/><circle cx="28" cy="28" r="10" fill="#DCE1E8" stroke="#21170F" stroke-width="2.2"/><text x="28" y="33.6" text-anchor="middle" font-size="15" font-weight="800" fill="#21170F" font-family="Bricolage Grotesque, system-ui, sans-serif">3</text></svg>';
   const REGELDEF = {
     ster: { id: 'ster', naam: 'Ster', zin: 'Elk vlak heeft precies één ster.' },
     getal: { id: 'getal', naam: 'Getal', zin: 'Het vlak met dit getal heeft precies zoveel vakjes. Een getal kan op een ster staan, of ergens anders in het vlak.' },
@@ -2958,6 +3047,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GM;
     teken: { id: 'teken', naam: 'Tekens', zin: 'Gelijke tekens (zon, maan, blad, druppel) horen in hetzelfde vlak, verschillende tekens nooit.' },
     even: { id: 'even', naam: 'Even groot', zin: 'Staat het stempel met de twee blokjes op het kozijn, dan raken vlakken die even groot zijn elkaar nergens. Alleen een hoekje raken mag wel.' },
     buur: { id: 'buur', naam: 'Buren', zin: 'Het vlak met een zeshoekje grenst aan precies zoveel andere vlakken. Alleen een hoekje raken telt niet.' },
+    kruis: { id: 'kruis', naam: 'Kruispunt', zin: 'Een getal in een rondje, op een hoekje tussen vier vakjes. Op dat kruispunt komen precies zoveel looddraden samen: 0, 2, 3 of 4.' },
     draai: { id: 'draai', naam: 'Draaipunt', zin: 'Een rondje met een puntje, in een vakje, op een rand of op een hoekje. Draai het vlak een halve slag om het draaipunt: het ziet er precies hetzelfde uit.' },
   };
 
@@ -3201,8 +3291,19 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GM;
           ctx.drawImage(sp, x - gd / 2, y - gd / 2, gd, gd);
         });
       }
+      // de kruispunten: op het hoekje linksboven van een vakje
+      if (P.kruis && P.kruis.length) {
+        const gk = Math.ceil(Math.max(6, s * 0.18) * 4.8);
+        P.kruis.forEach((kv, i) => {
+          const st = B.con && B.con.kruis ? B.con.kruis.get(i) : null, c = kv[0], x = m + (c % P.w) * s, y = m + ((c / P.w) | 0) * s;
+          const sp = sprite('kruis' + kv[1] + st + (B.gloei > 0 ? 'x' : ''), gk, f, (x2, cx, cy) => tekenKruis(x2, cx, cy, s, kv[1], st, B.gloei > 0));
+          ctx.drawImage(sp, x - gk / 2, y - gk / 2, gk, gk);
+        });
+      }
       ctx.restore();
     }
+    // het licht van de hint op een kruispunt
+    if (B.kruisH != null && P.kruis && P.kruis[B.kruisH]) { const c = P.kruis[B.kruisH][0], x = m + (c % P.w) * s, y = m + ((c / P.w) | 0) * s; ctx.save(); ctx.strokeStyle = '#FFD84A'; ctx.lineWidth = Math.max(3, s * 0.07); ctx.setLineDash([s * 0.1, s * 0.07]); ctx.beginPath(); ctx.arc(x, y, s * 0.3, 0, 7); ctx.stroke(); ctx.restore(); }
     // het licht van de hint op een spijkertje of kraaltje
     if (B.symRand != null) { const M = randMidden(P, B.symRand, m, s); ctx.save(); ctx.strokeStyle = '#FFD84A'; ctx.lineWidth = Math.max(3, s * 0.07); ctx.setLineDash([s * 0.1, s * 0.07]); ctx.beginPath(); ctx.arc(M.x, M.y, s * 0.3, 0, 7); ctx.stroke(); ctx.restore(); }
     // het doel van de hint
@@ -3435,6 +3536,43 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GM;
     for (const [x, y] of [[0.12, 0.92], [0.86, 0.98], [0.82, 1.24], [0.16, 1.2]]) { v.push({ t: 'ell', cx: x, cy: y, rx: 0.05, ry: 0.035, k: '#F4CF55' }); v.push({ t: 'rect', x: x - 0.008, y: y - 0.035, w: 0.016, h: 0.07, k: '#21170F' }); v.push({ t: 'ell', cx: x - 0.01, cy: y - 0.05, rx: 0.03, ry: 0.02, k: '#E6DECB' }); }
     return v;
   })();
+  // Het net, voor het vissersgilde: de zon door het water in de roos, een bootje van onderen, een net met een grote vis en vier knopen, zeewier en de zeebodem
+  const TAF_NET = (function () {
+    const v = [];
+    v.push({ t: 'rect', x: 0, y: 0, w: 1, h: RH, k: '#2B5EA8' });
+    v.push({ t: 'rect', x: 0, y: 0, w: 1, h: 1.05, k: '#3E7CC4' });
+    v.push({ t: 'rect', x: 0, y: 0, w: 1, h: 0.5, k: '#5FA2DB' });
+    v.push({ t: 'ell', cx: 0.5, cy: 0.2, rx: 0.1, ry: 0.1, k: '#F4CF55' });
+    // in de zijrondjes van de roos een visje
+    for (const [x, k, z] of [[0.3, '#E8961E', 1], [0.7, '#E6DECB', -1]]) { v.push({ t: 'ell', cx: x + z * 0.02, cy: 0.38, rx: 0.075, ry: 0.045, k: k }); v.push({ t: 'poly', p: [[x - z * 0.04, 0.38], [x - z * 0.12, 0.32], [x - z * 0.12, 0.44]], k: k }); }
+    // zonnestralen door het water
+    for (const [x1, x2] of [[0.3, 0.06], [0.7, 0.94]]) v.push({ t: 'band', x1: x1, y1: 0.5, x2: x2, y2: 1.4, d: 0.045, k: '#5FA2DB' });
+    // het bootje van onderen, en het touw naar het net
+    v.push({ t: 'poly', p: [[0.14, 0.52], [0.86, 0.52], [0.74, 0.62], [0.26, 0.62]], k: '#7A4E2D' });
+    v.push({ t: 'band', x1: 0.5, y1: 0.62, x2: 0.5, y2: 0.74, d: 0.025, k: '#B9821F' });
+    // de grote vis in het net
+    v.push({ t: 'poly', p: [[0.74, 1.12], [0.97, 0.94], [0.93, 1.12], [0.97, 1.3]], k: '#E8961E' });
+    v.push({ t: 'ell', cx: 0.46, cy: 1.12, rx: 0.33, ry: 0.2, k: '#E8961E' });
+    v.push({ t: 'ell', cx: 0.46, cy: 1.22, rx: 0.27, ry: 0.08, k: '#F4CF55', onder: 1.32 });
+    v.push({ t: 'ell', cx: 0.24, cy: 1.05, rx: 0.055, ry: 0.055, k: '#FBF6E9' }); v.push({ t: 'ell', cx: 0.24, cy: 1.05, rx: 0.028, ry: 0.028, k: '#21170F' });
+    // het net: de rand van de zak, twee touwen erdoor van boven naar beneden en twee dwars, met een knoop op elk kruisje
+    const zak = [[0.14, 0.74], [0.86, 0.74], [0.82, 1.3], [0.62, 1.5], [0.38, 1.5], [0.18, 1.3]];
+    const net = v.length; v.push({ t: 'poly', geen: true, p: zak });
+    for (let i = 0; i < zak.length; i++) { const a = zak[i], b = zak[(i + 1) % zak.length]; v.push({ t: 'band', x1: a[0], y1: a[1], x2: b[0], y2: b[1], d: 0.026, k: '#E6DECB' }); }
+    for (const x of [0.37, 0.63]) v.push({ t: 'band', x1: x, y1: 0.7, x2: x, y2: 1.55, d: 0.022, k: '#E6DECB', in: net });
+    for (const y of [0.98, 1.24]) v.push({ t: 'band', x1: 0.05, y1: y, x2: 0.95, y2: y, d: 0.022, k: '#E6DECB', in: net });
+    for (const x of [0.37, 0.63]) for (const y of [0.98, 1.24]) v.push({ t: 'ell', cx: x, cy: y, rx: 0.045, ry: 0.045, k: '#B9821F' });
+    // twee vissen buiten het net
+    v.push({ t: 'ell', cx: 0.84, cy: 0.66, rx: 0.08, ry: 0.045, k: '#C0392B' }); v.push({ t: 'poly', p: [[0.9, 0.66], [0.97, 0.61], [0.97, 0.71]], k: '#C0392B' });
+    v.push({ t: 'ell', cx: 0.14, cy: 1.46, rx: 0.08, ry: 0.045, k: '#E6DECB' }); v.push({ t: 'poly', p: [[0.08, 1.46], [0.02, 1.41], [0.02, 1.51]], k: '#E6DECB' });
+    // zeewier aan de zijkanten
+    for (const [x, z] of [[0.05, 1], [0.95, -1]]) { let px = x, py = RH; for (let i = 0; i < 3; i++) { const nx = x + (i % 2 ? z : -z) * 0.03, ny = py - 0.11; v.push({ t: 'band', x1: px, y1: py, x2: nx, y2: ny, d: 0.035, k: '#23855A' }); px = nx; py = ny; } }
+    // de zeebodem met een schelp en een zeester
+    v.push({ t: 'poly', p: [[0, 1.66], [0.3, 1.62], [0.6, 1.66], [1, 1.61], [1, RH + 0.01], [0, RH + 0.01]], k: '#E9C043' });
+    v.push({ t: 'ell', cx: 0.3, cy: 1.75, rx: 0.08, ry: 0.05, k: '#8E2453' });
+    { const cx = 0.7, cy = 1.74, p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 0.035 : 0.085; p.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); } v.push({ t: 'poly', p: p, k: '#C0392B' }); }
+    return v;
+  })();
   function binnen(f, x, y) {
     switch (f.t) {
       case 'rect': if (f.in === 'zijkant' && !(((x - 0.5) / 0.43) ** 2 <= 1)) return false; return x >= f.x && x <= f.x + f.w && y >= f.y && y <= f.y + f.h;
@@ -3444,7 +3582,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GM;
     }
     return false;
   }
-  function kleurOp(x, y) { for (let i = TAFEREEL.length - 1; i >= 0; i--) if (binnen(TAFEREEL[i], x, y)) return TAFEREEL[i].k; return '#3E7CC4'; }
+  function kleurOp(x, y) { for (let i = TAFEREEL.length - 1; i >= 0; i--) if (!TAFEREEL[i].geen && binnen(TAFEREEL[i], x, y)) return TAFEREEL[i].k; return '#3E7CC4'; }
   // waar komt elk ruitje: twaalf vakken in het raam (van onder naar boven), drie in de roos
   const VAK = (function () { const v = []; for (let r = 3; r >= 0; r--) for (let c = 0; c < 3; c++) v.push({ x: c / 3, y: 0.5 + r / 3, w: 1 / 3, h: 1 / 3 }); for (const [x, y] of [[0.3, 0.38], [0.5, 0.2], [0.7, 0.38]]) v.push({ x: x - 0.135, y: y - 0.135, w: 0.27, h: 0.27, rond: 1 }); return v; })();
   const VAKKLEUR = {};
@@ -3509,6 +3647,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GM;
         voor: ['Er stond vanochtend een pot honing op de werkbank, met een briefje van <b>imker Mette Raat</b> uit het klooster. Ze wil een raam voor de kapel in de kloostertuin: een bijenkorf tussen de bloemen.', 'Bijen bouwen hun raat van zeshoekjes, en elke cel weet precies hoeveel buren ze heeft. Daarom staan er nu <b>zeshoekjes</b> in het glas:'],
         regels: [['buur', 'Het getal in een zeshoekje zegt aan hoeveel andere vlakken zijn vlak grenst, met een hele rand. Alleen een hoekje raken telt niet.']],
         na: ['Het vlak met het zeshoekje krijgt dus niet meer buren dan het getal, en ook niet minder.'] } },
+    { nr: 9, pre: 'g9', kort: 'het net', bon: BON9, tips: TIPS9, klaar: KLAAR9, taf: TAF_NET, regels: ['ster', 'getal', 'lood', 'kraal', 'kader', 'vorm', 'teken', 'draai', 'even', 'buur', 'kruis'], raam: 'Het raam met het net vol vissen, voor het vissersgilde',
+      onder: 'Veeg vanaf een ster om glas te leggen, of langs een lijntje om lood te trekken. Een kruispunt zegt hoeveel looddraden er op dat hoekje samenkomen. Weet je een vlak zeker? Zet het vast.',
+      brief: { kop: 'Een mand vis op de stoep', groet: 'Met een stevige knoop,',
+        voor: ['Netboetster <b>Aagje Knoop</b> van het vissersgilde stond vanochtend met een mand vis op de stoep. Ze wil een raam voor de kapel aan de haven: de zee van onderen, met een net vol vissen.', 'Een netboetster kijkt de hele dag naar knopen: op elk kruisje van het net komen de touwen samen. Daarom staan er nu <b>kruispunten</b> in het glas:'],
+        regels: [['kruis', 'Een getal in een rondje, op een hoekje tussen vier vakjes. Zoveel looddraden komen daar samen: 0, 2, 3 of 4.']],
+        na: ['Een 1 bestaat niet: lood houdt nooit zomaar op een hoekje op. Een 0 betekent dat de vier vakjes bij hetzelfde vlak horen, en bij een 4 kruisen twee looddraden elkaar.'] } },
   ].filter((h, k) => PUZZELS[k] && PUZZELS[k].length);
   HOOFDSTUK.forEach(h => { h.ruitjes = (PUZZELS[h.nr - 1] || []).map((t, i) => ({ id: h.pre + '-' + String(i + 1).padStart(2, '0'), nr: i + 1, t: t, roos: i >= 12 })); });
   function raamKlaar(k) { const h = HOOFDSTUK[k]; return !!h && h.ruitjes.length >= 12 && h.ruitjes.slice(0, 12).every(r => opslag.op[r.id]); }
@@ -3669,7 +3813,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GM;
     if (!P) return; con = GM.controle(P, cel, loodNu());
     const cv = $('doek'), ctx = cv.getContext('2d'); ctx.setTransform(geo.dpr * ZOOM.scherp, 0, 0, geo.dpr * ZOOM.scherp, 0, 0);
     tekenBord(ctx, { f: geo.dpr * ZOOM.scherp, P: P, cel: cel, lood: lood, vast: isVast, alles: klaar ? loodA : 0, sym: symA, flits: flits, sleutel: RT.id, kleur: kleur, con: con, s: geo.s, m: geo.m, W: geo.W, H: geo.H, veeg: veeg, gloei: gloei,
-      licht: hintNu && hintFase >= 1 ? hintNu.licht : null, symRand: hintNu && hintFase >= 1 && hintNu.symRand != null ? hintNu.symRand : null, doel: hintNu && hintFase === 2 ? hintNu.doel : null, doelRand: hintNu && hintFase === 2 ? (hintNu.zet && hintNu.zet.lood != null ? hintNu.zet.lood : null) : null,
+      licht: hintNu && hintFase >= 1 ? hintNu.licht : null, symRand: hintNu && hintFase >= 1 && hintNu.symRand != null ? hintNu.symRand : null, kruisH: hintNu && hintFase >= 1 && hintNu.kruis != null ? hintNu.kruis : null, doel: hintNu && hintFase === 2 ? hintNu.doel : null, doelRand: hintNu && hintFase === 2 ? (hintNu.zet && hintNu.zet.lood != null ? hintNu.zet.lood : null) : null,
       cursor: kbd && document.activeElement === $('cellen') ? cursor : null, pen: pen, zonderSter: zonderSter(), zweef: zweefRand, zweefWeg: zweefRand != null && lood.has(zweefRand) });
   }
   // ---- de maat van het bord
@@ -3729,6 +3873,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GM;
         else if (T.length === 2) { const ander = T[0] === c ? T[1] : T[0]; waar = 'een draaipunt op de rand ' + (ander === c + 1 ? 'rechts' : ander === c - 1 ? 'links' : ander > c ? 'onder' : 'boven'); }
         else { const rr = ((dp[0] / 2) | 0) > r ? 'onder' : 'boven', kk = ((dp[1] / 2) | 0) > k ? 'rechts' : 'links'; waar = 'een draaipunt op het hoekje ' + kk + rr; }
         const v = con.draai ? con.draai.get(i) : null; t += ', ' + waar + (v === 'goed' ? ' dat klopt' : v === 'fout' ? ' dat niet klopt' : '');
+      });
+      if (P.kruis) P.kruis.forEach((kv, i) => {
+        const j = P.kruisVak[i].indexOf(c); if (j < 0) return;
+        const v = con.kruis ? con.kruis.get(i) : null; t += ', een kruispunt met ' + kv[1] + ' op het hoekje ' + ['rechtsonder', 'linksonder', 'rechtsboven', 'linksboven'][j] + (v === 'goed' ? ' dat klopt' : v === 'fout' ? ' dat niet klopt' : '');
       });
       d.setAttribute('aria-label', t);
     }
@@ -4588,7 +4736,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GM;
     if (!opslag.brief && !opslag.uitleg) setTimeout(brief, 300); else if (!opslag.uitleg) setTimeout(uitleg, 300); else if (H.nr > 1 && !opslag.brieven[H.nr]) setTimeout(brief, 300);
   }
   init();
-  window.__glas = { GM: GM, get RUITJES() { return RUITJES; }, HOOFDSTUK: HOOFDSTUK, get H() { return H; }, kiesHoofdstuk: k => { kiesHoofdstuk(k); tekenOverzicht(); }, naarHoofdstuk: naarHoofdstuk, start: start, get P() { return P; }, get cel() { return cel; }, get lood() { return lood; }, get con() { return con; }, get geo() { return geo; }, get ZOOM() { return ZOOM; }, opslag: () => opslag, vraagHint: vraagHint, hintMeer: hintMeer, hintDoe: hintDoe, zetVast: zetVast, herteken: () => herteken(), get vast() { return vast; }, loodNu: () => loodNu(), get laatstePen() { return laatstePen; }, naarOverzicht: naarOverzicht, tekenRaam: tekenRaam, VAK: VAK };
+  window.__glas = { GM: GM, get RUITJES() { return RUITJES; }, HOOFDSTUK: HOOFDSTUK, get H() { return H; }, kiesHoofdstuk: k => { kiesHoofdstuk(k); tekenOverzicht(); }, naarHoofdstuk: naarHoofdstuk, start: start, get P() { return P; }, get cel() { return cel; }, get lood() { return lood; }, get con() { return con; }, get geo() { return geo; }, get ZOOM() { return ZOOM; }, opslag: () => opslag, vraagHint: vraagHint, hintMeer: hintMeer, hintDoe: hintDoe, get hintNu() { return hintNu; }, zetVast: zetVast, herteken: () => herteken(), get vast() { return vast; }, loodNu: () => loodNu(), get laatstePen() { return laatstePen; }, naarOverzicht: naarOverzicht, tekenRaam: tekenRaam, VAK: VAK };
 })();
 // ==== SPEL eind
 </script>

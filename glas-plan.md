@@ -55,6 +55,14 @@ Van *The Artisan of Glimmith* (Lunarch Studios) nemen we alleen het idee over: e
 
 ---
 
+### Negende ronde: hoofdstuk 9, het kruispunt (8 december 2026)
+
+Ruben: "Ja, ga maar verder met hoofdstuk 9."
+
+- **Het kruispunt**: een getal in een rondje op een hoekje tussen vier vakjes. Het zegt hoeveel looddraden daar samenkomen: 0, 2, 3 of 4 (een 1 bestaat niet, want lood houdt nooit zomaar op een hoekje op).
+- **Het raam**: bestelling IX, van netboetster Aagje Knoop van het vissersgilde. De zee van onderen, met een bootje, een net met een grote vis en vier knopen, zeewier en de zeebodem, voor de kapel aan de haven. Het plan noemde hier Ruben de Duiker onder water; in de middeleeuwse wereld is dat het net van de vissers geworden.
+- **15 puzzels**, elk met een eigen vorm, van een zandloper van 10 vakjes tot een hart van 59. Nagekeken: precies één oplossing, zonder gokken op te lossen (ook met alleen hints), en de kruispunten zijn steeds echt nodig. Een losse teller rekende er 14 van de 15 helemaal na.
+
 ### Achtste ronde: lood trekken, en elk ruitje een eigen vorm (8 december 2026)
 
 Ruben, na het spelen: "Het speelt minder lekker dan Artisan of Glimmith, want bijvoorbeeld hetzelfde vakje kan niet gescheiden worden door een loodrand. Kijk dus nog eens goed naar Artisan of Glimmith. Daarnaast moet elke puzzel een andere vorm hebben, want steeds 5x5 is heel snel erg saai. Ik snap dat je dan allemaal nieuwe puzzels moet maken, maar het moet een soort progressie zijn, dus natuurlijk en logisch. Doe alles nu al aanpassen."

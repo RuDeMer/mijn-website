@@ -55,6 +55,14 @@ Van *The Artisan of Glimmith* (Lunarch Studios) nemen we alleen het idee over: e
 
 ---
 
+### Elfde ronde: hoofdstuk 11, de vlinder (8 december 2026)
+
+Ruben: "Ja, ga maar verder met hoofdstuk 11."
+
+- **De vlinder**: het vlak met een vlinder kun je dubbelvouwen, van boven naar beneden of van links naar rechts, en dan vallen de twee helften precies op elkaar. Waar de vouw komt, zoek je zelf uit. Schuin vouwen telt niet.
+- **Het raam**: bestelling XI, van kruidenvrouw Hilde Zwaluwstaart. Een grote vlinder boven de bloemen, voor de kapel bij de kruidentuin. Het plan noemde hier het Rommelhotel aan de gracht; een vlinder past beter bij de regel en bij de middeleeuwse wereld.
+- **15 puzzels**, elk met een eigen vorm, van een L van 10 vakjes tot een boog van 58. Nagekeken: precies één oplossing, zonder gokken op te lossen (ook met alleen hints), en de vlinders zijn steeds echt nodig. Een losse teller rekende er 14 van de 15 helemaal na.
+
 ### Tiende ronde: hoofdstuk 10, de pijl (8 december 2026)
 
 Ruben: "Ja, ga maar verder met hoofdstuk 10."

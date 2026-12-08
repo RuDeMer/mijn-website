@@ -2026,3 +2026,62 @@ print('kopie in de werkplaats:', 'gelijk' if json.loads(m.group(1)) == h else 'V
   - alle pagina's met het nieuwe blok, zonder fouten of overtredingen van het veiligheidsbeleid.
 
   **Niet getest: Safari en het geluid op een echte iPhone.**
+
+## Rommelglas (proefversie, 7 december 2026, Claude Code)
+
+- **Wat het is**: `rommelglas.html`, een glas-in-loodpuzzel. Je verdeelt een raam in vlakken van gekleurd glas, met regels als symbolen. Het is een eigen ontwerp, naar alleen het idee van The Artisan of Glimmith (een raster verdelen in vlakken, met regels). Er is niets van dat spel overgenomen, en Claude Code heeft het spel niet bekeken. Het plan staat in `glas-plan.md`. Ruben keurde het goed op 7 december 2026: de naam, dertien regels in twaalf hoofdstukken plus een meesterraam, de bediening en de taferelen van de ramen.
+- **Nu: de proefversie**. Die bevat hoofdstuk 1 (de regels ster en getal) met **15 puzzels** en het raam van de vlaai. De proef staat **onvindbaar** op de site (besluit van Ruben):
+  - niet op de homepage, zonder advertentie en niet aan de Rommelgracht (die lezen alleen de labels van de homepage);
+  - met `noindex, nofollow`;
+  - zonder scorebord;
+  - met een eigen opslag per apparaat: localStorage **`rommelglas-proef`**, **bewust niet in `SLEUTELS`**, zodat de REGELS en de scoreserver nog niet hoeven te veranderen.
+
+  In de werkplaats staat de pagina wel bij "Nog niet op de homepage". **Zet hem daar niet op de homepage, zolang het de proef is.**
+- **De pagina is de bron.** De generator, de oplossers en de tests staan in de kladmap van Claude Code, niet in de repository. Het script heeft deze delen, na de gedeelde blokken (scorebord, grapjes en de spelbalk, letterlijk gelijk):
+  - de motor `GM`, tussen `// ==== MOTOR begin` en `// ==== MOTOR eind`. Daarin staan het lezen en schrijven van een puzzel, de stukken glas (`normaal`, `stukken`), de controle per symbool (`controle`), de logische oplosser met redenen (`FAM`, `VOLGORDE`, `propageer`, `denk`, `logisch`), de teller (`tel`) en de hint (`hint`). De motor is in Node te testen door dat stuk uit de pagina te knippen;
+  - de weergave, tussen `// ==== SPEL begin` en `// ==== SPEL eind`.
+
+  De testhaak is `window.__glas`.
+- **Het idee**: **elk vlak heeft precies één ster.** Elke ster is vanaf het begin al een stukje glas (stuk `s + 1`). Een ster blijft altijd bij zijn eigen vlak. Stukjes glas zonder ster (nummer groter dan het aantal sterren) zijn kladjes: veeg je ze in een vlak met een ster, dan smelten ze samen. Een getal zegt hoeveel vakjes zijn vlak heeft. Het mag op een ster staan of los in het vlak.
+- **Een puzzel** is een tekst: `w.h|gaten|tekens|oplossing`.
+  - `tekens` is bijvoorbeeld `s12` (een ster in vakje 12) of `g12:4` (het getal 4 in vakje 12).
+  - `oplossing` geeft per vakje het nummer van zijn ster (0-9, a-z), met een punt bij een gat.
+  - Randen hebben een nummer: `rand(a, b)` is 2c (rechts) of 2c + 1 (onder).
+  - De ids zijn `g1-01` tot en met `g1-15`. **Houd deze vijftien puzzels als de eerste van hoofdstuk 1, met dezelfde ids**, zodat de opslag van de proef straks kan worden overgenomen.
+- **De bediening** (alles in de weergave):
+  - **Glas**: veeg vanaf glas, en dat vlak groeit mee. Veeg je terug over je eigen spoor, dan gaan die vakjes er weer af (`V.pad` met een kopie per stap). Een nieuw vakje telt pas als je er een stukje in bent, en een schuine stap gaat via het vakje ertussen. Tik op een leeg vakje: het komt bij het vlak dat je net gebruikte, of bij het enige vlak ernaast. Tik op glas: weer leeg.
+  - **Lood**: tik op een rand, of veeg langs de lijnen (de lijn springt naar het dichtstbijzijnde kruispunt). Op een telefoon verschijnt er een vergrootglaasje boven je vinger. Lood dat je zelf legt, glanst wat lichter. Over lood kun je geen glas vegen.
+  - **Muis**: de rechtermuisknop tekent lood. Houd je een vlak met een ster ingedrukt, dan kies je zijn kleur.
+  - **Grote borden**: knijpen en schuiven met twee vingers, en op een aanraakscherm de knoppen − ⤢ +. Eén vinger tekent altijd.
+  - **Toetsenbord**: de pijltjes, spatie (vegen aan of uit), Backspace, Shift + pijltje (lood), L, Z, Y en H.
+  - Voor een schermlezer is er een raster met een label per vakje (`#cellen`, `aria-activedescendant`).
+- **Hulp terwijl je speelt**:
+  - Een getal of ster met een groen vinkje klopt. Rood is zeker fout: een vlak dat al te groot is, een vlak dat dicht zit en de verkeerde grootte heeft, of een stukje glas zonder ster dat dicht zit.
+  - De hint werkt in twee stappen. Eerst zegt hij welke regel je nu kunt gebruiken en waar, met de vakjes opgelicht. Daarna zegt hij wat je kunt doen, met de knop "Zet het voor me".
+  - De hint wijst eerst een fout aan. Daarna kiest hij het liefst een vakje naast een vlak, en pas daarna een looddraad. Een hint kost 15 seconden.
+- **Het raam** (`VAK`, `TAFEREEL`):
+  - twaalf ruitjes van onder naar boven, en drie rondjes in de roos (de moeilijkste);
+  - een opgelost ruitje toont het lood van de oplossing, en elk vakje krijgt de kleur van het tafereel op die plek (zo herken je de vlaai);
+  - het tafereel bestaat uit eenvoudige vormen (`rect`, `ell`, `poly`, `band`); de bovenste vorm wint;
+  - is het raam af, dan schijnt de zon erdoorheen.
+  - Bij het oplossen schuift er een veeg van licht over het bord, gloeit het glas en vliegt het ruitje naar het raam. Bij minder beweging gebeurt dat niet.
+- **Zuinig**: het kozijn, het licht, de textuur, de sterren en de soldeerpuntjes worden één keer per maat en thema getekend (`CACHE`, `sprite`). Daarna komen ze er als plaatje op. Gemeten met een vier keer trage processor, software-tekenen en een scherm dat drie keer zo scherp is: een 8×8 kostte eerst 96 ms per keer tekenen, nu 25 ms. Een hint duurt hooguit 27 ms.
+- **De puzzels** komen uit een generator (in de kladmap). Die verdeelt het bord, zet in elk vlak een ster, begint met een getal in elk vakje, en haalt getallen weg zolang de puzzel precies één oplossing heeft en zonder gokken op te lossen is. Daarna kiest hij per plek een puzzel die past bij de moeilijkheid:
+  - 1 tot en met 3: alleen getallen op de sterren, zonder vooruitdenken;
+  - 4: het eerste getal dat los staat;
+  - daarna steeds meer vooruitdenken, tot zo'n 12 keer bij het 8×8-bord;
+  - drie puzzels hebben een vorm: 8 met een pilaar, 11 met een boog en 13 rond.
+
+  **Nagekeken**:
+  - alle 15 hebben precies één oplossing, volgens de motor en volgens de eerste proefoplosser (los geschreven);
+  - 1 tot en met 13 ook volgens een losse teller die alles uitprobeert (14 en 15 zijn daarvoor te groot om snel na te rekenen);
+  - elke puzzel is op te lossen door alleen op Hint en "Zet het voor me" te tikken (12 tot 51 hints).
+- **Getest** (7 december 2026, Chromium):
+  - de motor in Node: 7.707 controles (de oplossing klopt, een oplossing die net niet goed is, is nooit opgelost, een goed begin is nooit rood, bewaren en laden, lezen en schrijven);
+  - in de browser op 390 breed met aanraken: vegen, terugvegen, tikken, lood tikken en vegen, over lood vegen, ongedaan maken, opnieuw, wissen, herladen, de hint (ook bij een fout), oplossen met alleen hints, lang drukken voor een kleur, en het vergrootglaasje;
+  - op 1280 breed in donker: oplossen met de muis en met alleen het toetsenbord, de rechtermuisknop, en rood bij een te groot vlak;
+  - op 360 breed met minder beweging: knijpen en zoomen op 8×8, en oplossen;
+  - niets opzij te scrollen, geen fouten en geen overtredingen van het veiligheidsbeleid; de gedeelde blokken zijn gelijk.
+
+  **Niet getest: een echte iPhone en Android-telefoon, en het geluid.**
+- **Volgende stappen** (zie het plan): eerst speelt Ruben de proef op zijn telefoon. Daarna komen hoofdstuk 2 en verder, en de puzzel van de dag. Voor de echte versie: `rommelglas-v1` in `SLEUTELS` en in de REGELS (in het gedeelde blok én in de scoreserver, op basis van de versie die in Cloudflare draait, 2026-12-08), het scorebord `glas`, de homepage-onderdelen, een advertentie, de werkplaats en `privacy.html`.

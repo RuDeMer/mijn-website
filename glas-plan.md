@@ -21,6 +21,16 @@ Wat Ruben vond, en wat er veranderd is:
 
 Voor de volgende hoofdstukken betekent dat: elk hoofdstuk een werkbon van een klant, met een eigen briefje bij het afleveren.
 
+### Derde ronde: middeleeuws en fantasy (8 december 2026)
+
+Ruben: "Ik vind Meester Ludo en dat handschrift echt goed. Kunnen we de kat weghalen en het middeleeuws maken? Echt fantasy-achtig."
+
+- Ludo en zijn handschrift blijven. De kat is weg.
+- De werkbank is een middeleeuwse glaswerkplaats: ruwe eiken planken, kaarsen die flakkeren, perkament met een schets en een lakzegel, een ganzenveer, een open glasboek met runen, een zandloper, pigment, edelstenen, betoverde scherven die zacht gloeien, een kolenvuur met een soldeerijzer, en een draakje dat zich warmt bij het vuur. Overdag valt er gekleurd licht door een glas-in-loodraam; 's nachts alleen kaarslicht.
+- De interface is perkament met lakzegels, een houten uithangbord aan kettingen, een zandloper bij de klok en koperen klinknagels, met de letters Cinzel en Alegreya.
+- De werkbon heet nu **bestelling** (met Romeinse cijfers), je bent Ludo's **leerling**, en de werkplaats staat in de oude toren bij de Rommelpoort. Goed glas houdt een beetje van het licht vast.
+- Voor de volgende hoofdstukken: elke bestelling komt van iemand uit die wereld (de koning voor de kroon, de ridders voor de arend, enzovoort).
+
 Een dagelijkse puzzel, net zo snel en verslavend als Rommelkroon. Je verdeelt een raam in vlakken van gekleurd glas. Tussen twee vlakken loopt een looddraad. Kleine symbolen in het raam zeggen hoe de vlakken eruit moeten zien. Een puzzel duurt een paar minuten, met een aha-moment, en je tikt en veegt op het bord.
 
 Van *The Artisan of Glimmith* (Lunarch Studios) nemen we alleen het idee over: een raster verdelen in vlakken, volgens regels. Alles is eigen werk: de naam, de regels, de symbolen, de puzzels, de ramen, de taferelen, de geluiden en de teksten. Ik heb dat spel niet bekeken en ga dat ook niet doen.

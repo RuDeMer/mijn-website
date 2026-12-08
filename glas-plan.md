@@ -55,6 +55,35 @@ Van *The Artisan of Glimmith* (Lunarch Studios) nemen we alleen het idee over: e
 
 ---
 
+### Dertiende ronde: volume, zoals in The Artisan of Glimmith (8 december 2026)
+
+Ruben: "Ik zie nog steeds alleen puzzels van maximaal 6 bij 6. Artisan of Glimmith heeft soms puzzels van 20 bij 20. Het hoeven er ook niet 15 te zijn per hoofdstuk. Nogmaals, bouw het logischerwijs op, maar ik wil echt volume." En daarna: "Misschien was 20 bij 20 wat overdreven als ik dat zo zie, maar neem alle (1000) puzzels van artisan of glimmith als voorbeeld en pas dat zo toe op Rommelglas."
+
+Wat ik nalas over de opbouw van dat spel (gidsen, een Steam-discussie en recensies; het spel zelf niet): zo'n 1.200 puzzels in 28 gebieden, met elk ongeveer 30 tot 40 puzzels; een moeilijkheid van 1 tot 7; de grootste borden rond de 14 bij 14; en per raam een aantal puzzels om het te herstellen, meer voor zilver en nog meer voor goud, zodat je niet alles hoeft te doen. Alleen die opbouw nemen we over, niets anders.
+
+- **36 ruitjes per bestelling** (was 15), samen **468**. Elk ruitje heeft een **niveau van 1 tot 7** (de stipjes onder het nummer), en het niveau zegt hoe groot het bord is:
+
+  | Niveau | Vakjes | Ongeveer | Per bestelling |
+  |---|---|---|---|
+  | 1 | 12 tot 20 | 4×4 | 4 tot 5 |
+  | 2 | 19 tot 30 | 5×5 | 7 |
+  | 3 | 28 tot 42 | 6×6 | 7 |
+  | 4 | 42 tot 56 | 7×7 | 6 |
+  | 5 | 57 tot 82 | 8×8 tot 9×9 | 5 |
+  | 6 | 84 tot 116 | 10×10 | 4 |
+  | 7 | 120 tot 172 | 12×12 tot 15×15 | 2 |
+
+  De niveaus golven: na een groot ruitje komt er weer een kleiner (1, 1, 1, 2, 1, 2, 2, 3, 2, 1, 3, 2, 3, 4, ...), en de grootste staan achteraan. In het meesterraam is alles een niveau hoger.
+- **Elk ruitje een eigen vorm**, ook nu: 468 verschillende vormen (de 41 soorten uit de achtste ronde, in elke grootte).
+- **De opbouw per bestelling**: ruitje 1 tot 6 de nieuwe regel (met een paar getallen op de sterren), 7 tot 14 met losse getallen erbij, en vanaf 15 steeds een paar regels uit eerdere bestellingen erbij. In de kroon eerst een ruitje met alleen lood en een met alleen kraaltjes. In het meesterraam drie of vier regels door elkaar.
+- **Overslaan mag**: er liggen steeds vier ruitjes open die je nog niet hebt opgelost. Los je er een op, dan gaat de volgende open.
+- **Het raam vult zich in de volgorde waarin je oplost**: de eerste 15 ruitjes die je oplost, worden de 15 vakken van het raam (twaalf en de roos). Bij **15** is het raam **geleverd** en ligt de volgende bestelling klaar; bij **25** krijgt het raam een **zilveren lijst**, bij alle **36** een **gouden**.
+- **De puzzels zijn opnieuw gemaakt** met een nieuwe maker voor grote borden: hij kijkt alleen met de logische oplosser of een puzzel zonder gokken op te lossen is (dan ligt de oplossing vast), en laat de teller weg (die is voor grote borden veel te traag). Hoe ver je vooruit moet denken, hoort bij het niveau (niveau 1 nooit, niveau 7 tot een keer of twaalf).
+- **Nagekeken**: alle 468 zijn zonder gokken op te lossen, ook met alleen hints (in Node en in de browser), en de nieuwe regel van elke bestelling is steeds echt nodig (in het meesterraam elke regel). Elf puzzels waar dat bij grondig nakijken toch niet zo was, zijn vervangen.
+- **Gerepareerd**: het stempel GELEVERD komt met een klap binnen (eerst groter). Op een telefoon maakte dat de pagina even breder, en dan zoomde de telefoon de hele pagina uit. Nu wordt het binnen de bestelling afgeknipt.
+- **De opslag van de proef begint één keer opnieuw** (`ronde: 3`), net als in de achtste ronde: de oude voortgang hoorde bij de oude puzzels. Instellingen, gelezen brieven en `allesOpen` blijven.
+- **Op weg naar 1.000**: dit zijn er 468. De volgende stap is bestellingen zonder nieuwe regel, met steeds een eigen mengsel van regels en een eigen raam (zoals het voorstel in de vijfde ronde), tot er ongeveer 1.000 zijn.
+
 ### Twaalfde ronde: hoofdstuk 12, het oog, en hoofdstuk 13, het meesterraam (8 december 2026)
 
 Ruben: "Ja, ga maar verder met hoofdstuk 12 en 13."

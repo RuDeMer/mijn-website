@@ -55,6 +55,16 @@ Van *The Artisan of Glimmith* (Lunarch Studios) nemen we alleen het idee over: e
 
 ---
 
+### Veertiende ronde: de echte versie (9 december 2026)
+
+Ruben stuurde de scoreserver die in Cloudflare draait (2026-12-08). Daarmee is stap 4 van het plan ("Online") gebouwd, behalve de puzzel van de dag (die komt nog):
+
+- **Je voortgang gaat mee met koppelen** (`rommelglas-v1` in `SLEUTELS`). Wat je in de proef deed, gaat de eerste keer vanzelf mee. Op twee apparaten tegelijk spelen kan: per ruitje blijft je beste keer staan, en het raam onthoudt de volgorde van allebei.
+- **Een scorebord** (`glas`): hoeveel ruitjes je hebt opgelost, en later je langste reeks met de puzzel van de dag.
+- **De scoreserver 2026-12-09** (op jouw bestand gebouwd) draait sinds 9 december 2026 in Cloudflare, en deze versie staat sindsdien online.
+- **Klaar voor de homepage**: het icoon, de categorie Puzzels, "x van 468 ruitjes", de werkplaats en een advertentie (die staat uit tot het label er staat). Het label zet je zelf.
+- De testlink `#alles-open` werkt nog, maar alleen op het apparaat waar je hem opent.
+
 ### Dertiende ronde: volume, zoals in The Artisan of Glimmith (8 december 2026)
 
 Ruben: "Ik zie nog steeds alleen puzzels van maximaal 6 bij 6. Artisan of Glimmith heeft soms puzzels van 20 bij 20. Het hoeven er ook niet 15 te zijn per hoofdstuk. Nogmaals, bouw het logischerwijs op, maar ik wil echt volume." En daarna: "Misschien was 20 bij 20 wat overdreven als ik dat zo zie, maar neem alle (1000) puzzels van artisan of glimmith als voorbeeld en pas dat zo toe op Rommelglas."
@@ -281,5 +291,5 @@ Dit is het belangrijkste werk, en het gebeurt in mijn eigen bestanden (niet in d
 1. **Dit plan** (nu): jij keurt het goed, en kiest de naam en de taferelen.
 2. **De proefversie**: hoofdstuk 1 (ster en getal) met **15 puzzels**, het raam van de vlaai, de bediening helemaal af (vegen, tikken, lood, zoomen, muis en toetsenbord), de vinkjes en rode symbolen, de hint, het feestje en het geluid, in licht en donker. Ik zet hem **onvindbaar** op de site (niet op de homepage, geen advertentie, niet aan de Rommelgracht), met een eigen opslag op je apparaat (`rommelglas-proef`, niet in `SLEUTELS`), zoals bij de proef van Het Grote Proefwerk. Daarvoor hoeft de scoreserver nog niet te veranderen. **Jij speelt hem op je telefoon**, en we gaan pas verder als het tikken en vegen lekker voelt en de puzzels je pakken.
 3. **De rest, hoofdstuk voor hoofdstuk**: de regels van hoofdstuk 2 tot en met 7 en de puzzel van de dag, dan hoofdstuk 8 tot en met 13.
-4. **Online**: de scoreserver, de REGELS, `SLEUTELS`, het scorebord, de homepage-onderdelen, de advertentie, de werkplaats en de privacyverklaring.
+4. **Online**: de scoreserver, de REGELS, `SLEUTELS`, het scorebord, de homepage-onderdelen, de advertentie, de werkplaats en de privacyverklaring. **Gebouwd op 9 december 2026** (zie de veertiende ronde); de puzzel van de dag uit stap 3 komt nog.
 5. Na elke stap: testen met code en in een echte browser (computer en telefoon, aanraken, muis en toetsenbord, licht en donker, zonder fouten of overtredingen van het veiligheidsbeleid), en jou eerst laten zien wat er in de commit gaat.

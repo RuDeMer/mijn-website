@@ -479,6 +479,23 @@ html[data-thema="donker"] #zk-lijst [role="option"][aria-selected="true"] { bord
 .tegel .lijntje rect.nu { opacity: .9; }
 .tegel .lijntje rect.leeg { opacity: .12; }
 .v-alles-goed { display: flex; gap: .6rem; align-items: center; font-weight: 700; margin: 0 0 1rem; }
+/* de voorraad van de dagpuzzels (Vandaag) */
+:root { --vr-oranje: #FFD8A8; --vr-rood: #F8C0C0; }
+html[data-thema="donker"] { --vr-oranje: #4A3420; --vr-rood: #4C2328; }
+.vr-lijst > li { align-items: center; }
+.vr-ico { flex: 0 0 auto; width: 2rem; height: 2rem; display: inline-grid; place-items: center; font-size: 1.35rem; line-height: 1; }
+.vr-ico svg { width: 2rem; height: 2rem; }
+.vr-tel { flex: 0 0 auto; font-weight: 800; font-size: .86rem; border: 2px solid var(--rand); border-radius: 999px; padding: .1rem .6rem; background: var(--groen); color: var(--kader-tekst); white-space: nowrap; }
+.vr-oranje .vr-tel { background: var(--vr-oranje); } .vr-rood .vr-tel, .vr-op .vr-tel { background: var(--vr-rood); }
+.vr-doe { display: block; margin-top: .3rem; font-size: .9rem; border-left: 4px solid var(--let); padding: .15rem 0 .15rem .5rem; }
+.vr-rood .vr-doe, .vr-op .vr-doe { border-left-color: var(--fout); }
+.vr-zelf-rij { margin: .8rem 0 0; line-height: 2; }
+.vr-zelf { font-weight: 700; gap: .3rem; padding: .05rem .55rem .05rem .2rem; }
+.vr-zelf .vr-ico { width: 1.3rem; height: 1.3rem; font-size: 1rem; } .vr-zelf .vr-ico svg { width: 1.3rem; height: 1.3rem; }
+@media (max-width: 640px) { .vr-lijst > li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); column-gap: .7rem; align-items: start; } .vr-lijst .vr-tel { grid-column: 2; justify-self: start; margin-top: .2rem; } }
+.vk-klus { border: 2px solid var(--lijn); border-radius: .9rem; padding: .6rem .8rem .8rem; margin: 0 0 .8rem; }
+.vk-klus legend { font-weight: 800; padding: 0 .3rem; }
+.vk-klus textarea { width: 100%; }
 .v-ook { display: flex; flex-wrap: wrap; gap: .4rem .5rem; margin: -.3rem 0 1rem; font-size: .9rem; }
 .v-ook .chip { font-weight: 700; cursor: pointer; font-size: .82rem; padding: .15rem .6rem; }
 .v-ook .chip:hover { background: var(--kaart); }
@@ -681,6 +698,7 @@ html[data-thema="donker"] body[data-pagina="rommelrecht"] { --rm-potlood: rgba(5
         <div class="kaart"><h2>🖥️ Servers</h2><div class="servers" id="v-servers"><p class="leeg">Even kijken…</p></div></div>
         <div class="kaart"><h2>🟢 Nu online</h2><div id="v-online"><p class="leeg">Even kijken…</p></div></div>
       </div>
+      <div class="kaart" id="v-voorraad" style="margin-top:1rem"><h2>📦 Voorraad van de dagpuzzels</h2><p class="leeg">Even kijken…</p></div>
       <div class="kaart" id="v-fouten-kaart" style="margin-top:1rem" hidden><h2>🐞 Fouten op de site vandaag <span class="rechts"><button class="mini" type="button" id="v-fouten-kopie">Kopieer voor Claude</button></span></h2><ul class="regels" id="v-fouten"></ul></div>
     </section>
 
@@ -1715,7 +1733,10 @@ html[data-thema="donker"] body[data-pagina="rommelrecht"] { --rm-potlood: rgba(5
   async function laadVandaag() {
     $('v-wanneer').textContent = 'Bezig…';
     // de servers laden los: die kunnen er even over doen, en de rest hoeft daar niet op te wachten
-    serversStatus().then(() => tekenTeDoen()).catch(() => {});
+    const svKlaar = serversStatus().then(() => tekenTeDoen()).catch(() => {});
+    // de voorraad van de dagpuzzels ook los (één keer per dag uit de spellen gelezen)
+    vrTeken(); const vrKlaar = vrLaad().then(() => { vrTeken(); tekenTeDoen(); }).catch(() => {});
+    Promise.all([svKlaar, vrKlaar]).then(vrNaarServer);
     const [v, wie] = await Promise.allSettled([score('/beheer/vandaag?sinds=' + middernacht() + '&dag=' + vandaagTekst()), score('/beheer/accounts?filter=vandaag&n=8')]);
     $('v-wanneer').textContent = new Date().toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }) + ' · bijgewerkt ' + new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
     if (v.status === 'rejected') { V = null; $('v-tegels').innerHTML = `<div class="kader roze" style="grid-column:1/-1"><p><b>Het overzicht van vandaag lukte niet.</b> ${esc(v.reason.message)}</p>${v.reason.status === 404 ? '<p>Staat de nieuwe scoreserver (versie 2026-10-27) al in Cloudflare?</p>' : ''}</div>`; tekenTeDoen(); return; }
@@ -1771,6 +1792,7 @@ html[data-thema="donker"] body[data-pagina="rommelrecht"] { --rm-potlood: rgba(5
     if (SV.recent) doen.push(`<li><span class="groei">🧱 ${SV.recent} ${SV.recent === 1 ? 'melding' : 'meldingen'} uit Rommelblok</span><button class="mini" type="button" data-ga="moderatie" data-sub="blok">Bekijk</button></li>`);
     const neer = SV.sc ? [['Scoreserver', SV.sc.status === 'fulfilled'], ['Drukpers', SV.moes.status === 'fulfilled'], ['Rommelblok', SV.blok.status === 'fulfilled' || !!SV.blokBereik], ['Hotel', SV.hotel.status === 'fulfilled' || !!SV.hotelBereik]].filter(x => !x[1]).map(x => x[0]) : [];
     if (neer.length) doen.push(`<li><span class="groei">🖥️ ${esc(neer.join(' en '))} ${neer.length === 1 ? 'reageert' : 'reageren'} niet</span><button class="mini" type="button" data-ga="servers">Servers</button></li>`);
+    doen.push(...vrTeDoen());
     $('v-tedoen-plek').innerHTML = doen.length ? `<div class="kaart"><h2>📋 Te doen <span class="rechts zacht">${doen.length}</span></h2><ul class="regels" id="v-tedoen">${doen.join('')}</ul></div>` : `<p class="kader groen v-alles-goed">✅ Niets te doen.${SV.sc ? ' Alle servers draaien.' : ''} Lekker spelen!</p>`;
   }
   document.addEventListener('click', e => { const n = e.target.closest('[data-naar]'); if (!n) return; const el = $(n.dataset.naar); if (el) { el.hidden = false; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
@@ -2547,6 +2569,166 @@ html[data-thema="donker"] body[data-pagina="rommelrecht"] { --rm-potlood: rgba(5
   });
   $('aw-inhoud').addEventListener('keydown', e => { const g = e.target.closest && e.target.closest('.aw-geheim[tabindex]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); awToonGeheim(g); } });
   LADERS['spellen/antwoorden'] = async () => { $('aw-verstop').checked = awVerstopAan(); await awToon(awDag == null ? awVandaag() : awDag); };
+
+  // ================================================================ VANDAAG: DE VOORRAAD VAN DE DAGPUZZELS (9 december 2026)
+  // Hoe lang elke dagpuzzel met een vaste voorraad nog vooruit kan. De werkplaats rekent het uit uit de spellen zoals ze op de site
+  // staan: de eerste dag en het aantal kistjes (dezelfde bron als de antwoorden hierboven). Wat daar niet uit te halen is (een reeks
+  // binnen de voorraad, puzzels die nog nagekeken moeten worden), staat als klusje in voorraad.json ("Pas de klusjes aan").
+  // Oranje vanaf 90 dagen, rood vanaf 30. Alleen getallen van de site; per apparaat één keer per dag bewaard in 'wp-voorraad'.
+  const VR_ORANJE = 90, VR_ROOD = 30, VR_OPSLAG = 'wp-voorraad';
+  const vrWoordspel = async f => { const h = await awPagina(f); return { van: awEerste(h, f), n: awKistjes(h, f).length }; };
+  const VR_VAST = [
+    { id: 'proefwerk', pagina: 'proefwerk.html', wat: 'shows', doe: 'Laat Claude Code nieuwe shows maken voor {naam} en ze achteraan in proefwerk-dagen.json zetten.',
+      laad: async () => { const j = JSON.parse(await awPagina('proefwerk-dagen.json')); if (!j || !Array.isArray(j.k) || !/^\d{4}-\d{2}-\d{2}$/.test(j.dag1)) throw new Error('proefwerk-dagen.json heeft een andere vorm'); return { van: awVanIso(j.dag1), n: j.k.length }; } },
+    { id: 'cryptisch', pagina: 'cryptisch.html', wat: 'omschrijvingen', doe: 'Laat Claude Code nieuwe omschrijvingen maken voor {naam} (achteraan, met de blinde oplosser).', laad: () => vrWoordspel('cryptisch.html') },
+    { id: 'letterval', pagina: 'letterval.html', wat: 'kisten', doe: 'Laat Claude Code nieuwe kisten maken voor {naam} (achteraan).', laad: () => vrWoordspel('letterval.html') },
+    { id: 'klinker', pagina: 'klinkermijnen.html', wat: 'velden', doe: 'Laat Claude Code nieuwe velden maken voor {naam} (achteraan). De makkelijke velden met gewone woorden zijn bijna op: vraag om een nieuwe vorm.', laad: () => vrWoordspel('klinkermijnen.html') },
+    { id: 'woord', pagina: 'rommelwoord.html', extra: ': 4, 6, 7 en 8 letters', wat: 'dagen', doe: 'Laat Claude Code nieuwe woorden van 4, 6, 7 en 8 letters maken voor {naam} (in rommelwoord-extra.js, achteraan).',
+      laad: async () => { const h = await awPagina('rommelwoord.html'), e = h.match(/const EERSTE = (\d+)/); if (!e) throw new Error('geen eerste dag gevonden in rommelwoord.html'); const X = new Function('window', (await awPagina('rommelwoord-extra.js')) + '\n;return window.RW_EXTRA;')({}); return { van: +e[1], n: ((X && X.kistjes) || []).length }; } },
+    { id: 'groepjes', pagina: 'rommelgroepjes.html', wat: 'puzzels', doe: 'Laat Claude Code nieuwe puzzels maken voor {naam} (achteraan, nagekeken door een blinde oplosser).',
+      laad: async () => { const f = 'rommelgroepjes.html', h = await awPagina(f), d = h.match(/const DAG_EEN = Date\.UTC\((\d+), (\d+), (\d+)\)/); if (!d) throw new Error('geen eerste dag gevonden in ' + f); return { van: Math.round((Date.UTC(+d[1], +d[2], +d[3]) - AW_NUL) / 864e5), n: awKistjes(h, f).length }; } },
+  ];
+  // spellen die hun puzzel van de dag zelf uitrekenen: die hebben geen voorraad nodig
+  const VR_ZELF = [['rommelwoord.html', 'het woord van 5 letters'], ['rommelkroon.html', 'de puzzel van de dag en de kroon van de week'], ['opgevoel.html', 'de dagronde en de uitdaging van de week'],
+    ['rommelcasino.html', 'de hand van de dag'], ['reclame.html', 'de reclame van de dag'], ['rommelschuiver.html', 'de prijs van de dag'], ['huisopstelten.html', 'de uitdaging van vandaag'],
+    ['rommelrecht.html', 'de puzzel van de dag'], ['rommelsteek.html', 'de mandala van vandaag'], ['vlaaienbakker.html', 'de bestellingen van vandaag en de Bakwedstrijd']];
+  // de naam en het icoon komen uit SPELINFO (dan volgen ze vanzelf als een spel een andere naam krijgt)
+  function vrSpel(pagina) { for (const I of Object.values(SPELINFO)) if (I.pagina === pagina && !I.overig) return { naam: String(I.naam || pagina).replace(/ \(.*\)$/, ''), icoon: I.icoon }; return { naam: pagina.replace(/\.html$/, ''), icoon: 'doos' }; }
+  // de feestdagen: het laatste jaar dat zowel in de kalender als in de lijsten van feest.js staat; het volgende jaar moet er vóór 1 november bij
+  async function vrFeest() {
+    const [kal, js] = await Promise.all([awPagina('feestdagen.json'), awPagina('feest.js')]);
+    const jaren = ((JSON.parse(kal) || {}).jaren || []).map(j => +j.jaar).filter(Boolean);
+    const sleutels = naam => { const i = js.indexOf('var ' + naam + ' = {'); if (i < 0) return []; const t = js.slice(i, js.indexOf('};', i) + 1); return [...t.matchAll(/'(\d{4})'\s*:/g)].map(x => +x[1]); };
+    const inJs = ['PAKJES', 'DEURTJES', 'OUDJAAR', 'MUNT'].map(sleutels), kan = jaren.filter(y => inJs.every(l => l.includes(y)));
+    return { jaar: kan.length ? Math.max(...kan) : null };
+  }
+  async function vrKlusjesLaad() {
+    const r = await fetch('voorraad.json?vr=' + Date.now(), { cache: 'no-store' });
+    if (r.status === 404) return { tekst: null, klusjes: [] };
+    if (!r.ok) throw new Error('voorraad.json niet gevonden (fout ' + r.status + ')');
+    const tekst = await r.text(), j = JSON.parse(tekst);
+    return { tekst, klusjes: (Array.isArray(j.klusjes) ? j.klusjes : []).filter(k => k && typeof k.naam === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(k.tot)) };
+  }
+  let VR = null, VRK = null, VR_R = null, VRbezig = null;   // VR: de regels om te tekenen; VRK: voorraad.json zoals hij nu op de site staat; VR_R: wat er uit de spellen gelezen is
+  function vrLaad(opnieuw) {
+    if (VRbezig) return VRbezig;
+    let bewaard = null; try { bewaard = JSON.parse(localStorage.getItem(VR_OPSLAG) || 'null'); } catch (e) {}
+    if (!opnieuw && bewaard && bewaard.d === vandaagTekst() && bewaard.R && bewaard.K) { VRK = bewaard.K; VR_R = bewaard.R; VR = vrRegels(bewaard.R, bewaard.K.klusjes); return Promise.resolve(VR); }
+    VRbezig = (async () => {
+      const R = {}, een = async (id, f) => { try { R[id] = await f(); } catch (e) { R[id] = { fout: (e && e.message) || String(e) }; } };
+      let K = null;
+      await Promise.all([...VR_VAST.map(s => een(s.id, s.laad)), een('feest', vrFeest), (async () => { try { K = await vrKlusjesLaad(); } catch (e) { K = { fout: e.message, klusjes: [] }; } })()]);
+      VRK = K; VR_R = R; VR = vrRegels(R, K.klusjes);
+      if (!Object.values(R).some(x => x.fout) && !K.fout) { try { localStorage.setItem(VR_OPSLAG, JSON.stringify({ d: vandaagTekst(), R, K })); } catch (e) {} }
+      return VR;
+    })();
+    VRbezig.finally(() => { VRbezig = null; });
+    return VRbezig;
+  }
+  // van wat er gelezen is naar regels: { id, naam, icoon, tot (dag na 8 oktober 2026), dagen, kleur, doe, ... }
+  function vrRegels(R, klusjes) {
+    const nu = awVandaag(), uit = [];
+    const kleur = d => (d < 0 ? 'op' : d <= VR_ROOD ? 'rood' : d <= VR_ORANJE ? 'oranje' : 'groen');
+    for (const s of VR_VAST) {
+      const sp = vrSpel(s.pagina), naam = sp.naam + (s.extra || ''), r = R[s.id];
+      if (!r || r.fout || !(r.n > 0)) { uit.push({ id: s.id, naam, icoon: sp.icoon, pagina: s.pagina, fout: (r && r.fout) || 'geen voorraad gevonden', kleur: 'rood', dagen: -1e9 }); continue; }
+      const tot = r.van + r.n - 1;
+      uit.push({ id: s.id, naam, icoon: sp.icoon, pagina: s.pagina, tot, dagen: tot - nu, kleur: kleur(tot - nu), sub: r.n + ' ' + s.wat + ', vanaf ' + awDatumTekst(r.van).replace(/^\S+ /, ''), doe: s.doe.replace('{naam}', naam), vast: true });
+    }
+    const f = R.feest;
+    if (f && !f.fout) {
+      const j = f.jaar, tot = j ? awVanIso((j + 1) + '-10-31') : nu - 1;
+      uit.push({ id: 'feest', naam: 'Feestdagen' + (j ? ' van ' + (j + 1) : ''), emoji: '🎉', tot, dagen: tot - nu, kleur: kleur(tot - nu), sub: j ? 'klaar tot en met oud en nieuw ' + j + '; het nieuwe seizoen begint in november ' + (j + 1) : 'er staat nog geen feestjaar klaar', doe: 'Laat Claude Code de feestdagen van ' + (j ? j + 1 : 'dit jaar') + ' klaarzetten: de kalender (Site, Feestdagen, Jaar erbij) en de nieuwe cadeautjes in feest.js.' });
+    } else uit.push({ id: 'feest', naam: 'Feestdagen', emoji: '🎉', fout: (f && f.fout) || 'niet gelezen', kleur: 'rood', dagen: -1e9 });
+    for (const k of klusjes || []) {
+      const tot = awVanIso(k.tot), sp = k.pagina ? vrSpel(k.pagina) : null;
+      uit.push({ id: 'k:' + (k.id || k.naam), naam: k.naam, icoon: sp && sp.icoon, emoji: sp ? '' : '📌', pagina: k.pagina, tot, dagen: tot - nu, kleur: kleur(tot - nu), sub: 'klusje', doe: String(k.doe || ''), klusje: true });
+    }
+    return uit.sort((a, b) => a.dagen - b.dagen);
+  }
+  const vrNog = r => (r.dagen < 0 ? (r.vast ? 'op' : 'voorbij') : r.dagen === 0 ? 'vandaag de laatste dag' : 'nog ' + r.dagen + (r.dagen === 1 ? ' dag' : ' dagen'));
+  const vrIco = r => `<span class="vr-ico" aria-hidden="true">${r.emoji ? r.emoji : icoonSvg(r.icoon)}</span>`;
+  function vrTeken() {
+    const el = $('v-voorraad'); if (!el) return;
+    const knoppen = `<span class="rechts"><button class="mini" type="button" id="vr-ververs">Ververs</button> <button class="mini" type="button" id="vr-klusjes">Pas de klusjes aan</button></span>`;
+    if (!VR) { el.innerHTML = `<h2>📦 Voorraad van de dagpuzzels ${knoppen}</h2><p class="leeg">Even kijken…</p>`; return; }
+    const regel = r => `<li class="vr-${r.kleur}">${vrIco(r)}<span class="groei"><b>${esc(r.naam)}</b>${r.fout ? `<br><small>Kon de voorraad niet lezen: ${esc(r.fout)}</small>` : `<br><small>${r.dagen < 0 && r.vast ? 'Op sinds ' + esc(awDatumTekst(r.tot + 1)) : 'Tot en met ' + esc(awDatumTekst(r.tot))}${r.sub && r.sub !== 'klusje' ? ' · ' + esc(r.sub) : r.klusje ? ' · klusje' : ''}</small>`}${(r.kleur !== 'groen' || r.fout) && r.doe ? `<span class="vr-doe">${r.dagen < 0 && r.vast ? 'De puzzels beginnen nu weer bij de eerste. ' : ''}${esc(r.doe)}</span>` : ''}</span>${r.fout ? '' : `<span class="vr-tel">${esc(vrNog(r))}</span>`}</li>`;
+    const zelf = VR_ZELF.map(([p, wat]) => { const s = vrSpel(p); return `<span class="chip vr-zelf" title="${esc(s.naam + ': ' + wat)}">${vrIco(s)}${esc(s.naam)}</span>`; }).join(' ');
+    el.innerHTML = `<h2>📦 Voorraad van de dagpuzzels ${knoppen}</h2>
+      <ul class="regels vr-lijst">${VR.map(regel).join('')}</ul>
+      <p class="vr-zelf-rij"><b>Maken zelf hun puzzels</b> (geen voorraad nodig): ${zelf}</p>
+      <p class="hint">Oranje: nog ${VR_ORANJE} dagen of minder. Rood: nog ${VR_ROOD} dagen of minder. Is een vaste voorraad op, dan beginnen de puzzels weer bij de eerste. Klusjes (zoals nakijken) zet je zelf in voorraad.json met <b>Pas de klusjes aan</b>.</p>`;
+  }
+  // voor Te doen: wat rood is apart, wat oranje is samen op één regel
+  function vrTeDoen() {
+    if (!VR) return [];
+    const uit = [], knop = '<button class="mini" type="button" data-naar="v-voorraad">Bekijk</button>';
+    const hoe = r => (r.fout ? 'kon de voorraad niet lezen' : r.dagen < 0 ? (r.vast ? 'op sinds ' : 'verlopen sinds ') + awDatumTekst(r.tot + 1).replace(/^\S+ /, '') : vrNog(r));
+    for (const r of VR.filter(x => x.kleur === 'rood' || x.kleur === 'op')) uit.push(`<li><span class="groei">📦 <b>${esc(r.naam)}</b>: ${esc(hoe(r))}. ${esc(r.doe || '')}</span>${knop}</li>`);
+    const or = VR.filter(x => x.kleur === 'oranje');
+    if (or.length) uit.push(`<li><span class="groei">📦 Bijna op: ${or.map(r => esc(r.naam) + ' (' + esc(vrNog(r)) + ')').join(', ')}</span>${knop}</li>`);
+    return uit;
+  }
+  // de meldingen op je telefoon: de scoreserver kijkt elke dag (als hij dat kan: /status zegt voorraad)
+  async function vrNaarServer() {
+    if (!VR || !K || !SV.sc || SV.sc.status !== 'fulfilled' || !SV.sc.value.voorraad) return;
+    const lijst = VR.filter(r => !r.fout && r.tot != null).map(r => ({ id: r.id, naam: r.naam, tot: awIso(r.tot), doe: r.doe }));
+    const sl = JSON.stringify(lijst); let oud = null; try { oud = localStorage.getItem(VR_OPSLAG + '-gestuurd'); } catch (e) {}
+    if (oud === sl) return;
+    try { await scorePost('/beheer/voorraad', { lijst }); try { localStorage.setItem(VR_OPSLAG + '-gestuurd', sl); } catch (e) {} } catch (e) {}
+  }
+  document.addEventListener('click', e => {
+    if (e.target.closest('#vr-ververs')) { VR = null; vrTeken(); vrLaad(true).then(() => { vrTeken(); tekenTeDoen(); vrNaarServer(); }); }
+    if (e.target.closest('#vr-klusjes')) vrKlusjesVenster();
+  });
+  // ---- de klusjes aanpassen (voorraad.json), en online zetten zoals de feestkalender
+  function vrKlusjesVenster() {
+    const basis = VRK && !VRK.fout ? VRK.tekst : null, lijst = ((VRK && VRK.klusjes) || []).map(k => Object.assign({}, k));
+    const paginas = [...new Set(Object.values(SPELINFO).filter(I => I.pagina && !I.overig).map(I => String(I.pagina).split('#')[0]))].sort();
+    const d = venster(`<div class="venster-in"><h2>📦 Klusjes bij de voorraad</h2>
+      <p class="hint" style="margin-top:0">Iets wat de werkplaats niet zelf uit een spel kan halen, met de laatste dag dat het nog goed is. Bijvoorbeeld een reeks die eerder op is dan de hele voorraad, of puzzels die nog nagekeken moeten worden. Het komt in de lijst, en bij Te doen als het oranje of rood is.</p>
+      <div id="vk-lijst"></div><button class="mini" type="button" id="vk-erbij">+ Klusje erbij</button><div id="vk-melding"></div><ul class="log" id="vk-log"></ul></div>
+      <div class="venster-voet"><button class="knop" type="button" data-dicht>Sluiten</button><button class="knop hoofd" type="button" id="vk-online"${cfg ? '' : ' disabled title="Verbind eerst GitHub bij Instellingen"'}>Zet online</button></div>`, { breed: true });
+    const teken = () => {
+      d.querySelector('#vk-lijst').innerHTML = lijst.length ? lijst.map((k, i) => `<fieldset class="vk-klus" data-i="${i}"><legend>Klusje ${i + 1}</legend>
+        <div class="velden2"><label class="veld" style="margin-top:0">Naam<input type="text" data-v="naam" value="${esc(k.naam || '')}" maxlength="80"></label>
+        <label class="veld" style="margin-top:0">Laatste dag dat het goed is<input type="date" data-v="tot" value="${esc(k.tot || '')}"></label></div>
+        <label class="veld">Bij welk spel<select data-v="pagina"><option value="">(geen spel)</option>${paginas.map(p => `<option value="${esc(p)}"${p === k.pagina ? ' selected' : ''}>${esc(vrSpel(p).naam)}</option>`).join('')}</select></label>
+        <label class="veld">Wat moet er gebeuren<textarea data-v="doe" rows="2" maxlength="300">${esc(k.doe || '')}</textarea></label>
+        <button class="mini rood" type="button" data-vk-weg="${i}" style="margin-top:.5rem">Haal weg</button></fieldset>`).join('') : '<p class="leeg">Nog geen klusjes.</p>';
+    };
+    teken();
+    d.addEventListener('input', e => { const f = e.target.closest('.vk-klus'); if (!f || !e.target.dataset.v) return; lijst[+f.dataset.i][e.target.dataset.v] = e.target.value; });
+    d.addEventListener('change', e => { const f = e.target.closest('.vk-klus'); if (!f || !e.target.dataset.v) return; lijst[+f.dataset.i][e.target.dataset.v] = e.target.value; });
+    d.addEventListener('click', async e => {
+      if (e.target.id === 'vk-erbij') { lijst.push({ id: 'klus-' + Date.now().toString(36), naam: '', tot: '', doe: '' }); teken(); const v = d.querySelectorAll('.vk-klus input[data-v="naam"]'); if (v.length) v[v.length - 1].focus(); }
+      const w = e.target.closest('[data-vk-weg]'); if (w) { lijst.splice(+w.dataset.vkWeg, 1); teken(); }
+      if (e.target.id !== 'vk-online' || bezig) return;
+      const fout = lijst.findIndex(k => !String(k.naam || '').trim() || !/^\d{4}-\d{2}-\d{2}$/.test(k.tot || ''));
+      if (fout >= 0) { melding(d.querySelector('#vk-melding'), 'fout', 'Klusje ' + (fout + 1) + ' heeft nog geen naam of geen datum.'); return; }
+      const schoon = lijst.map(k => { const u = { id: String(k.id || 'klus-' + Date.now().toString(36)), naam: String(k.naam).trim() }; if (k.pagina) u.pagina = k.pagina; u.tot = k.tot; u.doe = String(k.doe || '').trim(); return u; });
+      const tekst = JSON.stringify({ versie: 1, uitleg: (VRK && VRK.tekst && (() => { try { return JSON.parse(VRK.tekst).uitleg; } catch (x) { return ''; } })()) || 'Klusjes bij de voorraad van de dagpuzzels. Aanpassen kan in de werkplaats: Vandaag, Voorraad van de dagpuzzels, Pas de klusjes aan.', klusjes: schoon }, null, 1) + '\n';
+      bezig = true; e.target.disabled = true; melding(d.querySelector('#vk-melding'), '', '');
+      const log = (t, k) => { const li = document.createElement('li'); li.textContent = t; if (k) li.className = k; d.querySelector('#vk-log').appendChild(li); return li; };
+      try {
+        const p = repoPad();
+        const ref = await gh(p + '/git/ref/heads/' + encodeURIComponent(cfg.branch)), sha = ref.object.sha, commit = await gh(p + '/git/commits/' + sha);
+        let vers = null; try { vers = b64NaarTekst((await gh(p + '/contents/voorraad.json?ref=' + sha)).content); } catch (x) { if (!(x instanceof GhFout && x.status === 404)) throw x; }
+        if (vers !== basis && !confirm('De klusjes zijn intussen ook ergens anders veranderd. Wil je ze toch vervangen door deze versie?')) { bezig = false; e.target.disabled = false; log('Niet opgeslagen: de klusjes waren intussen veranderd.'); return; }
+        const blob = await gh(p + '/git/blobs', { method: 'POST', body: JSON.stringify({ content: tekstNaarB64(tekst), encoding: 'base64' }) });
+        const boom = await gh(p + '/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: commit.tree.sha, tree: [{ path: 'voorraad.json', mode: '100644', type: 'blob', sha: blob.sha }] }) });
+        const nieuw = await gh(p + '/git/commits', { method: 'POST', body: JSON.stringify({ message: 'Klusjes bij de voorraad aangepast in de werkplaats', tree: boom.sha, parents: [sha] }) });
+        await gh(p + '/git/refs/heads/' + encodeURIComponent(cfg.branch), { method: 'PATCH', body: JSON.stringify({ sha: nieuw.sha, force: false }) });
+        log('Opgeslagen in je map', 'ok');
+        VRK = { tekst, klusjes: schoon }; try { localStorage.removeItem(VR_OPSLAG); } catch (x) {}
+        VR = vrRegels(VR_R || {}, schoon); vrTeken(); tekenTeDoen(); vrNaarServer();   // de spellen opnieuw lezen hoeft niet: alleen de klusjes zijn anders
+        const bouwt = await vraagBouw(p);
+        log(bouwt ? 'GitHub gevraagd je site opnieuw op te bouwen' : 'GitHub bouwt je site vanzelf opnieuw.', bouwt ? 'ok' : '');
+        melding(d.querySelector('#vk-melding'), 'ok', 'Gelukt! De klusjes staan over ongeveer een minuut online.');
+      } catch (x) { log('Niet gelukt', 'fout'); melding(d.querySelector('#vk-melding'), 'fout', uitleg(x) + ' Er is niets veranderd op je site.'); }
+      bezig = false; e.target.disabled = false;
+    });
+  }
 
   // ================================================================ MODERATIE
   // ---------------- ideeën
@@ -4121,7 +4303,7 @@ html[data-thema="donker"] body[data-pagina="rommelrecht"] { --rm-potlood: rgba(5
   // ================================================================ MELDINGEN EN HET GETAL OP HET ICOON (28 oktober 2026)
   // Alleen als Ruben ze aanzet, per soort en per apparaat. De scoreserver stuurt ze (Web Push, versleuteld voor dit apparaat); de
   // Cron Trigger kijkt elke 5 minuten. Het getal op het icoon: wat er nog te bekijken is (Vandaag openen telt als gezien).
-  const PUSH_SOORT = [['idee', '💡 Een nieuw idee in de ideeënbox'], ['samen', '🧱 Een melding uit samen spelen (Rommelblok)'], ['fouten', '🐞 Nieuwe fouten op de site (hooguit één bericht per half uur)'], ['server', '🖥️ Een server die niet reageert (en als hij weer werkt)'], ['score', '🚫 Een score die boven de grens zit en geweigerd wordt'], ['koppel', '🔀 Koppelen: de deurbel antwoordt niet, of ineens veel botsingen']];
+  const PUSH_SOORT = [['idee', '💡 Een nieuw idee in de ideeënbox'], ['samen', '🧱 Een melding uit samen spelen (Rommelblok)'], ['fouten', '🐞 Nieuwe fouten op de site (hooguit één bericht per half uur)'], ['server', '🖥️ Een server die niet reageert (en als hij weer werkt)'], ['score', '🚫 Een score die boven de grens zit en geweigerd wordt'], ['koppel', '🔀 Koppelen: de deurbel antwoordt niet, of ineens veel botsingen'], ['voorraad', '📦 Een dagpuzzel waarvan de voorraad bijna op is (bij 90, 30 en 7 dagen)']];
   const kanPush = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && opWebsite && window.isSecureContext;
   async function pushId(endpoint) { const h = new Uint8Array(await crypto.subtle.digest('SHA-256', tb('push:' + endpoint))); return [...h].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16); }
   async function mijnAbonnement() { try { const reg = swReg || (await navigator.serviceWorker.getRegistration()); return reg && reg.pushManager ? await reg.pushManager.getSubscription() : null; } catch (e) { return null; } }
@@ -4131,20 +4313,22 @@ html[data-thema="donker"] body[data-pagina="rommelrecht"] { --rm-potlood: rgba(5
     const el = $('md-inhoud'); if (!el || !K) return;
     let s; try { s = await score('/beheer/push'); } catch (e) { PS = null; el.innerHTML = e.status === 404 ? '<p style="margin-top:0">Meldingen komen met de nieuwe scoreserver (versie 2026-10-28c). Zet die eerst in Cloudflare; daarna verschijnen ze hier vanzelf.</p>' : `<p class="melding fout">${esc(e.message)}</p>`; return; }
     PS = s;
+    // de soort 'voorraad' kent de scoreserver pas als hij het zegt (s.klaar.voorraad)
+    const SOORTEN = PUSH_SOORT.filter(([id]) => id !== 'voorraad' || (s.klaar && s.klaar.voorraad));
     const sub = kanPush() ? await mijnAbonnement() : null, mijnId = sub ? await pushId(sub.endpoint) : null, mijn = mijnId ? s.apparaten.find(a => a.id === mijnId) : null;
     const h = [];
     if (!s.klaar.vapid) h.push(`<div class="kader"><p style="margin-top:0"><b>Eerst nog iets in Cloudflare.</b> De scoreserver heeft voor meldingen een eigen sleutelpaar nodig (VAPID). Maak het hier, en zet de twee waarden als <b>Secret</b> bij je scoreserver in Cloudflare: <code>VAPID_PUBLIC</code> en <code>VAPID_PRIVATE</code>. Daarna op Deploy.</p><button class="knop" type="button" id="md-vapid">Maak de twee VAPID-sleutels</button><div id="md-vapid-uit"></div></div>`);
     if (!kanPush()) h.push('<p>Deze browser kan geen meldingen ontvangen.' + (isIOS && !isApp() ? ' Op een iPhone kan dat alleen in de app op je beginscherm (zie De werkplaats als app).' : '') + '</p>');
     else if (isIOS && !isApp()) h.push('<p>Op een iPhone kunnen meldingen alleen in de app op je beginscherm. Zet de werkplaats eerst op je beginscherm (zie De werkplaats als app) en open hem daar.</p>');
     else {
-      const aan = mijn ? mijn.soorten : PUSH_SOORT.map(x => x[0]), geweigerd = Notification.permission === 'denied';
+      const aan = mijn ? mijn.soorten : SOORTEN.map(x => x[0]), geweigerd = Notification.permission === 'denied';
       h.push(`<p style="margin-top:0">${mijn ? '<span class="chip goed">aan</span> Dit apparaat (' + esc(mijn.naam) + ') krijgt meldingen over:' : geweigerd ? '<span class="chip fout">geblokkeerd</span> Meldingen staan uit voor de werkplaats. Zet ze aan in de Instellingen van je apparaat (op een iPhone: Meldingen, Werkplaats), en kom dan terug.' : '<span class="chip let">uit</span> Kies waarover dit apparaat een melding krijgt:'}</p>`);
-      h.push('<div class="soorten">' + PUSH_SOORT.map(([id, tekst]) => `<label class="check" style="margin-top:.15rem"><input type="checkbox" data-push-soort="${id}" ${aan.includes(id) ? 'checked' : ''}><span>${esc(tekst)}${id === 'samen' && !s.klaar.blok ? ' <small class="zacht">(werkt pas als BLOK_BEHEER in Cloudflare staat)</small>' : ''}</span></label>`).join('') + '</div>');
+      h.push('<div class="soorten">' + SOORTEN.map(([id, tekst]) => `<label class="check" style="margin-top:.15rem"><input type="checkbox" data-push-soort="${id}" ${aan.includes(id) ? 'checked' : ''}><span>${esc(tekst)}${id === 'samen' && !s.klaar.blok ? ' <small class="zacht">(werkt pas als BLOK_BEHEER in Cloudflare staat)</small>' : ''}</span></label>`).join('') + '</div>');
       h.push('<div class="rij-knoppen">' + (mijn ? '<button class="knop hoofd" type="button" id="md-bewaar">Bewaar de keuze</button><button class="knop" type="button" id="md-test">Stuur een testmelding</button><button class="knop rood" type="button" id="md-uit">Zet uit op dit apparaat</button>' : `<button class="knop hoofd" type="button" id="md-aan" ${s.klaar.vapid && !geweigerd ? '' : 'disabled'}>Zet meldingen aan</button>`) + '</div><p class="slot-melding" id="md-melding" role="status"></p>');
       h.push('<p class="hint">Het getal op het icoon van de app is wat je nog moet bekijken: nieuwe ideeën, en fouten, meldingen en geweigerde scores sinds je Vandaag opende, plus servers die niet reageren. Op een iPhone werkt het alleen als de meldingen aan staan.</p>');
     }
     h.push(`<h3>De wachter (Cron Trigger)</h3><p class="hint" style="margin-top:0">${s.wacht ? 'Kijkt elke 5 minuten of er iets nieuws is en of de servers draaien. Laatst: ' + esc(geleden(s.wacht)) + '.' + (Date.now() - s.wacht > 20 * 60000 ? ' <b>Dat is lang geleden: staat de Cron Trigger nog aan in Cloudflare?</b>' : '') : 'Heeft nog niet gekeken. Zet de Cron Trigger aan bij je scoreserver in Cloudflare (Settings, Trigger Events, Cron: <code>*/5 * * * *</code>).'}${s.klaar.blokFout ? '<br><b>Let op:</b> de spelserver kende het wachtwoord in BLOK_BEHEER niet (' + esc(geleden(s.klaar.blokFout)) + '). Hij probeert het over een paar uur opnieuw.' : ''}${!s.klaar.drukpers ? '<br>Tip: geef de scoreserver een Service binding <code>DRUKPERS</code> naar de mengelmoes-worker, anders kan hij de drukpers misschien niet bereiken.' : ''}</p><button class="mini" type="button" id="md-nu">Kijk nu</button>`);
-    if (s.apparaten.length) h.push('<h3>Apparaten met meldingen</h3><ul class="regels">' + s.apparaten.map(a => `<li><span class="groei"><b>${esc(a.naam)}</b>${a.id === mijnId ? ' (dit apparaat)' : ''}<br><small>${a.soorten.length} van ${PUSH_SOORT.length} soorten · ${a.laatst ? 'laatste melding ' + esc(geleden(a.laatst)) : 'nog geen melding'}${a.fouten ? ' · ' + a.fouten + ' keer mislukt' : ''}</small></span><span class="knoppen"><button class="mini rood" type="button" data-push-weg="${esc(a.id)}">Weg</button></span></li>`).join('') + '</ul>');
+    if (s.apparaten.length) h.push('<h3>Apparaten met meldingen</h3><ul class="regels">' + s.apparaten.map(a => `<li><span class="groei"><b>${esc(a.naam)}</b>${a.id === mijnId ? ' (dit apparaat)' : ''}<br><small>${a.soorten.length} van ${SOORTEN.length} soorten · ${a.laatst ? 'laatste melding ' + esc(geleden(a.laatst)) : 'nog geen melding'}${a.fouten ? ' · ' + a.fouten + ' keer mislukt' : ''}</small></span><span class="knoppen"><button class="mini rood" type="button" data-push-weg="${esc(a.id)}">Weg</button></span></li>`).join('') + '</ul>');
     el.innerHTML = h.join('');
   }
   async function meldingenAan() {
@@ -4405,6 +4589,7 @@ Script.complete();
     ['accounts', '📋', 'Alle accounts', 'spelers lijst overzicht accounts iedereen', () => spNaar('alles')],
     ['vandaaggespeeld', '👥', 'Wie speelde er vandaag', 'spelers vandaag actief online', () => spNaar('vandaag')],
     ['nieuweaccounts', '🆕', 'Nieuwe accounts (deze week)', 'spelers nieuw nieuwe accounts', () => spNaar('nieuw')],
+    ['voorraad', '📦', 'Voorraad van de dagpuzzels', 'dagpuzzels voorraad op bijna puzzels herinnering klusjes nakijken', () => { kies('vandaag'); setTimeout(() => { const n = $('v-voorraad'); if (n) n.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80); }],
     ['antwoorden', '🔤', 'Antwoorden van vandaag', 'dagpuzzels hints rommelwoord cryptisch letterval klinkermijnen groepjes kroon', () => kies('spellen', 'antwoorden')],
     ['ideeen', '💡', 'Kopieer de nieuwe ideeën voor Claude', 'ideeenbox claude', () => { kies('moderatie', 'ideeen'); $('i-kopie').click(); }],
     ['fouten', '🐞', 'Kopieer de fouten voor Claude', 'errors bugs fouten claude', () => { kies('vandaag'); $('v-fouten-kopie').click(); }],

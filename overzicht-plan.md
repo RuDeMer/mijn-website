@@ -87,6 +87,8 @@ Elke naam is nagekeken met zoeken op internet: is het al een spel, app, merk of 
 
 Mijn aanrader per spel staat **vet**.
 
+**Gekozen door Ruben (9 december 2026):** de aanraders, behalve vier spellen die hun naam houden: **Rommelbeesten**, **Rommelhotel** (en Rommelhotel Online), **Casino Rommelroyaal** en **Rommelschuiver**.
+
 | Nu | Namen om uit te kiezen | Waarom |
 |---|---|---|
 | Rommelarend | **Stedenvlucht** · Arend op Reis · Wolkenpaspoort | Je vliegt over vier steden. Het paspoort en de reisgids zitten al in het spel. Alle drie vrij. |

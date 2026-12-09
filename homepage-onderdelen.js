@@ -1960,7 +1960,8 @@ document.querySelectorAll('.label:not(.leeg) .label-kaart').forEach(a => {
   }
   function zet(s) {
     if (Math.abs(s.a) < 0.01 && Math.abs(s.y) < 0.01 && Math.abs(s.s) < 0.0005) { s.el.style.transform = ''; return; }
-    s.el.style.transform = `translateY(${s.y.toFixed(2)}px) rotate(calc(var(--r, 0deg) + ${s.a.toFixed(3)}deg)) scale(${(1 + s.s).toFixed(4)})`;
+    // var(--kantel,): de sticker op de homepage kantelt mee met de muis (stickerKijkt in home_v6); bij de rest is dat leeg
+    s.el.style.transform = `var(--kantel,) translateY(${s.y.toFixed(2)}px) rotate(calc(var(--r, 0deg) + ${s.a.toFixed(3)}deg)) scale(${(1 + s.s).toFixed(4)})`;
   }
   function duw(el, soort, richting, kracht) {
     const s = st(el, soort), V = VEER[soort];
@@ -3756,6 +3757,119 @@ html[data-thema="donker"] .tg-nw-tape { background: #FBF6E9; color: #231A26; }
   .tg-nw-zin { grid-area: zin; margin-top: .75rem; font-size: .93rem; }
   .tg-nw-knop { grid-area: knop; margin-top: .85rem; }
 }
+/* ===== de zonnige stijl (sinds 9 december 2026, uit de glasproef "opgepoetst"): een bewegende achtergrond, warm papier, glas en kaartjes ===== */
+:root { --tg-knop: #FFF8EA; --tg-glas: rgba(255,255,255,.6); --tg-glas-rand: rgba(255,255,255,.75); --tg-glas-licht: rgba(255,255,255,.55); --tg-kaartschaduw: 0 6px 0 -2px rgba(70,38,14,.3); --tg-zachtschaduw: 0 2px 0 rgba(70,38,14,.22); --tx-korrel: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45  0 0 0 0 .28  0 0 0 0 .12  0 0 0 .45 -.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"); }
+html[data-thema="donker"] { --tg-knop: #2F2530; --tg-glas: rgba(40,36,44,.62); --tg-glas-rand: rgba(255,255,255,.14); --tg-glas-licht: rgba(255,255,255,.07); --tg-kaartschaduw: 0 6px 0 rgba(0,0,0,.5); --tg-zachtschaduw: 0 2px 0 rgba(0,0,0,.45); }
+html:not([data-neon]) { background: var(--tg-grond, var(--tg-bg)) !important; }
+html:not([data-neon]) body.v6-body { background: transparent !important; }
+.tg-achter { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: -2; pointer-events: none; background: var(--tg-verloop, var(--tg-bg)); }
+.tg-achter canvas { position: absolute; left: 0; top: 0; display: block; width: 100%; height: 100%; }
+html[data-thema="licht"] .tg-achter::after { content: ''; position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: var(--tx-korrel); }
+html[data-neon] .tg-achter, html[data-neon] .tg-kiezer, html[data-neon] .tg-paneel { display: none; }
+/* glas: een wazige laag achter de knoppen, met een lichte rand */
+.tg-filters, .tg-weergave, .tg-rommelknop, .tg-zoek, .tg-kiezer, .tg-paneel, .tg-zbalk, .rm-kast-pijlen { background-color: var(--tg-glas); -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); border: 0; box-shadow: inset 0 0 0 1px var(--tg-glas-rand), inset 0 1px 0 var(--tg-glas-licht), 0 1px 3px rgba(0,0,0,.07), 0 8px 24px -12px rgba(60,30,10,.3); }
+/* de balk boven de spellen: Alle spellen en licht of donker, daaronder de groepen (die doorlopen op een tweede regel) en het zoeken */
+.tg-balk { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 1rem; }
+.tg-balk #tg-kop { margin: 0; }
+html:not([data-neon]) #tg-kop > span { background: #23252B; color: #FFFFFF; }
+#tg-kop i { font-style: normal; }
+#tg-kop .tg-aantal { font-size: .8em; font-weight: 800; font-variant-numeric: tabular-nums; opacity: .7; margin-left: .3em; }
+.tg-filters { display: flex; flex-wrap: wrap; gap: 3px; padding: 4px; border-radius: 22px; width: fit-content; max-width: 100%; margin: 0; overflow: visible; }
+.tg-filters button { min-height: 38px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--tg-tekst); font-weight: 700; font-size: .94rem; line-height: 1; transition: background-color .25s ease, box-shadow .25s ease; }
+.tg-weergave { gap: 2px; padding: 3px; border-radius: 999px; }
+.tg-weergave button { min-height: 32px; padding: 0 11px; gap: 5px; font-weight: 700; font-size: 13px; color: var(--tg-tekst); transition: background-color .25s ease, box-shadow .25s ease; }
+.tg-weergave svg { width: 15px; height: 15px; }
+.tg-filters button[aria-pressed="true"], .tg-weergave button[aria-pressed="true"] { background: rgba(255,255,255,.92); color: #2A211E; box-shadow: 0 1px 2px rgba(60,30,10,.18), 0 3px 10px rgba(60,30,10,.12); }
+html[data-thema="donker"] .tg-filters button[aria-pressed="true"], html[data-thema="donker"] .tg-weergave button[aria-pressed="true"] { background: rgba(255,255,255,.2); color: var(--tg-tekst); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+.tg-filters button:not([aria-pressed="true"]):hover, .tg-weergave button:not([aria-pressed="true"]):hover { background: rgba(255,255,255,.35); }
+html[data-thema="donker"] .tg-filters button:not([aria-pressed="true"]):hover, html[data-thema="donker"] .tg-weergave button:not([aria-pressed="true"]):hover { background: rgba(255,255,255,.08); }
+@media (pointer: coarse) { .tg-filters button { min-height: 42px; } .tg-weergave button { min-height: 38px; } }
+.tg-rommelknop { border: 0; }
+.tg-zoek { display: flex; align-items: center; gap: 9px; width: min(420px, 100%); min-height: 44px; margin: .8rem 0 2.2rem; padding: 0 12px 0 15px; border-radius: 999px; color: var(--tg-tekst); cursor: text; }
+.tg-zoek svg { width: 17px; height: 17px; flex: none; opacity: .7; }
+.tg-zoek input { flex: 1 1 auto; width: 100%; min-width: 0; margin: 0; padding: 9px 0; border: 0; background: transparent; color: inherit; font: inherit; font-size: 16px; font-weight: 600; outline: none; -webkit-appearance: none; appearance: none; }
+.tg-zoek input::placeholder { color: var(--tg-zacht); opacity: .9; font-weight: 500; }
+.tg-zoek:focus-within { box-shadow: inset 0 0 0 1px var(--tg-glas-rand), 0 0 0 3px var(--tg-focus); }
+.tg-zoek kbd { flex: none; font: inherit; font-size: 11px; font-weight: 700; border: 1px solid currentColor; border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; opacity: .55; }
+@media (pointer: coarse) { .tg-zoek kbd { display: none; } }
+.tg-leeg { margin: 0 0 2rem; padding: 1.6rem; background: var(--tg-knop); color: var(--tg-zacht); border: 3px dashed var(--tg-zacht); border-radius: 18px; text-align: center; font-weight: 600; }
+.tg-leeg[hidden] { display: none; }
+/* de glazen balk bovenin: verschijnt als je naar beneden scrolt (of met ⌘K) */
+.tg-zbalk { position: fixed; z-index: 30; top: 12px; left: 50%; width: min(1080px, calc(100% - 24px)); box-sizing: border-box; border-radius: 20px; padding: 8px 10px 8px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; transform: translate(-50%, -140%); visibility: hidden; transition: transform .45s cubic-bezier(.2,.8,.2,1), visibility 0s linear .45s; }
+.tg-zbalk.zicht { transform: translate(-50%, 0); visibility: visible; transition: transform .45s cubic-bezier(.2,.8,.2,1), visibility 0s; }
+.tg-mini { display: flex; gap: 4px; align-items: center; text-decoration: none; font-weight: 800; font-stretch: 80%; font-size: 15px; letter-spacing: .04em; text-transform: uppercase; }
+.tg-mini span { padding: 2px 8px; color: #FFFFFF; }
+.tg-mini span:first-child { background: #C8323C; transform: rotate(-2deg); }
+.tg-mini span:last-child { background: #23252B; transform: rotate(1deg); }
+.tg-mini:focus-visible { outline: 3px solid var(--tg-focus); outline-offset: 3px; }
+.tg-zbalk .tg-zoek { flex: 1 1 260px; min-width: 0; max-width: 420px; margin: 0 0 0 auto; min-height: 40px; background: var(--tg-glas-licht); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 0 0 1px var(--tg-glas-rand); }
+.tg-zbalk .tg-zoek:focus-within { box-shadow: inset 0 0 0 1px var(--tg-glas-rand), 0 0 0 3px var(--tg-focus); }
+/* de knop Achtergrond en het paneel met alle kleurverlopen */
+.tg-kiezer { position: fixed; z-index: 25; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); border-radius: 999px; padding: 4px; }
+.tg-kiezer-knop { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 16px 0 3px; border: 0; border-radius: 999px; background: transparent; color: var(--tg-tekst); font: inherit; font-size: 14px; white-space: nowrap; cursor: pointer; }
+.tg-kiezer-knop b { font-weight: 800; }
+.tg-kiezer-knop:focus-visible, .tg-paneel button:focus-visible { outline: 3px solid var(--tg-focus); outline-offset: 2px; }
+.tg-kiezer-knop .tg-staal { width: 36px; height: 36px; }
+.tg-staal { display: block; flex: none; border-radius: 50%; border: 2px solid var(--tg-rand); box-shadow: var(--tg-zachtschaduw); }
+.tg-paneel { position: fixed; z-index: 26; right: 16px; bottom: calc(74px + env(safe-area-inset-bottom, 0px)); width: min(440px, calc(100vw - 24px)); max-height: calc(100vh - 100px); max-height: calc(100dvh - 100px); overflow-y: auto; box-sizing: border-box; border-radius: 24px; padding: 14px 14px 12px; color: var(--tg-tekst); }
+.tg-paneel[hidden] { display: none; }
+.tg-paneel-kop { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px; margin: 0 2px 12px; }
+.tg-paneel-titel { margin: 0; font-size: 16px; font-weight: 800; line-height: 1.2; }
+.tg-paneel-kop div { display: flex; gap: 6px; }
+.tg-paneel-kop button { min-height: 34px; padding: 0 12px; border: 2px solid var(--tg-rand); border-radius: 999px; background: var(--tg-knop); color: var(--tg-tekst); font: inherit; font-weight: 700; font-size: 13px; white-space: nowrap; cursor: pointer; box-shadow: var(--tg-zachtschaduw); }
+.tg-pkeuzes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 8px; }
+.tg-pkeus { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 5px 3px 4px; border: 0; border-radius: 14px; background: transparent; color: var(--tg-tekst); font: inherit; font-size: 12.5px; font-weight: 700; line-height: 1.15; text-align: center; cursor: pointer; }
+.tg-pkeus .tg-staal { width: 100%; height: 3.4rem; border-radius: 12px; }
+@supports (aspect-ratio: 1 / 1) { .tg-pkeus .tg-staal { height: auto; aspect-ratio: 4 / 3; } }
+.tg-pkeus[aria-pressed="true"] .tg-staal { outline: 3px solid #C8323C; outline-offset: 2px; }
+.tg-pkeus:hover { background: rgba(255,255,255,.3); }
+html[data-thema="donker"] .tg-pkeus:hover { background: rgba(255,255,255,.07); }
+.tg-paneel-voet { margin: 10px 2px 0; font-size: 12.5px; line-height: 1.35; color: var(--tg-zacht); }
+/* de tegels: kaartjes van warm papier met een kleurvlak, die meekantelen; het licht in het vlak volgt de muis */
+.tg-raster { gap: 1.25rem 1.1rem; }
+.tg-tegel { gap: 6px; background: var(--tg-knop); border: 3px solid var(--tg-rand); border-radius: 24px; padding: 9px 9px 12px; box-shadow: var(--tg-kaartschaduw); transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .4s cubic-bezier(.2,.8,.2,1); }
+.tg-tegel:focus-visible { outline-offset: 4px; border-radius: 24px; }
+.tg-vlak { border-width: 2px; border-radius: 16px; margin-bottom: 4px; box-shadow: none; background: radial-gradient(240px circle at var(--mx, -999px) var(--my, -999px), rgba(255,255,255,.75), rgba(255,255,255,0) 60%), var(--vlak, #FBE3A1); }
+.tg-vlak::before { background: rgba(255,255,255,.45); }
+html[data-thema="donker"] .tg-vlak::before { background: rgba(255,255,255,.12); }
+.tg-vlak svg { z-index: 1; transition: transform .45s cubic-bezier(.3,1.4,.5,1); }
+.tg-tegel:hover .tg-vlak, .tg-tegel:focus-visible .tg-vlak { transform: none; box-shadow: none; }
+.tg-tegel:hover .tg-vlak svg, .tg-tegel:focus-visible .tg-vlak svg { transform: translateY(-6px) rotate(-5deg) scale(1.05); }
+.tg-nieuw { z-index: 2; border: 2px solid var(--tg-rand); }
+.tg-naam, .tg-zin, .tg-voortgang { padding: 0 4px; }
+.tg-tegel[data-cat="dag"] { --vlak: linear-gradient(150deg, #FFF1C2, #F6CF6A); } .tg-tegel[data-cat="werelden"] { --vlak: linear-gradient(150deg, #E6EFFC, #A9C8F0); }
+.tg-tegel[data-cat="puzzels"] { --vlak: linear-gradient(150deg, #E2F3E9, #9ED4B4); } .tg-tegel[data-cat="verzamelen"] { --vlak: linear-gradient(150deg, #FBEBDC, #EDB98A); }
+.tg-tegel[data-cat="snel"] { --vlak: linear-gradient(150deg, #FFE6EC, #F7A3BA); } .tg-tegel[data-cat="rustig"] { --vlak: linear-gradient(150deg, #F3E9F8, #CDAEE6); }
+html[data-thema="donker"] .tg-tegel[data-cat="dag"] { --vlak: linear-gradient(150deg, #5A4614, #8C6A1C); } html[data-thema="donker"] .tg-tegel[data-cat="werelden"] { --vlak: linear-gradient(150deg, #22365A, #355A8E); }
+html[data-thema="donker"] .tg-tegel[data-cat="puzzels"] { --vlak: linear-gradient(150deg, #1F4433, #2F6B4E); } html[data-thema="donker"] .tg-tegel[data-cat="verzamelen"] { --vlak: linear-gradient(150deg, #56361F, #86552E); }
+html[data-thema="donker"] .tg-tegel[data-cat="snel"] { --vlak: linear-gradient(150deg, #5A2438, #8C3A58); } html[data-thema="donker"] .tg-tegel[data-cat="rustig"] { --vlak: linear-gradient(150deg, #3B2A55, #5B4486); }
+/* de groepen: geen streepjeslijn meer, de naam als tape in de kleur van de groep en de zin op een papiertje */
+.tg-groep { border-top: 0; padding-top: 0; }
+.tg-groep + .tg-groep { margin-top: 2.6rem; }
+.tg-groep-kop h3 { background: var(--tg-gk, #F6CF6A); color: #1F2333; transform: rotate(-1.5deg); box-shadow: 0 3px 0 rgba(40,18,6,.28); }
+.tg-groep[data-groep="werelden"] { --tg-gk: #A9C8F0; } .tg-groep[data-groep="puzzels"] { --tg-gk: #9ED4B4; } .tg-groep[data-groep="verzamelen"] { --tg-gk: #EDB98A; } .tg-groep[data-groep="snel"] { --tg-gk: #F7A3BA; } .tg-groep[data-groep="rustig"] { --tg-gk: #CDAEE6; }
+/* tekst die anders direct op de achtergrond zou staan, staat op een papiertje */
+.tg-groep-kop p, .tg-dag-tekst p, .v6-body .cl-tip { display: inline-block; background: var(--tg-knop); color: var(--tg-zacht); padding: 3px 11px; border-radius: 8px; border: 2px solid var(--tg-rand); box-shadow: var(--tg-zachtschaduw); }
+.tg-dag-tekst p { padding: 5px 12px; }
+.tg-dag-teller { background: var(--tg-knop); border: 2px solid var(--tg-rand); border-radius: 14px; padding: 7px 12px; box-shadow: var(--tg-zachtschaduw); }
+.tg-dk, .tg-rond, .tg-nw-link { box-shadow: var(--tg-kaartschaduw); }
+.rm-kast-pijlen { width: fit-content; margin-left: auto; padding: 3px 3px 3px 12px; border-radius: 999px; }
+.v6-body footer { width: calc(100% - 2rem); max-width: calc(var(--inhoud, 62rem) - 3rem); box-sizing: border-box; margin: 0 auto 2.4rem; padding: 1rem 1.3rem; background: var(--tg-knop); border: 3px solid var(--tg-rand); border-radius: 18px; box-shadow: var(--tg-kaartschaduw); }
+/* de sticker kijkt mee (--kantel, zie stickerKijkt) */
+.v6-body .sticker { transform: var(--kantel,) rotate(var(--r)); }
+@media (prefers-reduced-motion: reduce) { .tg-zbalk, .tg-tegel, .tg-vlak svg, .tg-filters button, .tg-weergave button { transition: none; } .tg-tegel { transform: none; } .tg-tegel:hover .tg-vlak svg { transform: none; } }
+@media (max-width: 700px) {
+  .tg-balk { display: flex; } .tg-filters { flex-wrap: wrap; overflow: visible; padding-bottom: 4px; }
+  .tg-tegel { border-width: 2px; border-radius: 16px; padding: 5px 5px 8px; gap: 4px; } .tg-vlak { border-radius: 11px; margin-bottom: 2px; }
+  .tg-naam, .tg-voortgang { padding: 0 2px; }
+  .tg-zbalk { padding: 6px 8px 6px 10px; gap: 8px; border-radius: 18px; flex-wrap: nowrap; } .tg-mini { font-size: 12px; gap: 3px; } .tg-mini span { padding: 2px 5px; }
+  .tg-zbalk .tg-zoek { flex: 1 1 120px; min-height: 38px; padding: 0 10px 0 12px; }
+  .tg-kiezer-knop { min-height: 36px; gap: 8px; padding-right: 14px; font-size: 13.5px; } .tg-kiezer-knop .tg-staal { width: 30px; height: 30px; }
+  .tg-kiezer { left: 50%; right: auto; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .tg-paneel { left: 50%; right: auto; transform: translateX(-50%); bottom: calc(66px + env(safe-area-inset-bottom, 0px)); }
+  .tg-pkeuzes { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 6px; }
+  .v6-body footer { width: calc(100% - 1.5rem); padding: .9rem 1rem; }
+}
 `;
 
   // ================= de puzzels van vandaag: elke dag nieuw, met je reeks
@@ -3956,6 +4070,281 @@ html[data-thema="donker"] .tg-nw-tape { background: #FBF6E9; color: #231A26; }
     }).catch(() => {});
   }
 
+  // ================= de zonnige stijl (sinds 9 december 2026, uit de glasproef "opgepoetst" in het proefhoekje)
+  // Een zonnige achtergrond die heel langzaam beweegt, met zestien kleurverlopen om uit te kiezen (de knop Achtergrond rechtsonder),
+  // glas voor de knoppen, tegels die meekantelen, zoeken (ook met ⌘K, Ctrl+K of /) en een sticker die meekijkt als je muis in de
+  // buurt is. De keuze voor de achtergrond onthoudt elk apparaat zelf (localStorage rommelhoekje-achtergrond, bewust niet in SLEUTELS).
+  // Op een neondag wint de neon (dan staat de achtergrond stil en uit beeld).
+  const ACHTERGROND = 'rommelhoekje-achtergrond';
+  // zestien kleurverlopen, elk vijf zachte vlekken op een lichte grond (l). In donker dezelfde kleuren, maar diep en gedempt (d):
+  // uitgerekend met donkerVan, behalve bij Zonnig (met de hand gekozen). Nieuwe altijd achteraan, en nooit een id veranderen.
+  const VERLOPEN = [
+    { id: 'zon', naam: 'Zonnig', l: ['#FFC59C', '#FFB3C6', '#FFE7C2', '#FFD596', '#E2C4FF', '#FFF0E0'], d: ['#7A3B2A', '#6E2C55', '#3A2236', '#6E5019', '#3E2F7A', '#1F1420'] },
+    { id: 'perzik', naam: 'Perzik', l: ['#FFB597', '#FFD2A8', '#FFEBDD', '#FFA98F', '#FFCFC2', '#FFF2EA'] },
+    { id: 'zonsondergang', naam: 'Zonsondergang', l: ['#FF9B85', '#FF7AA2', '#FFD2A1', '#FFB37A', '#C59BFF', '#FFEAE2'] },
+    { id: 'aardbei', naam: 'Aardbei', l: ['#FF9EB4', '#FFC6D3', '#FFE6EC', '#FF8DA4', '#FFD3BC', '#FFF1F4'] },
+    { id: 'kauwgom', naam: 'Kauwgom', l: ['#FFB0DD', '#A9D4FF', '#FFE0F1', '#C8B5FF', '#9FE7FF', '#FFF4FA'] },
+    { id: 'lavendel', naam: 'Lavendel', l: ['#D7BEFF', '#F2C2FF', '#EEE4FF', '#B8C5FF', '#FFD0EA', '#F7F1FF'] },
+    { id: 'bosbes', naam: 'Bosbes', l: ['#AFBDFF', '#D4B2FF', '#E6EAFF', '#96A9FF', '#FFC2DD', '#F1F2FF'] },
+    { id: 'zee', naam: 'Zee', l: ['#94E4EE', '#B3D3FF', '#E0F7F6', '#79D3E0', '#C3F0D3', '#EEFAFB'] },
+    { id: 'munt', naam: 'Munt', l: ['#AEEFCB', '#D3F5A9', '#E8FBEF', '#97E1C3', '#FFF0AE', '#F1FCF5'] },
+    { id: 'noorderlicht', naam: 'Noorderlicht', l: ['#95F2CF', '#8CC5FF', '#DFFFF3', '#C2A3FF', '#7ADDD5', '#EFFAF8'] },
+    { id: 'citroen', naam: 'Citroen', l: ['#FFEE85', '#FFD06A', '#FFF7CF', '#E4F396', '#FFC287', '#FFFBE6'] },
+    { id: 'herfst', naam: 'Herfst', l: ['#FFB067', '#EB8C5C', '#FFDEAD', '#DBA35F', '#F3BF78', '#FFF3E2'] },
+    { id: 'duinen', naam: 'Duinen', l: ['#F2D7A4', '#E8BE88', '#FFEFD4', '#DCBD93', '#C9E1E8', '#FBF3E4'] },
+    { id: 'kermis', naam: 'Kermis', l: ['#FF9E9E', '#FFDF87', '#9DE2B6', '#9DC5FF', '#E1A3FF', '#FFF7EE'] },
+    { id: 'kersenvlaai', naam: 'Kersenvlaai', l: ['#F6C49C', '#EE7676', '#FFE6C5', '#EFAF78', '#DC8C93', '#FFF2E4'] },
+    { id: 'lente', naam: 'Lente', l: ['#CDF3A5', '#FFC4DC', '#F1FFE2', '#A6E4B6', '#FFE1A6', '#F7FFEF'] }
+  ];
+  const PLEK = ['60% 50% at 8% 0%', '55% 45% at 96% 8%', '70% 55% at 50% 45%', '60% 50% at 14% 100%', '55% 50% at 92% 94%'];
+  function naarHsl(hex) {
+    const n = parseInt(hex.slice(1), 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+    let s = 0, hu = 0;
+    if (d) { s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); hu = (mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60; }
+    return [hu, s, l];
+  }
+  function hslHex(hu, s, l) {
+    const a = s * Math.min(l, 1 - l);
+    const f = n => { const k = (n + hu / 30) % 12, c = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); return ('0' + Math.round(c * 255).toString(16)).slice(-2); };
+    return '#' + f(0) + f(8) + f(4);
+  }
+  const donkerVan = k => k.map((c, i) => { const x = naarHsl(c); return i === 5 ? hslHex(naarHsl(k[4])[0], .26, .1) : hslHex(x[0], Math.min(1, x[1]) * .6, i === 2 ? .19 : .31); });
+  VERLOPEN.forEach(v => { if (!v.d) v.d = donkerVan(v.l); });
+  const verloop = id => VERLOPEN.find(v => v.id === id) || VERLOPEN[0];
+  const isDonker = () => document.documentElement.getAttribute('data-thema') === 'donker';
+  const verloopCss = (v, dk) => { const k = dk ? v.d : v.l; return PLEK.map((p, i) => 'radial-gradient(' + p + ', ' + k[i] + ', transparent ' + (i === 2 ? 75 : 70) + '%)').join(', ') + ', ' + k[5]; };
+  let achterId = 'zon';
+  try { achterId = verloop(localStorage.getItem(ACHTERGROND) || '').id; } catch (e) {}
+
+  // De achtergrond beweegt: de vlekken zweven heel langzaam rond, draaien een beetje en ademen (groter en kleiner). Getekend op een
+  // klein doekje (een zesde van het scherm) dat zacht wordt uitvergroot, dertig keer per seconde; bij een ander verloop vloeien de kleuren
+  // in ruim een seconde in elkaar over. In een verborgen tabblad en op een neondag tekent het niets, en bij minder beweging staat alles
+  // stil (één keer getekend). Zonder doekje blijft de gewone, stilstaande achtergrond (--tg-verloop).
+  // BAAN: per vlek de plek (x, y, als deel van het scherm), de straal (rx, ry), hoe ver hij zwerft (ax, ay), in hoeveel seconden (px, py),
+  // waar hij begint (f), welke kleur (k) en waar hij helemaal doorzichtig is (tot). De laatste twee zijn kleinere zwervers.
+  const VELD = (() => {
+    const BAAN = [
+      { x: .5, y: .5, rx: .72, ry: .62, ax: .16, ay: .12, px: 97, py: 71, f: 3.1, k: 2, tot: .76 },
+      { x: .88, y: .9, rx: .58, ry: .52, ax: .16, ay: .13, px: 77, py: 61, f: 5.2, k: 4, tot: .7 },
+      { x: .16, y: .92, rx: .6, ry: .52, ax: .14, ay: .12, px: 64, py: 89, f: 4.4, k: 3, tot: .7 },
+      { x: .9, y: .1, rx: .58, ry: .5, ax: .14, ay: .15, px: 59, py: 83, f: 1.7, k: 1, tot: .7 },
+      { x: .1, y: .06, rx: .62, ry: .54, ax: .15, ay: .11, px: 71, py: 53, f: 0, k: 0, tot: .7 },
+      { x: .6, y: .24, rx: .36, ry: .32, ax: .32, ay: .18, px: 113, py: 79, f: 2.3, k: 0, tot: .72, a: .8 },
+      { x: .36, y: .72, rx: .34, ry: .3, ax: .3, ay: .2, px: 101, py: 73, f: .9, k: 4, tot: .72, a: .8 }
+    ];
+    const DUUR = 1100, TUSSEN = 30, begin0 = performance.now();
+    let cv = null, cx = null, W = 0, H = 0, van = null, naar = null, sinds = 0, raf = 0, laatst = 0, begin = begin0;
+    const rgb = hex => { const n = parseInt(hex.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+    const neon = () => document.documentElement.hasAttribute('data-neon');
+    const meng = (nu) => { let e = van && !minder ? Math.min(1, (nu - sinds) / DUUR) : 1; e = e * e * (3 - 2 * e); return { e, k: naar.map((c, i) => van && e < 1 ? [0, 1, 2].map(j => van[i][j] + (c[j] - van[i][j]) * e) : c) }; };
+    function maat() {
+      if (!cv) return;
+      const w = Math.max(64, Math.round(document.documentElement.clientWidth / 6)), hh = Math.max(64, Math.round(window.innerHeight / 6));
+      if (w !== W || hh !== H) { W = cv.width = w; H = cv.height = hh; }
+    }
+    function teken(nu) {
+      if (!cx || !naar) return;
+      const m = meng(nu), k = m.k, t = minder ? 0 : (nu - begin) / 1000, PI2 = Math.PI * 2;
+      cx.globalAlpha = 1; cx.fillStyle = 'rgb(' + k[5].map(Math.round) + ')'; cx.fillRect(0, 0, W, H);
+      for (const b of BAAN) {
+        const c = k[b.k].map(Math.round).join(','), s = 1 + .09 * Math.sin(PI2 * t / (b.px * 1.37) + b.f);
+        const x = (b.x + b.ax * Math.sin(PI2 * t / b.px + b.f)) * W, y = (b.y + b.ay * Math.sin(PI2 * t / b.py + b.f * 1.3)) * H;
+        const g = cx.createRadialGradient(0, 0, 0, 0, 0, 1);
+        // een zachte afloop (geen harde rand): veel kleur in het midden, en langzaam uitlopend naar doorzichtig
+        g.addColorStop(0, 'rgba(' + c + ',1)'); g.addColorStop(b.tot * .35, 'rgba(' + c + ',.85)'); g.addColorStop(b.tot * .65, 'rgba(' + c + ',.42)'); g.addColorStop(b.tot, 'rgba(' + c + ',0)');
+        cx.save(); cx.globalAlpha = b.a || 1; cx.translate(x, y); cx.rotate(.4 * Math.sin(PI2 * t / (b.py * 1.71) + b.f)); cx.scale(b.rx * W * s, b.ry * H * s);
+        cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, 1, 0, PI2); cx.fill(); cx.restore();
+      }
+      if (m.e >= 1) van = null;
+    }
+    function tik(nu) {
+      raf = 0; if (document.hidden || neon()) return;
+      if (van || nu - laatst >= TUSSEN) { laatst = nu; teken(nu); }
+      if (!minder || van) raf = requestAnimationFrame(tik);
+    }
+    const verder = () => { if (!raf && cv && !document.hidden && !neon()) raf = requestAnimationFrame(tik); };
+    return {
+      start(el) {
+        if (!el || !el.getContext) return;
+        cv = el; cx = el.getContext('2d'); if (!cx) { cv = null; return; }
+        maat();
+        window.addEventListener('resize', () => { maat(); teken(performance.now()); verder(); });
+        document.addEventListener('visibilitychange', verder);
+      },
+      zet(kleuren) {
+        const nieuw = kleuren.map(rgb), nu = performance.now();
+        if (naar && !minder) { van = meng(nu).k; sinds = nu; }   // vanaf waar de kleuren nu zijn, ook midden in een vorige overgang
+        naar = nieuw; teken(nu); verder();
+      },
+      tijd(s) { begin -= s * 1000; teken(performance.now()); }   // testhaak: de tijd vooruit zetten
+    };
+  })();
+  window.__zonVeld = VELD;
+
+  // de kleuren van nu op de pagina zetten (bij het begin, bij een andere keuze, en als licht of donker verandert)
+  function zetAchter() {
+    const v = verloop(achterId), dk = isDonker(), k = dk ? v.d : v.l, h = document.documentElement;
+    h.style.setProperty('--tg-grond', k[5]);   // ook achter het doorschieten van een telefoon
+    h.style.setProperty('--tg-verloop', verloopCss(v, dk));
+    VELD.zet(k);
+    werkKiezerBij();
+  }
+  function maakAchtergrond() {
+    if ($('.tg-achter')) return;
+    const a = document.createElement('div'); a.className = 'tg-achter'; a.setAttribute('aria-hidden', 'true');
+    const c = document.createElement('canvas'); a.appendChild(c);
+    document.body.insertBefore(a, document.body.firstChild);
+    VELD.start(c);
+    maakKiezer();
+    zetAchter();
+    try { new MutationObserver(zetAchter).observe(document.documentElement, { attributes: true, attributeFilter: ['data-thema', 'data-neon'] }); } catch (e) {}
+  }
+
+  // ---------- de knop Achtergrond (van glas, rechtsonder; op een telefoon onderin het midden) met een paneel met alle kleurverlopen
+  let kiezer = null, paneel = null;
+  function maakKiezer() {
+    if (kiezer) return;
+    kiezer = document.createElement('div'); kiezer.className = 'tg-kiezer';
+    kiezer.innerHTML = '<button type="button" class="tg-kiezer-knop" aria-expanded="false" aria-controls="tg-paneel"><span class="tg-staal" aria-hidden="true"></span><span>Achtergrond: <b aria-live="polite"></b></span></button>';
+    paneel = document.createElement('div'); paneel.className = 'tg-paneel'; paneel.id = 'tg-paneel'; paneel.hidden = true;
+    paneel.setAttribute('role', 'dialog'); paneel.setAttribute('aria-label', 'Kies een achtergrond');
+    paneel.innerHTML = '<div class="tg-paneel-kop"><p class="tg-paneel-titel" role="heading" aria-level="2">Kies een achtergrond</p><div><button type="button" data-doe="verras">Verras me</button><button type="button" data-doe="klaar">Klaar</button></div></div>'
+      + '<div class="tg-pkeuzes">' + VERLOPEN.map(v => '<button type="button" class="tg-pkeus" data-verloop="' + v.id + '" aria-pressed="false"><span class="tg-staal" aria-hidden="true"></span>' + veilig(v.naam) + '</button>').join('') + '</div>'
+      + '<p class="tg-paneel-voet">Elk kleurverloop heeft een lichte en een donkere kant: die volgt Licht of donker. Dit apparaat onthoudt je keuze.</p>';
+    document.body.appendChild(kiezer); document.body.appendChild(paneel);
+    const knop = kiezer.querySelector('button');
+    const open = aan => {
+      paneel.hidden = !aan; knop.setAttribute('aria-expanded', String(aan));
+      if (aan) { const k = paneel.querySelector('[aria-pressed="true"]'); if (k) k.focus(); }
+    };
+    knop.addEventListener('click', () => open(paneel.hidden));
+    paneel.addEventListener('click', e => {
+      const b = e.target.closest && e.target.closest('button'); if (!b) return;
+      if (b.dataset.doe === 'klaar') { open(false); knop.focus(); return; }
+      let id = b.dataset.verloop;
+      if (b.dataset.doe === 'verras') { do { id = VERLOPEN[Math.floor(Math.random() * VERLOPEN.length)].id; } while (id === achterId); }
+      if (!id) return;
+      achterId = id;
+      try { if (id === 'zon') localStorage.removeItem(ACHTERGROND); else localStorage.setItem(ACHTERGROND, id); } catch (x) {}
+      zetAchter();
+      if (b.dataset.doe === 'verras') { const k = paneel.querySelector('[aria-pressed="true"]'); if (k) k.scrollIntoView({ block: 'nearest' }); }
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !paneel.hidden) { open(false); knop.focus(); } });
+    document.addEventListener('pointerdown', e => { if (!paneel.hidden && !(e.target.closest && e.target.closest('.tg-paneel, .tg-kiezer'))) open(false); });
+  }
+  function werkKiezerBij() {
+    if (!kiezer) return;
+    const v = verloop(achterId), dk = isDonker();
+    kiezer.querySelector('.tg-staal').style.background = verloopCss(v, dk);
+    kiezer.querySelector('b').textContent = v.naam;
+    paneel.querySelectorAll('.tg-pkeus').forEach(b => {
+      b.setAttribute('aria-pressed', String(b.dataset.verloop === v.id));
+      b.querySelector('.tg-staal').style.background = verloopCss(verloop(b.dataset.verloop), dk);
+    });
+  }
+
+  // ---------- zoeken: het veld onder de groepen, en een glazen balk bovenin die verschijnt als je naar beneden scrolt.
+  // ⌘K, Ctrl+K of / (niet terwijl je in een invulveld typt) zet je meteen in het zoekveld. Enter opent het eerste spel, Esc wist.
+  const ZOEK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg>';
+  const TOETS = /Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘K' : 'Ctrl K';
+  const zoekHTML = extra => '<label class="tg-zoek">' + ZOEK_SVG + '<input type="search" placeholder="Zoek een spel" aria-label="Zoek een spel" autocomplete="off" spellcheck="false" enterkeyhint="go"' + (extra || '') + '><kbd aria-hidden="true">' + TOETS + '</kbd></label>';
+  function maakZoeken(blok, pasToe) {
+    const veld = blok.querySelector('.tg-zoek input');
+    const zb = document.createElement('div'); zb.className = 'tg-zbalk'; zb.setAttribute('aria-hidden', 'true');
+    zb.innerHTML = '<a class="tg-mini" href="#" tabindex="-1" aria-label="Naar boven"><span>Ruben\'s</span><span>Rommelhoekje</span></a>' + zoekHTML(' tabindex="-1"');
+    document.body.appendChild(zb);
+    const veld2 = zb.querySelector('input'), mini = zb.querySelector('.tg-mini'), velden = [veld, veld2];
+    let zicht = false, gedwongen = false;
+    const toon = aan => {
+      if (aan === zicht) return; zicht = aan; zb.classList.toggle('zicht', aan);
+      if (aan) zb.removeAttribute('aria-hidden'); else zb.setAttribute('aria-hidden', 'true');
+      mini.tabIndex = veld2.tabIndex = aan ? 0 : -1;
+    };
+    const kijk = () => toon(gedwongen || document.activeElement === veld2 || window.scrollY > 300);
+    window.addEventListener('scroll', kijk, { passive: true }); kijk();
+    veld2.addEventListener('blur', () => { gedwongen = false; setTimeout(kijk, 0); });
+    mini.addEventListener('click', e => { e.preventDefault(); window.scrollTo({ top: 0, behavior: minder ? 'auto' : 'smooth' }); });
+    const kop = blok.querySelector('.tg-balk');
+    velden.forEach(v => {
+      v.addEventListener('input', () => {
+        velden.forEach(w => { if (w !== v) w.value = v.value; });
+        pasToe(v.value.trim().toLowerCase());
+        // zoek je in de balk bovenin, dan schuift de lijst in beeld
+        if (v === veld2 && kop) { const r = kop.getBoundingClientRect(); if (r.top < 60 || r.top > innerHeight * .6) window.scrollTo({ top: r.top + window.scrollY - 84, behavior: 'auto' }); }
+      });
+      v.addEventListener('keydown', e => {
+        if (e.key === 'Enter') { const t = blok.querySelector('.tg-groep:not([hidden]) .tg-tegel:not([hidden])'); if (t) location.href = t.href; }
+        if (e.key === 'Escape') { velden.forEach(w => { w.value = ''; }); pasToe(''); v.blur(); }
+      });
+    });
+    document.addEventListener('keydown', e => {
+      const inVeld = e.target && e.target.closest && e.target.closest('input, textarea, select, [contenteditable]');
+      const k = (e.key || '').toLowerCase();
+      if (!(((e.metaKey || e.ctrlKey) && k === 'k') || (e.key === '/' && !inVeld && !e.metaKey && !e.ctrlKey && !e.altKey))) return;
+      if (document.querySelector('dialog[open]')) return;
+      e.preventDefault();
+      const r = veld.getBoundingClientRect();
+      if (r.top > 70 && r.bottom < innerHeight) { veld.focus(); return; }
+      gedwongen = true; toon(true);
+      setTimeout(() => veld2.focus(), minder ? 0 : 260);
+    });
+  }
+
+  // ---------- de tegels kantelen mee, en het licht in het kleurvlak volgt de muis (alleen met een muis of pen)
+  function kantelTegels(blok) {
+    let oud = null;
+    const los = t => { if (!t) return; t.style.removeProperty('--rx'); t.style.removeProperty('--ry'); const vl = t.querySelector('.tg-vlak'); if (vl) { vl.style.removeProperty('--mx'); vl.style.removeProperty('--my'); } };
+    blok.addEventListener('pointermove', e => {
+      if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+      const t = e.target.closest && e.target.closest('.tg-tegel');
+      if (t !== oud) { los(oud); oud = t; }
+      if (!t) return;
+      const r = t.getBoundingClientRect(), vl = t.querySelector('.tg-vlak');
+      if (vl) { const v = vl.getBoundingClientRect(); vl.style.setProperty('--mx', Math.round(e.clientX - v.left) + 'px'); vl.style.setProperty('--my', Math.round(e.clientY - v.top) + 'px'); }
+      if (!minder) { t.style.setProperty('--ry', (((e.clientX - r.left) / r.width - .5) * 8).toFixed(2) + 'deg'); t.style.setProperty('--rx', ((.5 - (e.clientY - r.top) / r.height) * 8).toFixed(2) + 'deg'); }
+    }, { passive: true });
+    blok.addEventListener('pointerleave', () => { los(oud); oud = null; });
+  }
+
+  // ---------- de sticker kijkt mee met de muis, maar alleen als die in de buurt is (binnen anderhalve sticker, minstens 240 punten):
+  // tot de helft van die afstand helemaal, daarna steeds minder, en verder weg staat hij gewoon recht. Via --kantel, dat het
+  // bewegingsscript ook gebruikt als de sticker wiebelt (anders zou het kantelen dan even wegvallen).
+  function stickerKijkt() {
+    if (minder) return;
+    let st = null, raf = 0;
+    const doel = [0, 0], nu = [0, 0];
+    const klem = x => Math.max(-14, Math.min(14, x));
+    const stap = () => {
+      raf = 0; if (!st) return;
+      let klaar = true;
+      for (let i = 0; i < 2; i++) { nu[i] += (doel[i] - nu[i]) * .16; if (Math.abs(doel[i] - nu[i]) < .05) nu[i] = doel[i]; else klaar = false; }
+      if (!nu[0] && !nu[1]) st.style.removeProperty('--kantel');
+      else st.style.setProperty('--kantel', 'perspective(700px) rotateX(' + nu[0].toFixed(2) + 'deg) rotateY(' + nu[1].toFixed(2) + 'deg)');
+      if (!klaar) raf = requestAnimationFrame(stap);
+    };
+    const naar = (x, y) => { doel[0] = x; doel[1] = y; if (!raf) raf = requestAnimationFrame(stap); };
+    window.addEventListener('pointermove', e => {
+      if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+      st = st && st.isConnected ? st : $('.sticker'); if (!st) return;
+      const r = st.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      const d = Math.sqrt(dx * dx + dy * dy), STRAAL = Math.max(240, r.width * 1.5);
+      if (d >= STRAAL) { if (doel[0] || doel[1]) naar(0, 0); return; }
+      const f = d <= STRAAL / 2 ? 1 : (STRAAL - d) / (STRAAL / 2);
+      naar(klem(-dy / STRAAL * 30) * f, klem(dx / STRAAL * 30) * f);
+    }, { passive: true });
+    document.addEventListener('mouseout', e => { if (!e.relatedTarget && st) naar(0, 0); });
+  }
+
+  // ---------- het aantal spellen telt even op
+  function telOp(el, doel) {
+    if (!el) return;
+    if (minder || !doel) { el.textContent = '· ' + doel; return; }
+    const t0 = performance.now();
+    const stap = t => { const x = Math.min(1, (t - t0) / 1200); el.textContent = '· ' + Math.round(doel * (1 - Math.pow(1 - x, 4))); if (x < 1 && el.dataset.tel === String(doel)) requestAnimationFrame(stap); };
+    el.dataset.tel = String(doel); requestAnimationFrame(stap);
+  }
+
   // ================= opbouwen (zodra home_v8 de categorieën heeft gezet)
   function bouw() {
     if (window.__v6) return; const v8 = $('.v8'); if (!v8) return;
@@ -3979,8 +4368,9 @@ html[data-thema="donker"] .tg-nw-tape { background: #FBF6E9; color: #231A26; }
     const tegelHTML = (t, i, g) => {
       const vg = voortgang[t.href], zin = ONDERSCHRIFT[t.href] || kort(t.uitleg);
       const label = t.naam + (t.uitleg ? ': ' + t.uitleg : '');
-      return `<a class="tg-tegel" href="${veilig(t.href)}" data-cat="${veilig(g.id)}" aria-label="${veilig(label)}">
-        <span class="tg-vlak ${VORMEN[i % VORMEN.length]}" style="background:${g.kleur}" aria-hidden="true">${t.icoon}</span>
+      const zoek = [t.naam, zin, t.uitleg, t.soort, g.naam].join(' ').toLowerCase();
+      return `<a class="tg-tegel" href="${veilig(t.href)}" data-cat="${veilig(g.id)}" data-zoek="${veilig(zoek)}" aria-label="${veilig(label)}">
+        <span class="tg-vlak ${VORMEN[i % VORMEN.length]}" aria-hidden="true">${t.icoon}</span>
         <span class="tg-naam" aria-hidden="true">${veilig(t.naam)}</span>
         <span class="tg-zin" aria-hidden="true">${veilig(zin)}</span>
         ${vg && vg.tekst ? `<span class="tg-voortgang" aria-hidden="true"><span class="tg-vg-tekst">${veilig(vg.tekst)}</span>${vg.f != null && !isNaN(vg.f) ? `<i><em style="width:${Math.max(3, Math.min(100, vg.f))}%"></em></i>` : ''}</span>` : ''}
@@ -3988,11 +4378,13 @@ html[data-thema="donker"] .tg-nw-tape { background: #FBF6E9; color: #231A26; }
     };
     const rondLinks = Object.keys(ROND).map(h => { const x = tegels.find(y => y.href === h); return x ? `<a href="${veilig(h)}">${ROND[h]} ${veilig(x.naam)}</a>` : ''; }).join('');
     const blok = document.createElement('section'); blok.className = 'tg'; blok.id = 'spellen'; blok.setAttribute('aria-labelledby', 'tg-kop');
-    blok.innerHTML = `<div class="tg-balk"><div class="tg-filters" role="group" aria-label="Kies een soort">
+    blok.innerHTML = `<div class="tg-balk"><h2 id="tg-kop"><span><i class="tg-kopnaam">Alle spellen</i><small class="tg-aantal" aria-hidden="true"></small></span></h2></div>
+      <div class="tg-filters" role="group" aria-label="Kies een soort">
         <button type="button" data-cat="" aria-pressed="true">Alles</button>
         ${per.map(x => `<button type="button" data-cat="${veilig(x.g.id)}" aria-pressed="false">${veilig(x.g.kort)}</button>`).join('')}
-      </div></div>
-      <h2 id="tg-kop"><span>Alle spellen</span></h2>
+      </div>
+      ${zoekHTML()}
+      <p class="tg-leeg" hidden role="status">Geen spel gevonden. Probeer een ander woord.</p>
       ${per.map(x => `<section class="tg-groep" data-groep="${veilig(x.g.id)}" aria-labelledby="tg-g-${veilig(x.g.id)}">
         <div class="tg-groep-kop"><h3 id="tg-g-${veilig(x.g.id)}">${veilig(x.g.naam)}</h3><p>${veilig(x.g.zin)}</p></div>
         <div class="tg-raster">${x.lijst.map((t, i) => tegelHTML(t, i, x.g)).join('')}</div>
@@ -4017,15 +4409,34 @@ html[data-thema="donker"] .tg-nw-tape { background: #FBF6E9; color: #231A26; }
     try { maakNieuw(tegels, voortgang); } catch (e) {}
     // de coulissen staan na de eerste rij kaartjes, dus in de oude weergave van home_v8: eerst eruit halen, dan pas verbergen
     const coul = $('.coulissen'); if (coul && v8.contains(coul)) blok.after(coul);
-    // filteren
-    blok.querySelector('.tg-filters').addEventListener('click', e => {
-      const b = e.target.closest('button[data-cat]'); if (!b) return; const cat = b.dataset.cat;
-      blok.querySelectorAll('.tg-filters button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-      blok.querySelectorAll('.tg-groep').forEach(g => { g.hidden = !!cat && g.dataset.groep !== cat; });
+    // filteren: een groep kiezen, en (sinds 9 december 2026) zoeken op naam of zin; allebei samen
+    let cat = '', term = '', bouwKlok = 0;
+    const aantal = blok.querySelector('.tg-aantal'), leeg = blok.querySelector('.tg-leeg');
+    const pasToe = () => {
+      let n = 0;
+      blok.querySelectorAll('.tg-groep').forEach(g => {
+        let m = 0;
+        g.querySelectorAll('.tg-tegel').forEach(t => { const ja = !term || (t.getAttribute('data-zoek') || '').indexOf(term) >= 0; t.hidden = !ja; if (ja) m++; });
+        g.hidden = (!!cat && g.dataset.groep !== cat) || !m;
+        if (!g.hidden) n += m;
+      });
+      leeg.hidden = n > 0;
       const gr = GROEPEN.find(g => g.id === cat);
-      blok.querySelector('#tg-kop span').textContent = gr ? gr.naam : 'Alle spellen';
+      blok.querySelector('.tg-kopnaam').textContent = term ? 'Gevonden' : gr ? gr.naam : 'Alle spellen';
+      aantal.dataset.tel = ''; aantal.textContent = '· ' + n;
       requestAnimationFrame(maten);
+      // de rommeltjes rekenen opnieuw met wat er nu staat
+      clearTimeout(bouwKlok); bouwKlok = setTimeout(() => { const R = window.__rommeltjes; if (R && R.bouwWereld) { R.bouwWereld(); R.teken(1); } }, 60);
+    };
+    blok.querySelector('.tg-filters').addEventListener('click', e => {
+      const b = e.target.closest('button[data-cat]'); if (!b) return; cat = b.dataset.cat;
+      blok.querySelectorAll('.tg-filters button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      pasToe();
     });
+    telOp(aantal, blok.querySelectorAll('.tg-tegel').length);
+    try { maakZoeken(blok, z => { term = z; pasToe(); }); } catch (e) { if (window.reportError) reportError(e); }
+    try { kantelTegels(blok); stickerKijkt(); } catch (e) { if (window.reportError) reportError(e); }
+    try { maakAchtergrond(); } catch (e) { if (window.reportError) reportError(e); }
     // de knop voor licht en donker
     const balk = blok.querySelector('.tg-balk');
     if (balk) {

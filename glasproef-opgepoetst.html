@@ -13,6 +13,7 @@
     try { t = localStorage.getItem('rommelhoekje-thema'); } catch (e) {}
     var donker = t === 'donker' || (t !== 'licht' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
     document.documentElement.setAttribute('data-theme', donker ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-thema', donker ? 'donker' : 'licht');
   })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,7 +31,7 @@ a { color: inherit; }
 :focus-visible { outline: 3px solid var(--rood); outline-offset: 3px; border-radius: 6px; }
 
 /* de achtergrond: een vaste laag achter alles, zodat het glas er echt doorheen kijkt */
-.op-achter { position: fixed; inset: 0; z-index: -1; pointer-events: none; background-color: var(--basis); }
+.op-achter { position: fixed; inset: 0; z-index: -2; pointer-events: none; background-color: var(--basis); }
 .op-veld { position: absolute; left: 0; top: 0; display: block; width: 100%; height: 100%; }
 html[data-theme="light"] .op-achter::after { content: ''; position: absolute; inset: 0; background: var(--tx-korrel); }
 
@@ -153,9 +154,18 @@ html[data-theme="dark"] .op-keus:hover { background: rgba(255,255,255,.07); }
   .op-keuze button { min-height: 36px; padding: 0 11px; font-size: 14px; }
   .op-keuze.klein button { padding: 0 10px; font-size: 13px; }
 }
+/* de feestdagen (feest.js en feest-home.js) en de nep-reclame (banners.js), zoals op de homepage */
+:root { --tg-tekst: var(--inkt); --tg-zacht: #5A4A3C; --tg-knop: #FFFFFF; --tg-knop-tekst: #231A26; --tg-knop-rand: #231A26; --tg-focus: #2F6FB5; }
+html[data-theme="dark"] { --tg-tekst: #F6F2EA; --tg-zacht: #CFC5B4; --tg-knop: #2B2733; --tg-knop-tekst: #F6F2EA; --tg-knop-rand: #F6F2EA; --tg-focus: #FFE76A; }
+.op-slot { display: contents; }
+.tg-feest[hidden], .tg-reclame[hidden] { display: none; }
+.tg-feest { --fb-papier: var(--kaart); }
+html[data-theme="light"] .tg-feest .tg-feest-bord { border-color: var(--rand); box-shadow: var(--schaduw); }
+.tg-reclame { display: block; }
+.tg-reclame-hoog, .tg-reclame-hoog.ra-plek { position: absolute; left: 0; top: 0; width: 160px; z-index: 2; }
 </style>
 </head>
-<body>
+<body data-pagina="home">
 <div id="app"><div class="op"><p class="op-melding">Het rommelhoekje wordt opgepoetst… Lukt dat niet, dan staat JavaScript uit, of is je browser te oud. <a href="proefhoekje.html">Terug naar het proefhoekje</a></p></div></div>
 <script src="glisse-1.0.2.js"></script>
 <script src="glasproef-spellen.js"></script>
@@ -166,7 +176,9 @@ html[data-theme="dark"] .op-keus:hover { background: rgba(255,255,255,.07); }
    Een zonnige achtergrond die heel langzaam beweegt (VELD), met zestien kleurverlopen om uit te kiezen (VERLOPEN, elk in licht en donker);
    de keuze staat alleen in het adres (#perzik), er wordt niets bewaard.
    Het glas komt van Glisse (Kelvin Zhang, MIT), samen met React in glisse-1.0.2.js; de spellen en hun iconen in glasproef-spellen.js.
-   Deze pagina bewaart niets en stuurt niets weg. */
+   Zoals op de homepage ook het feestbord (feest.js laadt feest-home.js, omdat body data-pagina="home" heeft), de lichtjes en de sneeuw,
+   en de nep-reclame (banners.js). Het feestbord gebruikt je echte feestverzameling (rommelhoekje-feest-v1): een deurtje openen telt echt.
+   De advertenties onthouden per apparaat alleen welke ze lieten zien (rommelbanner-v1). Verder bewaart de pagina niets en stuurt ze niets weg. */
 (function () {
   'use strict';
   var G = window.RommelGlisse, D = window.GP_DATA;
@@ -364,11 +376,19 @@ html[data-theme="dark"] .op-keus:hover { background: rgba(255,255,255,.07); }
     return Math.round(doel * (1 - Math.pow(1 - s[0], 4)));
   }
 
+  // een script van de site laden (één keer), en weten wanneer het er is
+  var geladen = {};
+  function laad(src, naam) {
+    if (window[naam]) return Promise.resolve();
+    if (!geladen[src]) geladen[src] = new Promise(function (ok) { var s = document.createElement('script'); s.src = src; s.async = true; s.onload = ok; s.onerror = ok; document.head.appendChild(s); });
+    return geladen[src];
+  }
+
   function App() {
     var themaS = useState(function () { var t = null; try { t = localStorage.getItem('rommelhoekje-thema'); } catch (e) {} return t === 'licht' || t === 'donker' ? t : 'auto'; });
     var thema = themaS[0];
     var donker = thema === 'donker' || (thema === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
-    useEffect(function () { document.documentElement.setAttribute('data-theme', donker ? 'dark' : 'light'); }, [donker]);
+    useEffect(function () { document.documentElement.setAttribute('data-theme', donker ? 'dark' : 'light'); document.documentElement.setAttribute('data-thema', donker ? 'donker' : 'licht'); }, [donker]);
     // de achtergrond: uit het adres, en terug in het adres als je kiest (zo kun je hem doorsturen)
     var aS = useState(verloopUitAdres), achter = aS[0], vl = verloop(achter);
     var bg = verloopCss(vl, donker), veldRef = useRef(null);
@@ -392,6 +412,37 @@ html[data-theme="dark"] .op-keus:hover { background: rgba(255,255,255,.07); }
       return function () { document.removeEventListener('keydown', toets); document.removeEventListener('pointerdown', ernaast); };
     }, [paneel]);
     function verras() { var a; do { a = VERLOPEN[Math.floor(Math.random() * VERLOPEN.length)].id; } while (a === achter && VERLOPEN.length > 1); aS[1](a); }
+    // ---- de feestdagen en de nep-reclame, zoals op de homepage
+    var feestRef = useRef(null), reclameRef = useRef(null);
+    useEffect(function () {
+      // de feestspullen gaan op de homepage naar de rommelkast; die is er hier niet
+      if (!window.__rommeltjes) window.__rommeltjes = { pepernoten: function () {}, feestRommels: function () {}, bouwWereld: function () {}, teken: function () {} };
+      var fs = document.createElement('section'); fs.className = 'tg-feest'; fs.id = 'feest'; fs.hidden = true; fs.setAttribute('aria-label', 'Feest');
+      if (feestRef.current) feestRef.current.appendChild(fs);
+      laad('feest.js', 'RommelFeest');
+      var rs = document.createElement('section'); rs.className = 'tg-reclame'; rs.setAttribute('aria-label', 'Advertentie');
+      var hoog = document.createElement('div'); hoog.className = 'tg-reclame-hoog'; hoog.hidden = true; document.body.appendChild(hoog);
+      if (reclameRef.current) reclameRef.current.appendChild(rs);
+      rs.style.minHeight = (rs.clientWidth >= 744 ? 108 : 268) + 'px';   // de ruimte meteen vrijhouden, zodat er niets verspringt
+      var hoogGestart = false;
+      // de hoge advertentie in de rechter kantlijn, met de bovenkant gelijk aan Puzzels van vandaag (alleen als er minstens 208 punten ruimte is)
+      function plaatsHoog() {
+        var op = document.querySelector('.op'), vd = document.getElementById('vandaag'); if (!op || !vd || !window.RommelBanner) return;
+        var m = op.getBoundingClientRect(), vw = document.documentElement.clientWidth, rand = m.right - 20, ruimte = vw - rand;
+        if (ruimte < 208) { hoog.hidden = true; return; }
+        var top = vd.getBoundingClientRect().top + window.scrollY, left = rand + (ruimte - 160) / 2;
+        hoog.hidden = false; hoog.style.transform = 'translate(' + Math.round(left) + 'px,' + Math.round(top) + 'px)';
+        if (!hoogGestart) { hoogGestart = true; RommelBanner.toon(hoog, { vorm: 'hoog' }); }
+      }
+      laad('banners.js', 'RommelBanner').then(function () {
+        if (!window.RommelBanner) { rs.style.minHeight = ''; rs.hidden = true; return; }
+        RommelBanner.toon(rs, {}); plaatsHoog();
+      });
+      var ro = window.ResizeObserver ? new ResizeObserver(function () { plaatsHoog(); }) : null;
+      if (ro) ro.observe(document.querySelector('.op'));
+      window.addEventListener('resize', plaatsHoog);
+      return function () { if (ro) ro.disconnect(); window.removeEventListener('resize', plaatsHoog); };
+    }, []);
     var gS = useState('alles'), groep = gS[0];
     var qS = useState(''), q = qS[0];
     var balkS = useState(false), balk = balkS[0];
@@ -470,7 +521,8 @@ html[data-theme="dark"] .op-keus:hover { background: rgba(255,255,255,.07); }
             h('div', { className: 'op-briefje' }, h('p', null, 'Spelletjes en andere dingen die ik maak. Sommige zijn af, de meeste nog niet helemaal. Kijk gerust rond.'))),
           h('img', { className: 'op-sticker', src: 'ruben-sticker.webp', alt: 'Een sticker van Ruben' })),
 
-        h('section', { className: 'op-vandaag', 'aria-label': 'Puzzels van vandaag' },
+        h('div', { className: 'op-slot', ref: feestRef }),
+        h('section', { className: 'op-vandaag', id: 'vandaag', 'aria-label': 'Puzzels van vandaag' },
           h('div', { className: 'op-vk' },
             h('h2', { className: 'op-label geel', style: { margin: 0 } }, 'Puzzels van vandaag'),
             h('div', { className: 'op-klokje' }, h('span', null, 'Nieuwe puzzels over ', h('b', null, twee(Math.floor(rest / 3600)) + ':' + twee(Math.floor(rest / 60) % 60) + ':' + twee(rest % 60))),
@@ -482,6 +534,7 @@ html[data-theme="dark"] .op-keus:hover { background: rgba(255,255,255,.07); }
               h('b', null, s.n), h('span', { className: 'z' }, s.z));
           }))),
 
+        h('div', { className: 'op-slot', ref: reclameRef }),
         h('section', { 'aria-label': 'Alle spellen', style: { display: 'flex', flexDirection: 'column', gap: 26 } },
           h('div', { className: 'op-filter' },
             h('h2', { className: 'op-label', style: { margin: 0 } }, 'Alle spellen ', h('span', { style: { fontVariantNumeric: 'tabular-nums', opacity: .7 } }, '· ' + aantal)),

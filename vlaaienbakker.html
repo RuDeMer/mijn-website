@@ -2639,9 +2639,19 @@ const VB = (function () {
     // ---------- bestellingen van vandaag: drie per dag, en een gildester als je ze alle drie levert
     const vandaagNr = () => Math.floor((nu() - new Date(nu()).getTimezoneOffset() * 60000) / 86400000);
     function rng(seed) { return () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
+    // Tot en met 9 december 2026 begon het toeval met het dagnummer * 13 + 5. Dan schuift het eerste getal maar een heel klein
+    // stukje per dag op, en waren het jarenlang elke dag dezelfde drie soorten bestellingen (nooit klikken). Vanaf 10 december
+    // 2026 (BESTEL_V2, dagnummer volgens de klok van het apparaat) wordt het dagnummer eerst goed door elkaar gehusseld.
+    // Verander dit niet meer: dan veranderen de bestellingen van vandaag.
+    const BESTEL_V2 = 20797;
+    function bestelZaad(d) {
+      if (d < BESTEL_V2) return d * 13 + 5;
+      let h = Math.imul(d ^ 0x5bd1e995, 0x9e3779b1) >>> 0; h ^= h >>> 15; h = Math.imul(h, 0x85ebca6b) >>> 0; h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35) >>> 0; h ^= h >>> 16;
+      return h % 2147483646 + 1;
+    }
     function dagboek() {
       if (S.dag && S.dag.d === vandaagNr()) return S.dag;
-      const r = rng(vandaagNr() * 13 + 5), v0 = hoogste(1, vps(true)), soorten = ['klik', 'koop', 'goud', 'bak'];
+      const r = rng(bestelZaad(vandaagNr())), v0 = hoogste(1, vps(true)), soorten = ['klik', 'koop', 'goud', 'bak'];
       soorten.splice(Math.floor(r() * 4), 1);
       S.dag = { d: vandaagNr(), bonus: false, orders: soorten.map(soort => ({ soort, n: soort === 'klik' ? klein(200 + Math.floor(r() * 8) * 100) : soort === 'koop' ? klein(10 + Math.floor(r() * 5) * 5) : soort === 'goud' ? klein(1 + Math.floor(r() * 3)) : plafondG(keer(v0, 1200 + r() * 1800)), stand: NUL, klaar: false })) };
       return S.dag;

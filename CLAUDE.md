@@ -2,6 +2,29 @@
 
 Dit is de persoonlijke website van Ruben, gehost met GitHub Pages vanaf de main-branch (root). Ruben is beginner met code en GitHub: leg wijzigingen kort en in gewone taal uit, in het Nederlands.
 
+## Namen van de spellen (sinds 9 december 2026)
+
+Sinds 9 december 2026 hebben veertien spellen een eigen naam (gekozen door Ruben). **Alleen de naam die je ziet is veranderd**: de bestandsnamen, opslagsleutels, id's op het scorebord, de REGELS, de namen in de code en de kopjes in dit bestand heten nog zoals vroeger. Gebruik in alles wat een bezoeker ziet de nieuwe naam.
+
+| Bestand | Naam in beeld |
+|---|---|
+| `rommelarend.html` | Stedenvlucht |
+| `rommelbel.html` | Knalbel |
+| `rommelblok.html` | Blokkenrijk (gebouwd in RuDeMer/rommelblok) |
+| `rommelglas.html` | Het Lichtraam |
+| `rommelgracht.html` | De Speelgracht |
+| `rommelgroepjes.html` | Woordkwartet |
+| `rommelkroon.html` | Kroonjacht |
+| `rommelland.html` | Pretpark Plezant (ook de standaardnaam van je park; een park dat nog de oude standaardnaam Rommelland had, heet nu ook zo) |
+| `rommelpoker.html` | Snuisterpoker |
+| `rommelrecht.html` | Frunnik (net als het muisje in het spel) |
+| `rommelritme.html` | Springmaat |
+| `rommelsteek.html` | Kruisjeswerk |
+| `rommelwheels.html` | Brokkenpiloot |
+| `rommelwoord.html` | Raadwoord (ook bij de Woordspellen) |
+
+Rommelbeesten, Rommelhotel, Casino Rommelroyaal en Rommelschuiver houden hun naam, en ook dingen die geen naam van een spel zijn (de Rommelpoort, de Rommelvlaai, de Rommelmeesters, de rommelkast, de naam van de site). In `index.html` hebben lange namen een onzichtbaar afbreekstreepje (U+00AD, zoals `Snuister­poker`). In opmerkingen in de code staan nog de oude namen; dat is zo gebleven.
+
 ## Hoe de site werkt
 
 - `index.html` is de homepage. Elke tool of elk spel hangt daar als prijskaartje ("label") onder "Aan de haak".

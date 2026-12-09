@@ -3763,8 +3763,8 @@ html[data-thema="donker"] .tg-nw-tape { background: #FBF6E9; color: #231A26; }
   const lees = k => { try { const t = localStorage.getItem(k); return t ? JSON.parse(t) : null; } catch (e) { return null; } };
   const twee = n => String(n).padStart(2, '0');
   const isoVan = d => d.getFullYear() + '-' + twee(d.getMonth() + 1) + '-' + twee(d.getDate());
-  const lokaal = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5);   // dagnummer volgens de klok van het apparaat, zoals Rommelwoord, Op Gevoel en Rommelkroon
-  const nlDag = () => { try { const m = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/); return Math.round(Date.UTC(+m[1], m[2] - 1, +m[3]) / 864e5); } catch (e) { return lokaal(); } };   // Rommelgroepjes rekent in Nederlandse tijd
+  const lokaal = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5);   // dagnummer volgens de klok van het apparaat, zoals Raadwoord, Op Gevoel en Kroonjacht
+  const nlDag = () => { try { const m = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/); return Math.round(Date.UTC(+m[1], m[2] - 1, +m[3]) / 864e5); } catch (e) { return lokaal(); } };   // Woordkwartet rekent in Nederlandse tijd
   const fouten = f => f + (f === 1 ? ' fout' : ' fouten');
   // de vier woordspellen samen (zie WS in de pagina's): ✓ gedaan, ◐ bezig, ○ open, en de woordreeks (elke dag minstens één gespeeld)
   const WOORD_START = 30;
@@ -3774,7 +3774,7 @@ html[data-thema="donker"] .tg-nw-tape { background: #FBF6E9; color: #231A26; }
     [4, 5, 6, 7, 8].forEach(n => merk(xd[n]));
     if (typeof xd[5] !== 'string') { const lw = +st.laatsteWinst, rk = +st.reeks || 0; if (rk > 0 && lw >= 0) for (let k = Math.max(0, lw - rk + 1); k <= lw; k++) u[k] = 1; }
     if (s5.klaar && s5.dag >= 0) u[s5.dag] = 1;
-    const SP = [['Woord', 'rommelwoord.html', null], ['Cryptisch', 'cryptisch.html', 'cryptisch-v1'], ['Letterval', 'letterval.html', 'letterval-v1'], ['Klinkermijnen', 'klinkermijnen.html', 'klinkermijnen-v1']];
+    const SP = [['Raadwoord', 'rommelwoord.html', null], ['Cryptisch', 'cryptisch.html', 'cryptisch-v1'], ['Letterval', 'letterval.html', 'letterval-v1'], ['Klinkermijnen', 'klinkermijnen.html', 'klinkermijnen-v1']];
     const stand = SP.map(sp => {
       if (!sp[2]) return s5.dag === d ? (s5.klaar ? 'klaar' : (s5.pogingen || []).length ? 'bezig' : 'open') : 'open';
       const v = lees(sp[2]) || {}; merk(v.d); return typeof v.d === 'string' && v.d[d] && v.d[d] !== '.' ? 'klaar' : v.bezig && v.bezig.dag === d ? 'bezig' : 'open';

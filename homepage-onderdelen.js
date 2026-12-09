@@ -145,7 +145,7 @@ document.querySelectorAll('.label:not(.leeg) .label-kaart').forEach(a => {
   const voet = document.querySelector('footer');
   if (voet && !voet.querySelector('.v8-links')) {
     const links = document.createElement('nav'); links.className = 'v8-links'; links.setAttribute('aria-label', 'Meer');
-    links.innerHTML = '<a href="scorebord.html">Scorebord</a><a href="ideeenbox.html">Ideeënbox</a><button type="button" class="v8-koppel">Koppel je apparaten</button>';
+    links.innerHTML = '<a href="scorebord.html">Scorebord</a><a href="ideeenbox.html">Ideeënbox</a><a href="proefhoekje.html">Proefhoekje</a><button type="button" class="v8-koppel">Koppel je apparaten</button>';
     voet.prepend(links);
     links.querySelector('.v8-koppel').addEventListener('click', () => { if (window.Scorebord && Scorebord.koppel) Scorebord.koppel(); });
   }

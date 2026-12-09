@@ -616,6 +616,7 @@ Dit is de persoonlijke website van Ruben, gehost met GitHub Pages vanaf de main-
 
 ## De scoreserver die draait (stand 30 oktober 2026)
 
+- **Stand 9 december 2026, later: in Cloudflare draait versie 2026-12-09** (Rommelglas; `/status` geeft `"versie":"2026-12-09"` en `"glas":1`). Dit is nu het uitgangspunt voor veranderingen aan de scoreserver. Wat hieronder staat, is de stand van daarvoor.
 - **Stand 9 december 2026: versie 2026-12-09 (Rommelglas) ligt bij Ruben.** Gebouwd op 2026-12-08, dat Ruben plakte (dat draait in Cloudflare): `glas` in `SPELLEN` (max 2.000), de REGELS voor `rommelglas-v1`, `TIJD_SPEL`, `BLOK_NU = 19` en `/status` zegt `"glas":1`. Tot hij in Cloudflare staat, is 2026-12-08 het uitgangspunt, en mogen de pagina's met het blok `BV = 19` niet online (zie "Rommelglas: de echte versie").
 - **Stand 7 december 2026, 's avonds: in Cloudflare draait versie 2026-12-08** (een lijst met alle accounts; `/status` geeft `"versie":"2026-12-08"`). Dit is nu het uitgangspunt voor veranderingen aan de scoreserver. Wat hieronder staat, is de stand van daarvoor.
 - **Stand 7 december 2026, later: in Cloudflare draait versie 2026-12-07** (`/status` gaf die versie). Daarop is **versie 2026-12-08** gebouwd (een lijst met alle accounts, zie "Werkplaats: overzicht van de spelers"); die ligt bij Ruben. Tot hij in Cloudflare staat, is 2026-12-07 het uitgangspunt. De pagina's mogen al online: zonder de nieuwe server werkt de werkplaats zoals eerst.
@@ -2030,7 +2031,7 @@ print('kopie in de werkplaats:', 'gelijk' if json.loads(m.group(1)) == h else 'V
 
 ## Rommelglas (7 tot en met 9 december 2026, Claude Code)
 
-- **Sinds 9 december 2026: de echte versie** (Ruben stuurde de scoreserver die in Cloudflare draait, 2026-12-08). Zie "Rommelglas: de echte versie" onderaan dit hoofdstuk. **Zolang scoreserver 2026-12-09 niet in Cloudflare staat, mag deze versie niet op main** (dan gaat het samenvoegen van twee apparaten mis: getest).
+- **Sinds 9 december 2026: de echte versie** (Ruben stuurde de scoreserver die in Cloudflare draait, 2026-12-08). Zie "Rommelglas: de echte versie" onderaan dit hoofdstuk. Scoreserver 2026-12-09 draait sinds 9 december 2026 in Cloudflare, en de echte versie staat sinds die dag op main (eerder mocht dat niet: met de oude server ging het samenvoegen van twee apparaten mis).
 - **Sinds 8 december 2026, dertiende ronde: volume, zoals in The Artisan of Glimmith** (Ruben: "Ik zie nog steeds alleen puzzels van maximaal 6 bij 6 ... ik wil echt volume", en daarna: "neem alle (1000) puzzels van artisan of glimmith als voorbeeld en pas dat zo toe op Rommelglas"). Elke bestelling heeft nu **36 ruitjes** (samen 468), van niveau 1 (4×4) tot niveau 7 (tot 15×15). Het raam is geleverd bij 15, met een zilveren lijst bij 25 en een gouden bij 36. Zie "Volume: 36 ruitjes per bestelling" onderaan dit hoofdstuk.
 - **Sinds 8 december 2026, twaalfde ronde: hoofdstuk 12, het oog, en hoofdstuk 13, het meesterraam** (Ruben: "Ja, ga maar verder met hoofdstuk 12 en 13"). Daarmee zijn alle regels uit het plan er. Zie "Hoofdstuk 12: de uil" en "Hoofdstuk 13: het meesterraam" onderaan dit hoofdstuk.
 - **Sinds 8 december 2026, elfde ronde: hoofdstuk 11, de vlinder** (Ruben: "Ja, ga maar verder met hoofdstuk 11"). Zie "Hoofdstuk 11: de vlinder" onderaan dit hoofdstuk.

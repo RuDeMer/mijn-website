@@ -61,7 +61,7 @@ Ruben stuurde de scoreserver die in Cloudflare draait (2026-12-08). Daarmee is s
 
 - **Je voortgang gaat mee met koppelen** (`rommelglas-v1` in `SLEUTELS`). Wat je in de proef deed, gaat de eerste keer vanzelf mee. Op twee apparaten tegelijk spelen kan: per ruitje blijft je beste keer staan, en het raam onthoudt de volgorde van allebei.
 - **Een scorebord** (`glas`): hoeveel ruitjes je hebt opgelost, en later je langste reeks met de puzzel van de dag.
-- **De scoreserver 2026-12-09** (op jouw bestand gebouwd) ligt bij Ruben. **Pas als die in Cloudflare staat, gaat deze versie online**; met de oude server gaat het samenvoegen van twee apparaten mis.
+- **De scoreserver 2026-12-09** (op jouw bestand gebouwd) draait sinds 9 december 2026 in Cloudflare, en deze versie staat sindsdien online.
 - **Klaar voor de homepage**: het icoon, de categorie Puzzels, "x van 468 ruitjes", de werkplaats en een advertentie (die staat uit tot het label er staat). Het label zet je zelf.
 - De testlink `#alles-open` werkt nog, maar alleen op het apparaat waar je hem opent.
 

@@ -3527,7 +3527,8 @@ body.v6-body { color: var(--tg-tekst); transition: background-color .3s ease; }
 .tg-stipjes i.aan { background: #23704F; border-color: #23704F; }
 html[data-thema="donker"] .tg-stipjes i.aan { background: #7FD3A8; border-color: #7FD3A8; }
 .tg-dag-klok { font-weight: 700; font-size: .82rem; color: var(--tg-zacht); }
-.tg-dag-rij { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.tg-dag-rij { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 1rem; }
+.tg-dag-rij.n5 { gap: .8rem; }
 .tg-dk { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; min-width: 0; padding: 1rem 1rem 1.05rem; border-radius: 1.3rem; border: 3px solid var(--tg-rand); background: var(--tg-knop); color: var(--tg-tekst); text-decoration: none; box-shadow: 0 5px 0 rgba(35,26,38,.15); }
 html[data-thema="donker"] .tg-dk { box-shadow: var(--tg-schaduw); }
 .tg-dk:focus-visible { outline: 3px solid var(--tg-focus); outline-offset: 3px; }
@@ -3555,7 +3556,7 @@ html[data-thema="donker"] .tg-dk-stempel { color: #7FD3A8; }
   .tg-dk.is-open .tg-dk-pil b { animation: tg-puls 1.6s ease-in-out infinite; }
 }
 @keyframes tg-puls { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,255,255,.85); } 60% { box-shadow: 0 0 0 6px rgba(255,255,255,0); } }
-@media (max-width: 900px) { .tg-dag-rij { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .tg-dag-rij { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tg-dag-rij.oneven > :first-child { grid-column: 1 / -1; } }
 @media (max-width: 700px) {
   .tg-dag-kop { gap: .8rem 1rem; } .tg-dag-teller { flex: 1 1 100%; flex-direction: row; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; } .tg-dag-tel, .tg-dag-klok { white-space: nowrap; } .tg-stipjes { order: -1; } .tg-dag-klok { margin-left: auto; }
   .tg-dag-rij { gap: .75rem; } .tg-dk { padding: .85rem .8rem .9rem; border-radius: 1.1rem; gap: .45rem; } .tg-dk-ico { width: 2.8rem; height: 2.8rem; }
@@ -3786,6 +3787,8 @@ html[data-thema="donker"] .tg-nw-tape { background: #FBF6E9; color: #231A26; }
       <div class="tg-dag-rij"></div>`;
     blok.before(sec);
     const rij = sec.querySelector('.tg-dag-rij'); let vorige = '', dagNu = -1;
+    // zoveel kolommen als kaarten (op een telefoon twee; bij een oneven aantal de eerste, de woordspellen, over de hele breedte)
+    rij.style.setProperty('--n', spellen.length); rij.classList.add('n' + spellen.length); if (spellen.length % 2) rij.classList.add('oneven');
     const kaart = (sp, s) => {
       const pil = s.stand === 'open' ? '<b></b>Speel nu' : s.stand === 'bezig' ? '<b></b>Ga verder' : veilig(s.uitslag);
       const gevaar = s.reeks > 0 && (s.stand === 'open' || s.stand === 'bezig');

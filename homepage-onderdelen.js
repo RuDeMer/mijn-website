@@ -4098,12 +4098,12 @@ html[data-thema="donker"] .tg-tegel[data-cat="snel"] { --vlak: linear-gradient(1
   }
 
   // ================= de zonnige stijl (sinds 9 december 2026, uit de glasproef "opgepoetst" in het proefhoekje)
-  // Een zonnige achtergrond die heel langzaam beweegt, met zestien kleurverlopen om uit te kiezen (de knop Achtergrond rechtsonder),
+  // Een zonnige achtergrond die heel langzaam beweegt, met achtentwintig kleurverlopen om uit te kiezen (de knop Achtergrond rechtsonder),
   // glas voor de knoppen, tegels die meekantelen, zoeken (ook met ⌘K, Ctrl+K of /) en een sticker die meekijkt als je muis in de
   // buurt is. De keuze voor de achtergrond onthoudt elk apparaat zelf (localStorage rommelhoekje-achtergrond, bewust niet in SLEUTELS).
   // Op een neondag wint de neon (dan staat de achtergrond stil en uit beeld).
   const ACHTERGROND = 'rommelhoekje-achtergrond';
-  // zestien kleurverlopen, elk vijf zachte vlekken op een lichte grond (l). In donker dezelfde kleuren, maar diep en gedempt (d):
+  // achtentwintig kleurverlopen (zestien sinds 9 december 2026, twaalf erbij op 10 december), elk vijf zachte vlekken op een lichte grond (l). In donker dezelfde kleuren, maar diep en gedempt (d):
   // uitgerekend met donkerVan, behalve bij Zonnig (met de hand gekozen). Nieuwe altijd achteraan, en nooit een id veranderen.
   const VERLOPEN = [
     { id: 'zon', naam: 'Zonnig', l: ['#FFC59C', '#FFB3C6', '#FFE7C2', '#FFD596', '#E2C4FF', '#FFF0E0'], d: ['#7A3B2A', '#6E2C55', '#3A2236', '#6E5019', '#3E2F7A', '#1F1420'] },
@@ -4121,7 +4121,19 @@ html[data-thema="donker"] .tg-tegel[data-cat="snel"] { --vlak: linear-gradient(1
     { id: 'duinen', naam: 'Duinen', l: ['#F2D7A4', '#E8BE88', '#FFEFD4', '#DCBD93', '#C9E1E8', '#FBF3E4'] },
     { id: 'kermis', naam: 'Kermis', l: ['#FF9E9E', '#FFDF87', '#9DE2B6', '#9DC5FF', '#E1A3FF', '#FFF7EE'] },
     { id: 'kersenvlaai', naam: 'Kersen\u00ADvlaai', l: ['#F6C49C', '#EE7676', '#FFE6C5', '#EFAF78', '#DC8C93', '#FFF2E4'] },
-    { id: 'lente', naam: 'Lente', l: ['#CDF3A5', '#FFC4DC', '#F1FFE2', '#A6E4B6', '#FFE1A6', '#F7FFEF'] }
+    { id: 'lente', naam: 'Lente', l: ['#CDF3A5', '#FFC4DC', '#F1FFE2', '#A6E4B6', '#FFE1A6', '#F7FFEF'] },
+    { id: 'abrikoos', naam: 'Abrikoos', l: ['#FFC48A', '#FFAE8C', '#FFE8CC', '#FFD9A0', '#FFC2B0', '#FFF5EA'] },
+    { id: 'flamingo', naam: 'Flamingo', l: ['#FF9FB8', '#FFB89A', '#FFE3EA', '#FF86A6', '#FFD0A8', '#FFF2F5'] },
+    { id: 'framboos', naam: 'Framboos', l: ['#F78CB0', '#C79BFF', '#FFD9E7', '#FF7C9E', '#FFB4C9', '#FFF0F5'] },
+    { id: 'pruim', naam: 'Pruim', l: ['#C9A0E8', '#E7A6C8', '#EEDFF7', '#A991E0', '#F5BFD8', '#F8F1FB'] },
+    { id: 'ochtendlucht', naam: 'Ochtend\u00ADlucht', l: ['#A9D2FF', '#FFC7B3', '#E6F2FF', '#C6B8FF', '#FFE1A8', '#F4F9FF'] },
+    { id: 'lagune', naam: 'Lagune', l: ['#7FE0D8', '#8FC2F5', '#D8F7F4', '#A5EBC3', '#B7D5FF', '#EEFBFA'] },
+    { id: 'pistache', naam: 'Pistache', l: ['#C9E59A', '#E9F0A8', '#EEF7DC', '#AEDBA0', '#F2D9A8', '#F8FBEF'] },
+    { id: 'mango', naam: 'Mango', l: ['#FFC861', '#FF9F6E', '#FFEBB8', '#FFDB73', '#FFB18C', '#FFF8E6'] },
+    { id: 'karamel', naam: 'Karamel', l: ['#E8BC8A', '#D9A06E', '#F7E2C6', '#F2CE96', '#E3B5A0', '#FCF4EA'] },
+    { id: 'zonnebloem', naam: 'Zonne\u00ADbloem', l: ['#FFD84D', '#FFB347', '#FFF1B8', '#C8E07A', '#FFC970', '#FFFAE4'] },
+    { id: 'tulpenveld', naam: 'Tulpen\u00ADveld', l: ['#FF8FA3', '#FFD36E', '#FFE2E8', '#B7E39A', '#FFA4D2', '#FFF5F2'] },
+    { id: 'regenboog', naam: 'Regen\u00ADboog', l: ['#FF9C9C', '#FFE08A', '#A8E6B0', '#9CC8FF', '#D3A6FF', '#FFF8F2'] }
   ];
   const PLEK = ['60% 50% at 8% 0%', '55% 45% at 96% 8%', '70% 55% at 50% 45%', '60% 50% at 14% 100%', '55% 50% at 92% 94%'];
   function naarHsl(hex) {

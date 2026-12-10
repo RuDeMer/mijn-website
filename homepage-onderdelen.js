@@ -3765,6 +3765,8 @@ html:not([data-neon]) body.v6-body { background: transparent !important; }
 .tg-achter { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: -2; pointer-events: none; background: var(--tg-verloop, var(--tg-bg)); }
 .tg-achter canvas { position: absolute; left: 0; top: 0; display: block; width: 100%; height: 100%; }
 html[data-thema="licht"] .tg-achter::after { content: ''; position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: var(--tx-korrel); }
+/* in donker een heel fijne, lichte korrel: die strijkt de laatste trapjes in het verloop glad */
+html[data-thema="donker"] .tg-achter::after { content: ''; position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .5 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"); opacity: .16; }
 html[data-neon] .tg-achter, html[data-neon] .tg-kiezer, html[data-neon] .tg-paneel { display: none; }
 /* glas: een wazige laag achter de knoppen, met een lichte rand */
 .tg-filters, .tg-weergave, .tg-rommelknop, .tg-zoek, .tg-kiezer, .tg-paneel, .tg-zbalk, .rm-kast-pijlen { background-color: var(--tg-glas); -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); border: 0; box-shadow: inset 0 0 0 1px var(--tg-glas-rand), inset 0 1px 0 var(--tg-glas-licht), 0 1px 3px rgba(0,0,0,.07), 0 8px 24px -12px rgba(60,30,10,.3); }
@@ -4098,12 +4100,12 @@ html[data-thema="donker"] .tg-tegel[data-cat="snel"] { --vlak: linear-gradient(1
   }
 
   // ================= de zonnige stijl (sinds 9 december 2026, uit de glasproef "opgepoetst" in het proefhoekje)
-  // Een zonnige achtergrond die heel langzaam beweegt, met achtentwintig kleurverlopen om uit te kiezen (de knop Achtergrond rechtsonder),
+  // Een zonnige achtergrond die heel langzaam beweegt, met negenentwintig kleurverlopen om uit te kiezen (de knop Achtergrond rechtsonder),
   // glas voor de knoppen, tegels die meekantelen, zoeken (ook met ⌘K, Ctrl+K of /) en een sticker die meekijkt als je muis in de
   // buurt is. De keuze voor de achtergrond onthoudt elk apparaat zelf (localStorage rommelhoekje-achtergrond, bewust niet in SLEUTELS).
   // Op een neondag wint de neon (dan staat de achtergrond stil en uit beeld).
   const ACHTERGROND = 'rommelhoekje-achtergrond';
-  // achtentwintig kleurverlopen (zestien sinds 9 december 2026, twaalf erbij op 10 december), elk vijf zachte vlekken op een lichte grond (l). In donker dezelfde kleuren, maar diep en gedempt (d):
+  // negenentwintig kleurverlopen (zestien sinds 9 december 2026, twaalf erbij op 10 december, en Electric violet uit de glasproef), elk vijf zachte vlekken op een lichte grond (l). In donker dezelfde kleuren, maar diep en gedempt (d):
   // uitgerekend met donkerVan, behalve bij Zonnig (met de hand gekozen) en de twaalf van 10 december (feller, zodat ze ook in donker verschillen). Nieuwe altijd achteraan, en nooit een id veranderen.
   const VERLOPEN = [
     { id: 'zon', naam: 'Zonnig', l: ['#FFC59C', '#FFB3C6', '#FFE7C2', '#FFD596', '#E2C4FF', '#FFF0E0'], d: ['#7A3B2A', '#6E2C55', '#3A2236', '#6E5019', '#3E2F7A', '#1F1420'] },
@@ -4133,7 +4135,8 @@ html[data-thema="donker"] .tg-tegel[data-cat="snel"] { --vlak: linear-gradient(1
     { id: 'karamel', naam: 'Karamel', l: ['#B06A35', '#F0D9B0', '#8C5A3C', '#D8A066', '#C98B7A', '#FAF2E6'], d: ['#89562E', '#956C22', '#493122', '#8E5D2A', '#7F4738', '#211512'] },
     { id: 'zonnebloem', naam: 'Zonne\u00ADbloem', l: ['#FFD21F', '#4FAE5A', '#FFEE9E', '#E0A21A', '#9AD27A', '#FFFBE3'], d: ['#B08E07', '#3C7C43', '#675604', '#9F7519', '#508632', '#172112'] },
     { id: 'tulpenveld', naam: 'Tulpen\u00ADveld', l: ['#FF4D5E', '#FFC93C', '#FFC2C8', '#6CC56E', '#FF7FB0', '#FFF6EE'], d: ['#B00717', '#B08107', '#67040E', '#378039', '#B00748', '#211218'] },
-    { id: 'regenboog', naam: 'Regen\u00ADboog', l: ['#FF5C5C', '#FFB238', '#5FD068', '#4C9BFF', '#B66BFF', '#FFFBF4'], d: ['#B00707', '#B06F07', '#1B501F', '#0752B0', '#5D07B0', '#1A1221'] }
+    { id: 'regenboog', naam: 'Regen\u00ADboog', l: ['#FF5C5C', '#FFB238', '#5FD068', '#4C9BFF', '#B66BFF', '#FFFBF4'], d: ['#B00707', '#B06F07', '#1B501F', '#0752B0', '#5D07B0', '#1A1221'] },
+    { id: 'elektrisch', naam: 'Electric violet', l: ['#4776E6', '#8E54E9', '#B9A8FF', '#5E6BF0', '#B07CF2', '#E4DEFF'], d: ['#2B4BB5', '#5E2FB8', '#1D1650', '#3A3FB0', '#7238B8', '#110D2B'] }
   ];
   const PLEK = ['60% 50% at 8% 0%', '55% 45% at 96% 8%', '70% 55% at 50% 45%', '60% 50% at 14% 100%', '55% 50% at 92% 94%'];
   function naarHsl(hex) {
@@ -4168,7 +4171,7 @@ html[data-thema="donker"] .tg-tegel[data-cat="snel"] { --vlak: linear-gradient(1
   try { achterId = verloop(localStorage.getItem(ACHTERGROND) || '').id; } catch (e) {}
 
   // De achtergrond beweegt: de vlekken zweven heel langzaam rond, draaien een beetje en ademen (groter en kleiner). Getekend op een
-  // klein doekje (een zesde van het scherm) dat zacht wordt uitvergroot, dertig keer per seconde; bij een ander verloop vloeien de kleuren
+  // doekje dat half zo scherp is als het scherm (hooguit 700.000 pixels) en zacht wordt uitvergroot, dertig keer per seconde; bij een ander verloop vloeien de kleuren
   // in ruim een seconde in elkaar over. In een verborgen tabblad en op een neondag tekent het niets, en bij minder beweging staat alles
   // stil (één keer getekend). Zonder doekje blijft de gewone, stilstaande achtergrond (--tg-verloop).
   // BAAN: per vlek de plek (x, y, als deel van het scherm), de straal (rx, ry), hoe ver hij zwerft (ax, ay), in hoeveel seconden (px, py),
@@ -4190,7 +4193,9 @@ html[data-thema="donker"] .tg-tegel[data-cat="snel"] { --vlak: linear-gradient(1
     const meng = (nu) => { let e = van && !minder ? Math.min(1, (nu - sinds) / DUUR) : 1; e = e * e * (3 - 2 * e); return { e, k: naar.map((c, i) => van && e < 1 ? [0, 1, 2].map(j => van[i][j] + (c[j] - van[i][j]) * e) : c) }; };
     function maat() {
       if (!cv) return;
-      const w = Math.max(64, Math.round(document.documentElement.clientWidth / 6)), hh = Math.max(64, Math.round(window.innerHeight / 6));
+      // een half zo scherp doekje (eerst een zesde: dan zag je op een scherp scherm blokjes en trapjes in het verloop), hooguit 700.000 pixels
+      const cw = document.documentElement.clientWidth, ch = window.innerHeight, d = Math.max(2, Math.sqrt(cw * ch / 7e5));
+      const w = Math.max(64, Math.round(cw / d)), hh = Math.max(64, Math.round(ch / d));
       if (w !== W || hh !== H) { W = cv.width = w; H = cv.height = hh; }
     }
     function teken(nu) {

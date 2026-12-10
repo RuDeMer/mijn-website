@@ -3811,19 +3811,45 @@ html[data-thema="donker"] .tg-filters button:not([aria-pressed="true"]):hover, h
 .tg-kiezer-knop:focus-visible, .tg-paneel button:focus-visible { outline: 3px solid var(--tg-focus); outline-offset: 2px; }
 .tg-kiezer-knop .tg-staal { width: 36px; height: 36px; }
 .tg-staal { display: block; flex: none; border-radius: 50%; border: 2px solid var(--tg-rand); box-shadow: var(--tg-zachtschaduw); }
-.tg-paneel { position: fixed; z-index: 26; right: 16px; bottom: calc(74px + env(safe-area-inset-bottom, 0px)); width: min(440px, calc(100vw - 24px)); max-height: calc(100vh - 100px); max-height: calc(100dvh - 100px); overflow-y: auto; box-sizing: border-box; border-radius: 24px; padding: 14px 14px 12px; color: var(--tg-tekst); }
+.tg-paneel { position: fixed; z-index: 26; right: 16px; bottom: calc(74px + env(safe-area-inset-bottom, 0px)); width: min(500px, calc(100vw - 24px)); max-height: calc(100vh - 100px); max-height: calc(100dvh - 100px); overflow-y: auto; box-sizing: border-box; border-radius: 24px; padding: 14px 14px 12px; color: var(--tg-tekst); }
 .tg-paneel[hidden] { display: none; }
 .tg-paneel-kop { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px; margin: 0 2px 12px; }
 .tg-paneel-titel { margin: 0; font-size: 16px; font-weight: 800; line-height: 1.2; }
 .tg-paneel-kop div { display: flex; gap: 6px; }
 .tg-paneel-kop button { min-height: 34px; padding: 0 12px; border: 2px solid var(--tg-rand); border-radius: 999px; background: var(--tg-knop); color: var(--tg-tekst); font: inherit; font-weight: 700; font-size: 13px; white-space: nowrap; cursor: pointer; box-shadow: var(--tg-zachtschaduw); }
-.tg-pkeuzes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 8px; }
-.tg-pkeus { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 5px 3px 4px; border: 0; border-radius: 14px; background: transparent; color: var(--tg-tekst); font: inherit; font-size: 12.5px; font-weight: 700; line-height: 1.15; text-align: center; cursor: pointer; }
-.tg-pkeus .tg-staal { width: 100%; height: 3.4rem; border-radius: 12px; }
-@supports (aspect-ratio: 1 / 1) { .tg-pkeus .tg-staal { height: auto; aspect-ratio: 4 / 3; } }
-.tg-pkeus[aria-pressed="true"] .tg-staal { outline: 3px solid #C8323C; outline-offset: 2px; }
-.tg-pkeus:hover { background: rgba(255,255,255,.3); }
-html[data-thema="donker"] .tg-pkeus:hover { background: rgba(255,255,255,.07); }
+.tg-pkeuzes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 12px; }
+.tg-pkeus { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 4px 2px 2px; border: 0; border-radius: 16px; background: transparent; color: var(--tg-tekst); font: inherit; font-size: 12.5px; font-weight: 700; line-height: 1.15; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tg-pkeus:focus-visible { outline: 0; }
+.tg-pkeus:focus-visible .tg-vb { box-shadow: 0 0 0 3px var(--tg-knop), 0 0 0 6px var(--tg-focus); }
+.tg-vb-naam { display: block; max-width: 100%; box-sizing: border-box; padding: 2px 7px; border-radius: 10px; -webkit-hyphens: manual; hyphens: manual; }
+.tg-pkeus[aria-pressed="true"] .tg-vb-naam { background: #23252B; color: #FFFFFF; font-weight: 800; }
+html[data-thema="donker"] .tg-pkeus[aria-pressed="true"] .tg-vb-naam { background: #F6F2EA; color: #231A26; }
+/* het voorbeeldje: een klein plaatje van de homepage op het kleurverloop (met korrel in licht), het logo, drie tegeltjes en een vinkje */
+.tg-vb { position: relative; overflow: hidden; width: 100%; height: 4rem; border-radius: 15px; border: 2px solid var(--tg-rand); box-shadow: inset 0 1px 0 rgba(255,255,255,.65), 0 3px 0 -1px rgba(70,38,14,.28), 0 12px 18px -14px rgba(60,30,10,.55); transition: transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s; }
+@supports (aspect-ratio: 1 / 1) { .tg-vb { height: auto; aspect-ratio: 4 / 3; } }
+html[data-thema="licht"] .tg-vb::before { content: ''; position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: var(--tx-korrel); background-size: 90px 90px; }
+.tg-vb i { position: absolute; display: block; }
+.tg-vb-logo { left: 10%; top: 12%; width: 50%; height: 31%; }
+.tg-vb-logo b { position: absolute; display: block; height: 44%; border-radius: 2px; box-shadow: 0 1px 0 rgba(0,0,0,.22); }
+.tg-vb-logo b:first-child { left: 0; top: 0; width: 58%; background: linear-gradient(#FBF6E9, #FBF6E9) 50% 50% / 68% 26% no-repeat, #C8323C; transform: rotate(-3deg); }
+.tg-vb-logo b:last-child { left: 9%; bottom: 0; width: 91%; background: linear-gradient(#FBF6E9, #FBF6E9) 50% 50% / 74% 26% no-repeat, #23252B; transform: rotate(1.5deg); }
+html[data-thema="donker"] .tg-vb-logo b:last-child { box-shadow: 0 0 0 1px rgba(255,255,255,.22), 0 1px 0 rgba(0,0,0,.3); }
+.tg-vb .tg-vb-rij { left: 10%; right: 10%; bottom: 12%; height: 34%; display: flex; gap: 7%; }
+.tg-vb-rij b { flex: 1 1 0; min-width: 0; box-sizing: border-box; border: 1.5px solid var(--tg-rand); border-radius: 4px; background: linear-gradient(150deg, var(--c1), var(--c2)) 50% 2px / calc(100% - 4px) 58% no-repeat, var(--tg-knop); box-shadow: 0 2px 0 -.5px rgba(70,38,14,.3); }
+.tg-vb-rij b:nth-child(1) { --c1: #FFF1C2; --c2: #F6CF6A; } .tg-vb-rij b:nth-child(2) { --c1: #E6EFFC; --c2: #A9C8F0; } .tg-vb-rij b:nth-child(3) { --c1: #FFE6EC; --c2: #F7A3BA; }
+html[data-thema="donker"] .tg-vb-rij b:nth-child(1) { --c1: #5A4614; --c2: #8C6A1C; } html[data-thema="donker"] .tg-vb-rij b:nth-child(2) { --c1: #22365A; --c2: #355A8E; } html[data-thema="donker"] .tg-vb-rij b:nth-child(3) { --c1: #5A2438; --c2: #8C3A58; }
+.tg-vb .tg-vb-vink { right: 7%; top: 9%; width: 22px; height: 22px; box-sizing: border-box; display: grid; place-items: center; border-radius: 50%; background: #C8323C; border: 2px solid var(--tg-rand); box-shadow: 0 2px 0 rgba(0,0,0,.2); opacity: 0; transform: scale(.4); transition: opacity .2s, transform .3s cubic-bezier(.3,1.6,.5,1); }
+.tg-vb-vink svg { display: block; width: 12px; height: 12px; }
+.tg-pkeus[aria-pressed="true"] .tg-vb { box-shadow: 0 0 0 3px var(--tg-knop), 0 0 0 6px #C8323C, 0 12px 18px -12px rgba(60,30,10,.55); }
+.tg-pkeus[aria-pressed="true"] .tg-vb-vink { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .tg-pkeus:hover .tg-vb { transform: translateY(-3px) rotate(-1.2deg); box-shadow: inset 0 1px 0 rgba(255,255,255,.65), 0 5px 0 -1px rgba(70,38,14,.3), 0 16px 22px -12px rgba(60,30,10,.6); }
+  .tg-pkeus[aria-pressed="true"]:hover .tg-vb { box-shadow: 0 0 0 3px var(--tg-knop), 0 0 0 6px #C8323C, 0 16px 22px -12px rgba(60,30,10,.6); }
+  .tg-vb::after { content: ''; position: absolute; top: -30%; bottom: -30%; left: -50%; width: 38%; background: linear-gradient(100deg, rgba(255,255,255,0), rgba(255,255,255,.6), rgba(255,255,255,0)); transform: translateX(0) skewX(-14deg); opacity: 0; pointer-events: none; }
+  .tg-pkeus:hover .tg-vb::after { animation: tg-vb-glans .9s ease-out; }
+}
+@keyframes tg-vb-glans { 0% { opacity: 1; transform: translateX(0) skewX(-14deg); } 100% { opacity: 1; transform: translateX(480%) skewX(-14deg); } }
+@media (prefers-reduced-motion: reduce) { .tg-vb, .tg-vb-vink { transition: none; } }
 .tg-paneel-voet { margin: 10px 2px 0; font-size: 12.5px; line-height: 1.35; color: var(--tg-zacht); }
 /* de tegels: kaartjes van warm papier met een kleurvlak, die meekantelen; het licht in het vlak volgt de muis */
 .tg-raster { gap: 1.25rem 1.1rem; }
@@ -3867,7 +3893,8 @@ html[data-thema="donker"] .tg-tegel[data-cat="snel"] { --vlak: linear-gradient(1
   .tg-kiezer-knop { min-height: 36px; gap: 8px; padding-right: 14px; font-size: 13.5px; } .tg-kiezer-knop .tg-staal { width: 30px; height: 30px; }
   .tg-kiezer { left: 50%; right: auto; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
   .tg-paneel { left: 50%; right: auto; transform: translateX(-50%); bottom: calc(66px + env(safe-area-inset-bottom, 0px)); }
-  .tg-pkeuzes { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 6px; }
+  .tg-pkeuzes { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 7px; }
+  .tg-pkeus { font-size: 12px; gap: 6px; } .tg-vb-naam { padding: 2px 4px; } .tg-vb { border-radius: 12px; } .tg-vb .tg-vb-vink { width: 19px; height: 19px; } .tg-vb-vink svg { width: 10px; height: 10px; }
   .v6-body footer { width: calc(100% - 1.5rem); padding: .9rem 1rem; }
 }
 `;
@@ -4081,19 +4108,19 @@ html[data-thema="donker"] .tg-tegel[data-cat="snel"] { --vlak: linear-gradient(1
   const VERLOPEN = [
     { id: 'zon', naam: 'Zonnig', l: ['#FFC59C', '#FFB3C6', '#FFE7C2', '#FFD596', '#E2C4FF', '#FFF0E0'], d: ['#7A3B2A', '#6E2C55', '#3A2236', '#6E5019', '#3E2F7A', '#1F1420'] },
     { id: 'perzik', naam: 'Perzik', l: ['#FFB597', '#FFD2A8', '#FFEBDD', '#FFA98F', '#FFCFC2', '#FFF2EA'] },
-    { id: 'zonsondergang', naam: 'Zonsondergang', l: ['#FF9B85', '#FF7AA2', '#FFD2A1', '#FFB37A', '#C59BFF', '#FFEAE2'] },
+    { id: 'zonsondergang', naam: 'Zonsonder\u00ADgang', l: ['#FF9B85', '#FF7AA2', '#FFD2A1', '#FFB37A', '#C59BFF', '#FFEAE2'] },
     { id: 'aardbei', naam: 'Aardbei', l: ['#FF9EB4', '#FFC6D3', '#FFE6EC', '#FF8DA4', '#FFD3BC', '#FFF1F4'] },
     { id: 'kauwgom', naam: 'Kauwgom', l: ['#FFB0DD', '#A9D4FF', '#FFE0F1', '#C8B5FF', '#9FE7FF', '#FFF4FA'] },
     { id: 'lavendel', naam: 'Lavendel', l: ['#D7BEFF', '#F2C2FF', '#EEE4FF', '#B8C5FF', '#FFD0EA', '#F7F1FF'] },
     { id: 'bosbes', naam: 'Bosbes', l: ['#AFBDFF', '#D4B2FF', '#E6EAFF', '#96A9FF', '#FFC2DD', '#F1F2FF'] },
     { id: 'zee', naam: 'Zee', l: ['#94E4EE', '#B3D3FF', '#E0F7F6', '#79D3E0', '#C3F0D3', '#EEFAFB'] },
     { id: 'munt', naam: 'Munt', l: ['#AEEFCB', '#D3F5A9', '#E8FBEF', '#97E1C3', '#FFF0AE', '#F1FCF5'] },
-    { id: 'noorderlicht', naam: 'Noorderlicht', l: ['#95F2CF', '#8CC5FF', '#DFFFF3', '#C2A3FF', '#7ADDD5', '#EFFAF8'] },
+    { id: 'noorderlicht', naam: 'Noorder\u00ADlicht', l: ['#95F2CF', '#8CC5FF', '#DFFFF3', '#C2A3FF', '#7ADDD5', '#EFFAF8'] },
     { id: 'citroen', naam: 'Citroen', l: ['#FFEE85', '#FFD06A', '#FFF7CF', '#E4F396', '#FFC287', '#FFFBE6'] },
     { id: 'herfst', naam: 'Herfst', l: ['#FFB067', '#EB8C5C', '#FFDEAD', '#DBA35F', '#F3BF78', '#FFF3E2'] },
     { id: 'duinen', naam: 'Duinen', l: ['#F2D7A4', '#E8BE88', '#FFEFD4', '#DCBD93', '#C9E1E8', '#FBF3E4'] },
     { id: 'kermis', naam: 'Kermis', l: ['#FF9E9E', '#FFDF87', '#9DE2B6', '#9DC5FF', '#E1A3FF', '#FFF7EE'] },
-    { id: 'kersenvlaai', naam: 'Kersenvlaai', l: ['#F6C49C', '#EE7676', '#FFE6C5', '#EFAF78', '#DC8C93', '#FFF2E4'] },
+    { id: 'kersenvlaai', naam: 'Kersen\u00ADvlaai', l: ['#F6C49C', '#EE7676', '#FFE6C5', '#EFAF78', '#DC8C93', '#FFF2E4'] },
     { id: 'lente', naam: 'Lente', l: ['#CDF3A5', '#FFC4DC', '#F1FFE2', '#A6E4B6', '#FFE1A6', '#F7FFEF'] }
   ];
   const PLEK = ['60% 50% at 8% 0%', '55% 45% at 96% 8%', '70% 55% at 50% 45%', '60% 50% at 14% 100%', '55% 50% at 92% 94%'];
@@ -4114,6 +4141,17 @@ html[data-thema="donker"] .tg-tegel[data-cat="snel"] { --vlak: linear-gradient(1
   const verloop = id => VERLOPEN.find(v => v.id === id) || VERLOPEN[0];
   const isDonker = () => document.documentElement.getAttribute('data-thema') === 'donker';
   const verloopCss = (v, dk) => { const k = dk ? v.d : v.l; return PLEK.map((p, i) => 'radial-gradient(' + p + ', ' + k[i] + ', transparent ' + (i === 2 ? 75 : 70) + '%)').join(', ') + ', ' + k[5]; };
+  // een voorbeeldje van een kleurverloop: precies het beeld waarmee de bewegende achtergrond begint (de vlekken van BAAN, met dezelfde
+  // zachte afloop als op het doekje), maar dan als CSS. De bovenste vlek in CSS is de laatste die het doekje tekent.
+  const rgbaVan = (hex, a) => { const n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; };
+  const staalCss = (v, dk) => {
+    const k = dk ? v.d : v.l;
+    return BAAN.slice().reverse().map(b => {
+      const c = k[b.k], a = b.a || 1, x = (b.x + b.ax * Math.sin(b.f)) * 100, y = (b.y + b.ay * Math.sin(b.f * 1.3)) * 100;
+      return 'radial-gradient(' + Math.round(b.rx * 100) + '% ' + Math.round(b.ry * 100) + '% at ' + x.toFixed(1) + '% ' + y.toFixed(1) + '%, '
+        + rgbaVan(c, a) + ', ' + rgbaVan(c, +(.85 * a).toFixed(3)) + ' ' + Math.round(b.tot * 35) + '%, ' + rgbaVan(c, +(.42 * a).toFixed(3)) + ' ' + Math.round(b.tot * 65) + '%, ' + rgbaVan(c, 0) + ' ' + Math.round(b.tot * 100) + '%)';
+    }).join(', ') + ', ' + k[5];
+  };
   let achterId = 'zon';
   try { achterId = verloop(localStorage.getItem(ACHTERGROND) || '').id; } catch (e) {}
 
@@ -4123,16 +4161,16 @@ html[data-thema="donker"] .tg-tegel[data-cat="snel"] { --vlak: linear-gradient(1
   // stil (één keer getekend). Zonder doekje blijft de gewone, stilstaande achtergrond (--tg-verloop).
   // BAAN: per vlek de plek (x, y, als deel van het scherm), de straal (rx, ry), hoe ver hij zwerft (ax, ay), in hoeveel seconden (px, py),
   // waar hij begint (f), welke kleur (k) en waar hij helemaal doorzichtig is (tot). De laatste twee zijn kleinere zwervers.
+  const BAAN = [
+    { x: .5, y: .5, rx: .72, ry: .62, ax: .16, ay: .12, px: 97, py: 71, f: 3.1, k: 2, tot: .76 },
+    { x: .88, y: .9, rx: .58, ry: .52, ax: .16, ay: .13, px: 77, py: 61, f: 5.2, k: 4, tot: .7 },
+    { x: .16, y: .92, rx: .6, ry: .52, ax: .14, ay: .12, px: 64, py: 89, f: 4.4, k: 3, tot: .7 },
+    { x: .9, y: .1, rx: .58, ry: .5, ax: .14, ay: .15, px: 59, py: 83, f: 1.7, k: 1, tot: .7 },
+    { x: .1, y: .06, rx: .62, ry: .54, ax: .15, ay: .11, px: 71, py: 53, f: 0, k: 0, tot: .7 },
+    { x: .6, y: .24, rx: .36, ry: .32, ax: .32, ay: .18, px: 113, py: 79, f: 2.3, k: 0, tot: .72, a: .8 },
+    { x: .36, y: .72, rx: .34, ry: .3, ax: .3, ay: .2, px: 101, py: 73, f: .9, k: 4, tot: .72, a: .8 }
+  ];
   const VELD = (() => {
-    const BAAN = [
-      { x: .5, y: .5, rx: .72, ry: .62, ax: .16, ay: .12, px: 97, py: 71, f: 3.1, k: 2, tot: .76 },
-      { x: .88, y: .9, rx: .58, ry: .52, ax: .16, ay: .13, px: 77, py: 61, f: 5.2, k: 4, tot: .7 },
-      { x: .16, y: .92, rx: .6, ry: .52, ax: .14, ay: .12, px: 64, py: 89, f: 4.4, k: 3, tot: .7 },
-      { x: .9, y: .1, rx: .58, ry: .5, ax: .14, ay: .15, px: 59, py: 83, f: 1.7, k: 1, tot: .7 },
-      { x: .1, y: .06, rx: .62, ry: .54, ax: .15, ay: .11, px: 71, py: 53, f: 0, k: 0, tot: .7 },
-      { x: .6, y: .24, rx: .36, ry: .32, ax: .32, ay: .18, px: 113, py: 79, f: 2.3, k: 0, tot: .72, a: .8 },
-      { x: .36, y: .72, rx: .34, ry: .3, ax: .3, ay: .2, px: 101, py: 73, f: .9, k: 4, tot: .72, a: .8 }
-    ];
     const DUUR = 1100, TUSSEN = 30, begin0 = performance.now();
     let cv = null, cx = null, W = 0, H = 0, van = null, naar = null, sinds = 0, raf = 0, laatst = 0, begin = begin0;
     const rgb = hex => { const n = parseInt(hex.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
@@ -4203,6 +4241,8 @@ html[data-thema="donker"] .tg-tegel[data-cat="snel"] { --vlak: linear-gradient(1
 
   // ---------- de knop Achtergrond (van glas, rechtsonder; op een telefoon onderin het midden) met een paneel met alle kleurverlopen
   let kiezer = null, paneel = null;
+  // elk voorbeeldje is een klein plaatje van de homepage: het logo (rood en zwart), drie tegeltjes en, bij wat je koos, een vinkje
+  const STAAL_HTML = '<span class="tg-staal tg-vb" aria-hidden="true"><i class="tg-vb-logo"><b></b><b></b></i><i class="tg-vb-rij"><b></b><b></b><b></b></i><i class="tg-vb-vink"><svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></span>';
   function maakKiezer() {
     if (kiezer) return;
     kiezer = document.createElement('div'); kiezer.className = 'tg-kiezer';
@@ -4210,7 +4250,7 @@ html[data-thema="donker"] .tg-tegel[data-cat="snel"] { --vlak: linear-gradient(1
     paneel = document.createElement('div'); paneel.className = 'tg-paneel'; paneel.id = 'tg-paneel'; paneel.hidden = true;
     paneel.setAttribute('role', 'dialog'); paneel.setAttribute('aria-label', 'Kies een achtergrond');
     paneel.innerHTML = '<div class="tg-paneel-kop"><p class="tg-paneel-titel" role="heading" aria-level="2">Kies een achtergrond</p><div><button type="button" data-doe="verras">Verras me</button><button type="button" data-doe="klaar">Klaar</button></div></div>'
-      + '<div class="tg-pkeuzes">' + VERLOPEN.map(v => '<button type="button" class="tg-pkeus" data-verloop="' + v.id + '" aria-pressed="false"><span class="tg-staal" aria-hidden="true"></span>' + veilig(v.naam) + '</button>').join('') + '</div>'
+      + '<div class="tg-pkeuzes">' + VERLOPEN.map(v => '<button type="button" class="tg-pkeus" data-verloop="' + v.id + '" aria-pressed="false">' + STAAL_HTML + '<span class="tg-vb-naam">' + veilig(v.naam) + '</span></button>').join('') + '</div>'
       + '<p class="tg-paneel-voet">Elk kleurverloop heeft een lichte en een donkere kant: die volgt Licht of donker. Dit apparaat onthoudt je keuze.</p>';
     document.body.appendChild(kiezer); document.body.appendChild(paneel);
     const knop = kiezer.querySelector('button');
@@ -4236,11 +4276,11 @@ html[data-thema="donker"] .tg-tegel[data-cat="snel"] { --vlak: linear-gradient(1
   function werkKiezerBij() {
     if (!kiezer) return;
     const v = verloop(achterId), dk = isDonker();
-    kiezer.querySelector('.tg-staal').style.background = verloopCss(v, dk);
+    kiezer.querySelector('.tg-staal').style.background = staalCss(v, dk);
     kiezer.querySelector('b').textContent = v.naam;
     paneel.querySelectorAll('.tg-pkeus').forEach(b => {
       b.setAttribute('aria-pressed', String(b.dataset.verloop === v.id));
-      b.querySelector('.tg-staal').style.background = verloopCss(verloop(b.dataset.verloop), dk);
+      b.querySelector('.tg-staal').style.background = staalCss(verloop(b.dataset.verloop), dk);
     });
   }
 

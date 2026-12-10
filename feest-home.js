@@ -1019,11 +1019,19 @@
     var Y = 236, top = Y - h, s = '<rect x="' + x + '" y="' + top + '" width="' + w + '" height="' + h + '" fill="' + kl + '"/>';
     if (dak === 0) s += '<path d="M' + (x - 3) + ' ' + top + 'L' + (x + w / 2) + ' ' + (top - w * 0.45) + 'L' + (x + w + 3) + ' ' + top + 'Z" fill="' + kl + '"/><path d="M' + (x - 4) + ' ' + (top + 1) + 'L' + (x + w / 2) + ' ' + (top - w * 0.45 - 1) + 'L' + (x + w + 4) + ' ' + (top + 1) + 'L' + (x + w - 4) + ' ' + (top + 2) + 'L' + (x + w / 2) + ' ' + (top - w * 0.3) + 'L' + (x + 4) + ' ' + (top + 2) + 'Z" fill="var(--fk-sneeuw)" opacity=".95"/>';
     else { for (var k = 0; k < 3; k++) s += '<rect x="' + (x + k * w / 6) + '" y="' + (top - (k + 1) * 9) + '" width="' + (w - k * w / 3) + '" height="9" fill="' + kl + '"/><rect x="' + (x + k * w / 6 - 1) + '" y="' + (top - (k + 1) * 9 - 2) + '" width="' + (w - k * w / 3 + 2) + '" height="3" fill="var(--fk-sneeuw)" opacity=".95"/>'; }
-    for (var r = 0; r < Math.floor((h - 14) / 22); r++) for (var c = 0; c < Math.floor((w - 8) / 14); c++) if (z() < 0.62) s += '<rect class="fk-raam" x="' + (x + 7 + c * 14) + '" y="' + (top + 10 + r * 22) + '" width="7" height="10" fill="var(--fk-raam)" opacity="' + (0.55 + z() * 0.45).toFixed(2) + '"/>';
+    for (var r = 0; r < Math.floor((h - 14) / 22); r++) for (var c = 0; c < Math.floor((w - 8) / 14); c++) if (z() < 0.62) {
+      var wx = x + 7 + c * 14, wy = top + 10 + r * 22, ex = z();
+      s += '<rect class="fk-raam" x="' + wx + '" y="' + wy + '" width="7" height="10" fill="var(--fk-raam)" opacity="' + (0.55 + z() * 0.45).toFixed(2) + '"/>' +
+        '<path d="M' + (wx + 3.5) + ' ' + wy + 'v10M' + wx + ' ' + (wy + 5) + 'h7" stroke="' + kl + '" stroke-width="1" opacity=".7"/><rect x="' + (wx - 1) + '" y="' + (wy + 10) + '" width="9" height="1.6" fill="var(--fk-sneeuw)" opacity=".9"/>' +
+        (ex < 0.12 ? '<circle cx="' + (wx + 3.5) + '" cy="' + (wy + 5) + '" r="2.4" fill="none" stroke="#2E8B62" stroke-width="1.4"/><circle cx="' + (wx + 3.5) + '" cy="' + (wy + 7.4) + '" r=".8" fill="' + ROOD + '"/>' : ex < 0.2 ? '<path d="' + sterPad(wx + 3.5, wy + 5, 2.8) + '" fill="#FFF3C4"/>' : '');
+    }
+    // een schoorsteen met een pluimpje rook
+    if (z() < 0.45) { var sx = x + w * (dak === 0 ? 0.68 : 0.78) - 3, sy = top - (dak === 0 ? w * 0.27 : 9); s += '<rect x="' + r1(sx) + '" y="' + r1(sy - 10) + '" width="6" height="12" fill="' + kl + '"/><rect x="' + r1(sx - 1) + '" y="' + r1(sy - 12) + '" width="8" height="3" fill="var(--fk-sneeuw)"/>' +
+      '<g class="fk-rook" style="--i:' + Math.floor(z() * 5) + '"><circle cx="' + r1(sx + 3) + '" cy="' + r1(sy - 18) + '" r="3" fill="#FFFFFF" opacity=".35"/><circle cx="' + r1(sx + 6) + '" cy="' + r1(sy - 26) + '" r="4" fill="#FFFFFF" opacity=".25"/><circle cx="' + r1(sx + 10) + '" cy="' + r1(sy - 35) + '" r="5" fill="#FFFFFF" opacity=".15"/></g>'; }
     return s;
   }
   function kerstScene() {
-    var z = zaad(5), s = '<svg class="fb-svg" viewBox="0 0 960 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><defs><linearGradient id="fk-lucht" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--fk-l1)"/><stop offset="1" style="stop-color:var(--fk-l2)"/></linearGradient></defs>';
+    var z = zaad(5), s = '<svg class="fb-svg" viewBox="0 0 960 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><defs><linearGradient id="fk-lucht" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--fk-l1)"/><stop offset="1" style="stop-color:var(--fk-l2)"/></linearGradient><radialGradient id="fk-boomgloed"><stop offset="0" stop-color="#FFD77A" stop-opacity=".32"/><stop offset="1" stop-color="#FFD77A" stop-opacity="0"/></radialGradient></defs>';
     s += '<rect width="960" height="300" fill="url(#fk-lucht)"/>';
     for (var k = 0; k < 34; k++) s += '<circle class="fk-ster" cx="' + r1(z() * 960) + '" cy="' + r1(z() * 150) + '" r="' + r1(0.7 + z() * 1.3) + '" fill="#FFF8DE" opacity="' + (0.4 + z() * 0.5).toFixed(2) + '" style="--i:' + k % 7 + '"/>';
     s += '<circle cx="120" cy="64" r="44" fill="#FFF4D6" opacity=".14"/><circle cx="120" cy="64" r="24" fill="#FFF4D6"/><circle cx="111" cy="58" r="4.5" fill="#EBDDB6"/><circle cx="127" cy="72" r="3" fill="#EBDDB6"/><circle cx="126" cy="55" r="2" fill="#EBDDB6"/>';
@@ -1037,6 +1045,19 @@
     // de lantaarn met een krans
     s += lijn('M360 272V150', I, 6) + lijn('M360 272V150', '#4A4A52', 3.4) + p3('M350 150H370L374 132H346Z', '#3A3A40', 2) + '<circle class="fk-gloed" cx="360" cy="140" r="26" fill="#FFD77A" opacity=".28"/>' + p3('M349 132L352 112H368L371 132Z', '#FFE7A0', 2) + p3('M346 112H374L360 100Z', '#3A3A40', 2) +
       '<circle cx="360" cy="196" r="13" fill="none" stroke="#24684A" stroke-width="7"/><circle cx="360" cy="196" r="13" fill="none" stroke="#3FA372" stroke-width="3" stroke-dasharray="2 4"/><circle cx="353" cy="188" r="2" fill="' + ROOD + '"/><circle cx="368" cy="192" r="2" fill="' + ROOD + '"/><circle cx="356" cy="207" r="2" fill="' + ROOD + '"/>' + p3('M360 184L352 178V188ZM360 184L368 178V188Z', ROOD, 1.4);
+    // een houten hekje met sneeuw, voetstapjes en een slee met pakjes
+    s += '<g>' + lijn('M240 258H330M240 270H330', '#6E4A30', 3.4);
+    for (var hk = 0; hk < 6; hk++) { var hx = 244 + hk * 17; s += p3('M' + (hx - 3) + ' 278V252L' + hx + ' 247L' + (hx + 3) + ' 252V278Z', '#8A5A3A', 1.6) + '<path d="M' + (hx - 4) + ' 251Q' + hx + ' 244 ' + (hx + 4) + ' 251Z" fill="#FFFFFF"/>'; }
+    s += '<path d="M238 257Q285 252 332 257V259H238Z" fill="#FFFFFF" opacity=".9"/></g>';
+    var vs = zaad(21);
+    for (var st2 = 0; st2 < 9; st2++) { var fx = 262 + st2 * 26, fy = 288 - st2 * 1.6 + (st2 % 2 ? 4 : 0); s += '<ellipse cx="' + r1(fx) + '" cy="' + r1(fy) + '" rx="4" ry="2" fill="var(--fk-sneeuw2)" transform="rotate(' + r1(-8 + vs() * 6) + ' ' + r1(fx) + ' ' + r1(fy) + ')"/>'; }
+    s += '<g>' + lijn('M418 288H470Q480 288 480 278', I, 5) + lijn('M418 288H470Q480 288 480 278', '#C9CED6', 3) + lijn('M428 280v8M462 280v8', I, 2.4) +
+      p3('M420 268H470V281H420Z', ROOD, 2.4) + lijn('M424 271H466', '#E0505A', 2) + p3('M426 254H446V268H426Z', '#3A6FD8', 2) + lijn('M436 254V268M426 261H446', GOUD, 2.4) +
+      p3('M448 258H464V268H448Z', '#2E8B62', 2) + lijn('M456 258V268', '#FFFFFF', 2.2) + p3('M436 254Q430 246 428 250Q429 254 436 254ZM436 254Q442 246 444 250Q443 254 436 254Z', GOUD, 1.4) +
+      '<path d="M420 268Q445 263 470 268V270H420Z" fill="#FFFFFF" opacity=".9"/>' + lijn('M418 282Q404 280 398 270', '#8A5A3A', 2.4) + '</g>';
+    // een roodborstje op de lantaarn
+    s += '<g>' + p3('M352 99Q352 92 359 92Q364 92 366 95L370 94L367 98Q366 103 359 103Q352 103 352 99Z', '#8A5A3A', 1.6) + p3('M354 99Q354 94 359 95Q361 99 357 102Q354 102 354 99Z', '#E0602E', 1) +
+      '<circle cx="362.5" cy="95" r=".9" fill="' + I + '"/>' + p3('M366 94.5L370 95L366 96Z', '#3A3A40', 0.8) + lijn('M357 103v2M361 103v2', '#3A3A40', 1) + '</g>';
     // de sneeuwpop
     s += '<ellipse cx="200" cy="284" rx="34" ry="6" fill="#231A26" opacity=".08"/><circle cx="200" cy="262" r="24" fill="#FFFFFF" stroke="' + I + '" stroke-width="2.6"/><circle cx="200" cy="228" r="17" fill="#FFFFFF" stroke="' + I + '" stroke-width="2.6"/><circle cx="200" cy="202" r="12.5" fill="#FFFFFF" stroke="' + I + '" stroke-width="2.6"/>' +
       p3('M186 193H214V189H209V172H191V189H186Z', '#23252B', 2) + lijn('M191 186H209', ROOD, 3) + '<circle cx="195" cy="200" r="1.8" fill="' + I + '"/><circle cx="205" cy="200" r="1.8" fill="' + I + '"/>' + p3('M200 204L214 207L200 208Z', '#E07A2E', 1.4) +
@@ -1044,10 +1065,18 @@
     // de grote boom: lagen van onder naar boven, met sneeuw op de takken
     s += '<ellipse cx="' + KX + '" cy="294" rx="150" ry="8" fill="#231A26" opacity=".1"/>' + p3('M' + (KX - 13) + ' 262H' + (KX + 13) + 'V286H' + (KX - 13) + 'Z', '#6E4A30', 2.4) +
       p3('M' + (KX - 36) + ' 282H' + (KX + 36) + 'L' + (KX + 30) + ' 300H' + (KX - 30) + 'Z', '#7A4E2D', 2.6) + lijn('M' + (KX - 34) + ' 289H' + (KX + 34), GOUD, 3);
+    s += '<circle cx="' + KX + '" cy="180" r="165" fill="url(#fk-boomgloed)"/>';
     for (var t = 4; t >= 0; t--) {
-      var tp = 40 + t * 40, bt = tp + 66, hw = 32 + t * 25;
-      s += p3('M' + (KX - hw) + ' ' + bt + 'Q' + KX + ' ' + (bt + 10) + ' ' + (KX + hw) + ' ' + bt + 'L' + KX + ' ' + tp + 'Z', '#2E8B62', 2.8) +
-        pd('M' + KX + ' ' + (tp + 4) + 'L' + (KX + hw - 6) + ' ' + (bt - 2) + 'Q' + (KX + hw * 0.4) + ' ' + (bt + 5) + ' ' + KX + ' ' + (bt + 5) + 'Z', '#1F6B47', 'opacity=".55"') +
+      var tp = 40 + t * 40, bt = tp + 66, hw = 32 + t * 25, n = 3 + t, onder = '';
+      // de onderkant van een laag: takjes die een beetje doorhangen
+      for (var q = n; q > 0; q--) { var xa = KX + hw - (2 * hw) * (n - q) / n, xb = KX + hw - (2 * hw) * (n - q + 1) / n; onder += 'Q' + r1((xa + xb) / 2) + ' ' + r1(bt + 12) + ' ' + r1(xb) + ' ' + bt; }
+      // de zijkanten met twee inkepingen (takjes), rechts van boven naar onder en links van onder naar boven
+      var kep = [[0.34, 0.34], [0.24, 0.38], [0.68, 0.68], [0.56, 0.72]], zij = '', zijL = '';
+      kep.forEach(function (v) { zij += 'L' + r1(KX + hw * v[0]) + ' ' + r1(tp + 66 * v[1]); });
+      kep.slice().reverse().forEach(function (v) { zijL += 'L' + r1(KX - hw * v[0]) + ' ' + r1(tp + 66 * v[1]); });
+      s += p3('M' + KX + ' ' + tp + zij + 'L' + (KX + hw) + ' ' + bt + onder + zijL + 'Z', '#2E8B62', 2.8) +
+        lijn('M' + r1(KX - hw * 0.45) + ' ' + r1(bt - 18) + 'l6 -5M' + r1(KX - hw * 0.1) + ' ' + r1(bt - 30) + 'l5 -5M' + r1(KX + hw * 0.25) + ' ' + r1(bt - 14) + 'l6 -4', '#3FA372', 2, 'opacity=".8"') +
+        pd('M' + KX + ' ' + (tp + 4) + 'L' + r1(KX + hw * 0.2) + ' ' + r1(tp + 66 * 0.38) + 'L' + r1(KX + hw * 0.52) + ' ' + r1(tp + 66 * 0.72) + 'L' + (KX + hw - 6) + ' ' + (bt - 2) + 'Q' + (KX + hw * 0.4) + ' ' + (bt + 5) + ' ' + KX + ' ' + (bt + 5) + 'Z', '#1F6B47', 'opacity=".55"') +
         lijn('M' + (KX - hw + 4) + ' ' + (bt - 1) + 'Q' + (KX - hw * 0.5) + ' ' + (bt + 7) + ' ' + KX + ' ' + (bt + 6) + 'Q' + (KX + hw * 0.5) + ' ' + (bt + 7) + ' ' + (KX + hw - 4) + ' ' + (bt - 1), '#FFFFFF', 4.5, 'opacity=".92"');
     }
     // lichtjes in slingers om de boom
@@ -1056,6 +1085,12 @@
       s += lijn('M' + r1(a[0]) + ' ' + r1(a[1]) + 'Q' + b[0] + ' ' + b[1] + ' ' + r1(c[0]) + ' ' + r1(c[1]), '#3A3A40', 1.2);
       for (var k = 0, n = 3 + t; k <= n; k++) { var u = k / n, lx = (1 - u) * (1 - u) * a[0] + 2 * u * (1 - u) * b[0] + u * u * c[0], ly = (1 - u) * (1 - u) * a[1] + 2 * u * (1 - u) * b[1] + u * u * c[1], kl = ['#FFE27A', '#FF8A7A', '#9FD7FF', '#FFF1C9'][(k + t) % 4];
         s += '<g class="fk-lamp ' + ((k + t) % 2 ? 'fk-b' : 'fk-a') + '"><circle cx="' + r1(lx) + '" cy="' + r1(ly + 2) + '" r="6" fill="' + kl + '" opacity=".3"/><circle cx="' + r1(lx) + '" cy="' + r1(ly + 2) + '" r="2.6" fill="' + kl + '" stroke="rgba(0,0,0,.35)" stroke-width=".8"/></g>'; }
+    });
+    // gouden slingers
+    [2, 3, 4].forEach(function (t) {
+      var tp = 40 + t * 40, bt = tp + 66, hw = 32 + t * 25, y0 = bt - 8;
+      s += lijn('M' + r1(KX - hw * 0.86) + ' ' + r1(y0 - 4) + 'Q' + r1(KX - hw * 0.1) + ' ' + r1(y0 - 22) + ' ' + r1(KX + hw * 0.6) + ' ' + r1(y0 - 34), '#B8862C', 3.4, 'opacity=".55"') +
+        lijn('M' + r1(KX - hw * 0.86) + ' ' + r1(y0 - 4) + 'Q' + r1(KX - hw * 0.1) + ' ' + r1(y0 - 22) + ' ' + r1(KX + hw * 0.6) + ' ' + r1(y0 - 34), '#F6CB2F', 2.4, 'stroke-dasharray="1.6 2.4"');
     });
     for (var i = 0; i < 19; i++) s += ornament(i);
     // de gouden piek (het bijzondere kerstcadeau)
@@ -1071,13 +1106,53 @@
     for (var v = 0; v < 26; v++) s += '<circle class="fk-vlok" cx="' + r1(vz() * 960) + '" cy="-6" r="' + r1(1.4 + vz() * 1.8) + '" fill="#FFFFFF" opacity=".85" style="animation-duration:' + (6 + vz() * 7).toFixed(1) + 's;animation-delay:-' + (vz() * 12).toFixed(1) + 's"/>';
     return s + '</svg>';
   }
-  // een deurtje van de kalender: een cadeautje, een raampje of een ster, met de datum
-  function deurVoor(nr, soort) {
-    var s = '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">';
-    if (soort === 0) s += '<rect width="48" height="48" fill="#C8323C"/><path d="M20 0h8v48h-8zM0 20h48v8H0z" fill="#E9B949"/><path d="M24 20Q14 8 10 13Q9 20 24 20ZM24 20Q34 8 38 13Q39 20 24 20Z" fill="#F2C744" stroke="#231A26" stroke-width="1.4"/>';
-    else if (soort === 1) s += '<rect width="48" height="48" fill="#2B3D78"/><rect x="9" y="8" width="30" height="30" rx="2" fill="#FFD77A"/><path d="M24 8v30M9 23h30" stroke="#5A3A20" stroke-width="3"/><rect x="9" y="8" width="30" height="30" rx="2" fill="none" stroke="#5A3A20" stroke-width="3"/><path d="M6 40h36v3H6z" fill="#FFFFFF"/>';
-    else s += '<rect width="48" height="48" fill="#2E8B62"/><path d="' + sterPad(24, 25, 19, 0.46) + '" fill="#E9B949" stroke="#231A26" stroke-width="1.4" stroke-linejoin="round"/>';
-    return s + '<text x="24" y="31" text-anchor="middle" font-family="Bricolage Grotesque, system-ui, sans-serif" font-weight="800" font-size="19" fill="#FFFFFF" stroke="#231A26" stroke-width="3.4" paint-order="stroke">' + nr + '</text></svg>';
+  // een deurtje van de kalender: elke dag een eigen deurtje (achtergrond met een patroontje, een eigen tekening, een knopje en de datum op een labeltje)
+  var DEUR_KL = [['#C8323C', '#B02A33'], ['#2E8B62', '#257552'], ['#2B3D78', '#233265'], ['#7A4E2D', '#6A4226'], ['#6A4C9C', '#5A3F86'], ['#E07A2E', '#C86A24']];
+  function dl(d, kl, w, rest) { return '<path d="' + d + '" fill="none" stroke="' + kl + '" stroke-width="' + (w || 1.4) + '" stroke-linecap="round" stroke-linejoin="round"' + (rest ? ' ' + rest : '') + '/>'; }
+  function df(d, f, w) { return '<path d="' + d + '" fill="' + f + '" stroke="' + I + '" stroke-width="' + (w || 1.3) + '" stroke-linejoin="round" stroke-linecap="round"/>'; }
+  function dc(x, y, r, f, w) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + f + '"' + (w === 0 ? '' : ' stroke="' + I + '" stroke-width="' + (w || 1.3) + '"') + '/>'; }
+  // de tekeningen, in een vak van ongeveer 4 tot 34 (x) en 4 tot 32 (y)
+  var DEUR_MOTIEF = {
+    6: function () { var s = ''; for (var k = 0; k < 6; k++) { var a = k * Math.PI / 3, x = r1(19 + Math.cos(a) * 12), y = r1(18 + Math.sin(a) * 12), x2 = r1(19 + Math.cos(a) * 8), y2 = r1(18 + Math.sin(a) * 8), b1 = a + 0.7, b2 = a - 0.7;
+      s += dl('M19 18L' + x + ' ' + y, '#FFFFFF', 2.2) + dl('M' + x2 + ' ' + y2 + 'L' + r1(x2 + Math.cos(b1) * 4) + ' ' + r1(y2 + Math.sin(b1) * 4) + 'M' + x2 + ' ' + y2 + 'L' + r1(x2 + Math.cos(b2) * 4) + ' ' + r1(y2 + Math.sin(b2) * 4), '#FFFFFF', 1.6); }
+      return s + dc(19, 18, 2.6, '#CFE6FF', 0); },
+    7: function () { return '<ellipse cx="19" cy="9" rx="7" ry="9" fill="#FFD77A" opacity=".35"/>' + df('M19 3Q24 9 19 13Q14 9 19 3Z', '#F6CB2F') + df('M19 6.5Q21 9.5 19 11.5Q17 9.5 19 6.5Z', '#FFF3C4', 0.6) + dl('M19 13v2', I, 1.2) + df('M13 15H25V31H13Z', '#FBF6E9') + dl('M16 15v7', '#E8DDC6', 2) + df('M9 31H29L27 34H11Z', GOUD); },
+    8: function () { var bel = function (x, y, r) { return '<g transform="rotate(' + r + ' ' + x + ' ' + y + ')">' + df('M' + (x - 7) + ' ' + (y + 9) + 'Q' + (x - 6) + ' ' + y + ' ' + x + ' ' + (y - 3) + 'Q' + (x + 6) + ' ' + y + ' ' + (x + 7) + ' ' + (y + 9) + 'Z', GOUD) + dc(x, y + 10.5, 1.8, '#B8862C') + dl('M' + (x - 4) + ' ' + (y + 3) + 'q1 -3 3 -4', '#FFF3C4', 1.2) + '</g>'; };
+      return bel(12, 15, -14) + bel(26, 15, 14) + df('M19 7Q14 3 12 6Q13 9 19 7ZM19 7Q24 3 26 6Q25 9 19 7Z', ROOD) + dc(19, 7, 1.8, ROOD); },
+    9: function () { var d = 'M14 32V13Q14 5 21 5Q28 5 28 12'; return dl(d, I, 7) + dl(d, '#FFFFFF', 4.6) + dl(d, ROOD, 4.6, 'stroke-dasharray="3.2 3.2" stroke-linecap="butt"') + dl('M15.5 30V14', '#FFFFFF', 1, 'opacity=".7"'); },
+    10: function () { var blad = function (r) { return '<g transform="rotate(' + r + ' 19 19)">' + df('M19 19Q15 13 8 13Q10 16 8 18Q11 19 10 22Q15 22 19 19Z', '#2E8B62') + dl('M19 19L10 16', '#1F6B47', 0.9) + '</g>'; };
+      return blad(0) + blad(120) + blad(240) + dc(17, 17, 3.2, ROOD) + dc(22, 18, 3.2, ROOD) + dc(19.5, 22, 3.2, ROOD) + dc(16, 16, 0.9, '#FFB3B3', 0); },
+    11: function () { return df('M13 4H25V20L29 26Q31 30 27 32Q23 34 19 30L13 24Z', ROOD) + df('M12 4H26V10H12Z', '#FFFFFF') + dl('M14 14h10M14 18h10', '#FFFFFF', 1.6) + df('M22 29Q24 27 27 28Q29 30 27 32Q24 33 22 29Z', '#FFFFFF', 1); },
+    12: function () { var want = function (x, kl) { return df('M' + (x - 5) + ' 30V14Q' + (x - 5) + ' 6 ' + (x + 1) + ' 6Q' + (x + 6) + ' 6 ' + (x + 6) + ' 14V30Z', kl) + df('M' + (x - 5) + ' 16Q' + (x - 10) + ' 14 ' + (x - 9) + ' 20Q' + (x - 8) + ' 23 ' + (x - 5) + ' 23Z', kl) + df('M' + (x - 6) + ' 27H' + (x + 7) + 'V32H' + (x - 6) + 'Z', '#FFFFFF') + dl('M' + (x - 2) + ' 13h5M' + (x - 2) + ' 17h5M' + (x - 2) + ' 21h5', '#FFFFFF', 1.2); };
+      return dl('M12 8Q19 2 26 8', '#FFFFFF', 1.2) + want(11, '#3A6FD8') + want(27, ROOD); },
+    13: function () { return df('M8 17L19 6L30 17V32H8Z', '#C68A4A') + df('M6 18L19 5L32 18', 'none', 2.2) + dl('M6 18L19 5L32 18', '#FFFFFF', 1.4, 'stroke-dasharray="1.6 1.4"') + df('M16 32V24Q19 21 22 24V32Z', '#7A4E2D') + df('M10 20H15V25H10ZM23 20H28V25H23Z', '#FFD77A', 1) + dc(13, 29, 1.6, ROOD, 0.6) + dc(26, 29, 1.6, '#2E8B62', 0.6) + dc(19, 14, 1.8, '#FFFFFF', 0.8); },
+    14: function () { return dc(19, 26, 7.5, '#FFFFFF') + dc(19, 14, 5.5, '#FFFFFF') + df('M14 9.5H24V8H22V2.5H16V8H14Z', '#23252B', 1) + dl('M16 7.5h6', ROOD, 1.2) + dc(17, 13.5, 0.8, I, 0) + dc(21, 13.5, 0.8, I, 0) + df('M19 15L23.5 16.2L19 16.6Z', '#E07A2E', 0.6) + df('M13.5 18.5Q19 21 24.5 18.5L25 20.5Q19 23 13 20.5Z', ROOD, 1) + dc(19, 24, 0.8, I, 0) + dc(19, 27.5, 0.8, I, 0) + dl('M12 22L6 17M26 22L32 17', '#6E4A30', 1.3); },
+    15: function () { return dl('M19 3v5', '#C9CED6', 1.2) + df('M17 7H21V10H17Z', '#C9CED6', 1) + dc(19, 20, 11, '#6A4C9C') + dl('M8.5 17Q19 22 29.5 17', GOUD, 2.4) + dl('M9 24Q19 29 29 24', '#FFFFFF', 1.3, 'stroke-dasharray="1.4 2.2"') + dl('M12 15Q13 11 16 10', '#FFFFFF', 1.8, 'opacity=".6"'); },
+    16: function () { return df('M6 22H28Q32 22 32 18V14', 'none', 0) + df('M7 18H29V24H7Z', ROOD) + df('M10 18L12 12H20L22 18Z', GOUD, 1) + dl('M4 28H30Q35 28 35 22', I, 2.6) + dl('M4 28H30Q35 28 35 22', '#C9CED6', 1.4) + dl('M10 24v4M24 24v4', I, 1.4) + df('M13 12H19V8H13Z', '#3A6FD8', 1) + dl('M16 8v4', GOUD, 1); },
+    17: function () { return '<circle cx="19" cy="20" r="11" fill="#FFD77A" opacity=".3"/>' + dl('M19 2v3', I, 1.4) + df('M15 5H23L25 9H13Z', '#3A3A40') + df('M14 9H24V27H14Z', '#FFE7A0') + dl('M19 9v18M14 18h10', '#3A3A40', 1.1) + df('M17 14Q19 11 21 14Q21 17 19 18Q17 17 17 14Z', '#E07A2E', 0.6) + df('M12 27H26V30H12Z', '#3A3A40'); },
+    18: function () { return dc(19, 18, 11, 'none', 0) + '<circle cx="19" cy="18" r="11" fill="none" stroke="' + I + '" stroke-width="7.4"/><circle cx="19" cy="18" r="11" fill="none" stroke="#2E8B62" stroke-width="5"/><circle cx="19" cy="18" r="11" fill="none" stroke="#3FA372" stroke-width="2" stroke-dasharray="1.5 3"/>' +
+      dc(11, 13, 1.4, ROOD, 0.6) + dc(28, 15, 1.4, ROOD, 0.6) + dc(26, 26, 1.4, GOUD, 0.6) + dc(12, 25, 1.4, GOUD, 0.6) + df('M19 29L14 33L15 27ZM19 29L24 33L23 27Z', ROOD, 1) + dc(19, 28.5, 1.8, ROOD, 1); },
+    19: function () { return dl('M5 28H33', '#6E4A30', 2.2) + df('M10 22Q10 12 19 12Q26 12 27 17L32 16L28 21Q26 27 18 27Q10 27 10 22Z', '#8A5A3A') + df('M12 21Q12 14 19 15Q21 20 16 25Q12 25 12 21Z', '#E0602E', 1) + df('M26 14L31 15L26 16.5Z', '#3A3A40', 0.8) + dc(23.5, 15.5, 1, I, 0) + dl('M15 27v2M20 27v2', '#3A3A40', 1); },
+    20: function () { return dl('M14 9q-2 -3 0 -6M19 9q-2 -3 0 -6M24 9q-2 -3 0 -6', '#FFFFFF', 1.3, 'opacity=".85"') + df('M9 12H27V28Q27 32 23 32H13Q9 32 9 28Z', '#3A6FD8') + df('M27 16Q33 16 33 21Q33 26 27 26', 'none', 2) + df('M9 12Q18 9 27 12Q18 15 9 12Z', '#6E3F1A', 1) + dc(15, 11.5, 2, '#FFFFFF', 0.8) + dc(19.5, 11, 2, '#FFFFFF', 0.8) + dl('M12 22h12', '#FFFFFF', 1.4, 'stroke-dasharray="2 2"'); },
+    21: function () { var s = df('M19 4Q27 10 26 20Q25 30 19 32Q13 30 12 20Q11 10 19 4Z', '#9A6234'); for (var r = 0; r < 5; r++) for (var c = 0; c < 3; c++) s += dl('M' + (13.5 + c * 5 + (r % 2) * 2.5) + ' ' + (10 + r * 4.5) + 'q2 2 4 0', '#5E3A1C', 1.2); return s + dl('M19 4v-2', '#5E3A1C', 1.4); },
+    22: function () { return dl('M13 10Q8 6 9 2M11 7L7 6M25 10Q30 6 29 2M27 7L31 6', '#7A4E2D', 1.6) + df('M12 14Q12 8 19 8Q26 8 26 14Q26 20 23 26Q19 30 15 26Q12 20 12 14Z', '#A0703F') + df('M10 13Q7 11 8 15Q10 16 12 15ZM28 13Q31 11 30 15Q28 16 26 15Z', '#A0703F', 1) + dc(16, 16, 1, I, 0) + dc(22, 16, 1, I, 0) + dc(19, 26, 3, ROOD) + dc(18, 25, 0.9, '#FFB3B3', 0); },
+    23: function () { return '<circle cx="19" cy="7" r="6" fill="#FFE27A" opacity=".35"/>' + df('M19 2L20.6 5.6L24.4 5.8L21.4 8.2L22.4 11.8L19 9.8L15.6 11.8L16.6 8.2L13.6 5.8L17.4 5.6Z', GOUD, 1) + df('M19 11L27 21H23L29 29H9L15 21H11Z', '#2E8B62') + dl('M14 21h10M12 29h14', '#FFFFFF', 1.4, 'opacity=".85"') + df('M17 29H21V33H17Z', '#7A4E2D', 1) + dc(16, 18, 1.2, ROOD, 0.5) + dc(22, 25, 1.2, GOUD, 0.5) + dc(15, 26, 1.2, '#3A6FD8', 0.5); },
+    24: function () { return df('M9 16H29V31H9Z', ROOD) + df('M7 11H31V17H7Z', '#E0505A') + df('M17 11V31H21V11Z', GOUD, 1) + df('M19 11Q11 2 8 6Q8 11 19 11ZM19 11Q27 2 30 6Q30 11 19 11Z', GOUD) + dc(19, 11, 2, '#F2C744', 1) + dl('M24 22l3 -3M11 26l3 -3', '#FFFFFF', 1, 'opacity=".5"'); }
+  };
+  function deurVoor(nr, i) {
+    var kl = DEUR_KL[i % DEUR_KL.length], id = 'fkd' + nr, mot = DEUR_MOTIEF[nr] || DEUR_MOTIEF[6 + (i % 19)];
+    var s = '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><defs><pattern id="' + id + '" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(' + (i % 2 ? 45 : 0) + ')">' +
+      (i % 3 === 0 ? '<circle cx="4" cy="4" r="1" fill="#FFFFFF" opacity=".16"/>' : i % 3 === 1 ? '<path d="M0 4H8" stroke="#FFFFFF" stroke-width="1.6" opacity=".12"/>' : '<path d="M4 1.5v5M1.5 4h5" stroke="#FFFFFF" stroke-width="1" opacity=".18"/>') + '</pattern></defs>' +
+      '<rect width="48" height="48" fill="' + kl[0] + '"/><rect width="48" height="48" fill="url(#' + id + ')"/>' +
+      '<rect x="2.5" y="2.5" width="43" height="43" rx="3" fill="none" stroke="' + kl[1] + '" stroke-width="2"/><rect x="3.5" y="3.5" width="41" height="41" rx="2.5" fill="none" stroke="#FFFFFF" stroke-width=".8" opacity=".35"/>' +
+      '<g transform="translate(4 3)">' + mot() + '</g>' +
+      // het knopje van het deurtje en een plukje sneeuw bovenop
+      '<circle cx="42" cy="24" r="1.9" fill="' + GOUD + '" stroke="' + I + '" stroke-width="1"/>' +
+      '<path d="M3 3.5Q8 1 13 3.5Q18 1.5 24 3.5Q30 1 35 3.5Q40 1.5 45 3.5V6Q40 7.5 35 6Q30 8 24 6Q18 7.5 13 6Q8 8 3 6Z" fill="#FFFFFF" opacity=".92"/>' +
+      // de datum op een labeltje
+      '<path d="M27 35H44Q45.5 35 45.5 36.5V43.5Q45.5 45 44 45H27Q25.5 45 25.5 43.5V36.5Q25.5 35 27 35Z" fill="#FFF8E8" stroke="' + I + '" stroke-width="1.3"/>' +
+      '<text x="35.5" y="43.3" text-anchor="middle" font-family="Bricolage Grotesque, system-ui, sans-serif" font-weight="800" font-size="10" fill="' + I + '">' + nr + '</text>';
+    return s + '</svg>';
   }
   function datumNr(nr) { return nr + ' december'; }
   function kerstTeksten(s, k, p, rest, modus) {
@@ -1110,9 +1185,9 @@
     return t;
   }
   function deurHtml(d) {
-    var soort = d.nr % 3, st = d.open ? 'fk-open' : d.kan ? 'fk-kan' : d.gemist ? 'fk-gemist' : 'fk-later', x = d.id && SPUL[d.id];
+    var st = d.open ? 'fk-open' : d.kan ? 'fk-kan' : d.gemist ? 'fk-gemist' : 'fk-later', x = d.id && SPUL[d.id];
     var lab = 'Deurtje ' + d.nr + (d.open ? ', open: ' + (x ? x.naam : '') : d.kan ? ', vandaag: open hem' : d.gemist ? ', gemist' : ', gaat open op ' + datumNr(d.nr));
-    return '<button type="button" class="fk-deur ' + st + '" data-actie="deur" data-i="' + d.i + '" aria-label="' + esc(lab) + '"><span class="fk-binnen">' + (d.open && x ? x.teken() : '') + '</span><span class="fk-voor">' + deurVoor(d.nr, soort) + '</span></button>';
+    return '<button type="button" class="fk-deur ' + st + '" data-actie="deur" data-i="' + d.i + '" aria-label="' + esc(lab) + '"><span class="fk-binnen">' + (d.open && x ? x.teken() : '') + '</span><span class="fk-voor">' + deurVoor(d.nr, d.i) + '</span></button>';
   }
   function bijzHtml(k) {
     var st = k.bijzonder === 'open' ? 'fk-open' : k.kanBijzonder ? 'fk-kan' : 'fk-later', mis = k.deurtjes.some(function (d) { return d.gemist; });
@@ -1234,8 +1309,9 @@
       '.fk-deur,.fk-bijz{position:relative;aspect-ratio:1/1;min-height:36px;padding:0;margin:0;border:2.5px solid #231A26;border-radius:9px;background:#FFF8E8;cursor:pointer;perspective:320px;font:inherit;color:inherit}',
       'html[data-thema="donker"] .fk-deur,html[data-thema="donker"] .fk-bijz{border-color:#F6F2EA;background:#3A3546}',
       '.fk-voor{position:absolute;inset:0;border-radius:6px;overflow:hidden;transform-origin:0 50%;backface-visibility:hidden}.fk-voor svg,.fk-binnen svg{display:block;width:100%;height:100%}',
-      '.fk-binnen{position:absolute;inset:3px;opacity:0}',
-      '.fk-open .fk-binnen{opacity:1}.fk-open .fk-voor{transform:rotateY(-112deg);opacity:0}',
+      '.fk-binnen{position:absolute;inset:0;border-radius:6px;opacity:0;padding:3px;box-sizing:border-box;background:radial-gradient(circle at 50% 45%,#FFF3D0 0,#FFE2A0 55%,#E9B96A 100%);box-shadow:inset 3px 0 6px rgba(80,40,10,.35)}',
+      'html[data-thema="donker"] .fk-binnen{background:radial-gradient(circle at 50% 45%,#6A5532 0,#4A3A28 60%,#2E2418 100%)}',
+      '.fk-open .fk-binnen{opacity:1}.fk-open .fk-voor{transform:rotateY(-74deg);box-shadow:-3px 0 4px rgba(0,0,0,.25);pointer-events:none}',
       '.fk-gemist .fk-voor{filter:grayscale(.9);opacity:.45}.fk-gemist{cursor:default}.fk-later{cursor:default}',
       '.fk-kan::after,.fk-bijz.fk-kan::after{content:"";position:absolute;inset:-6px;border-radius:13px;border:3px solid #F2C744;pointer-events:none}',
       '.fk-deur:focus-visible,.fk-bijz:focus-visible{outline:3px solid var(--tg-focus,#2F4C8F);outline-offset:3px}',
@@ -1250,14 +1326,16 @@
       '  .fb-kerst:not(.fb-stil) .fk-lamp.fk-b{animation:fk-brand 2.4s ease-in-out -1.2s infinite}',
       '  .fb-kerst:not(.fb-stil) .fk-ster{animation:fk-brand 3.6s ease-in-out infinite;animation-delay:calc(var(--i)*-.5s)}',
       '  .fb-kerst:not(.fb-stil) .fk-gloed{animation:fb-gloei 2.4s ease-in-out infinite alternate}',
+      '  .fb-kerst:not(.fb-stil) .fk-rook{animation:fk-rook 5s ease-in-out infinite;animation-delay:calc(var(--i)*-1s)}',
       '  .fb-kerst:not(.fb-stil) .fk-kado.fk-aan{animation:fb-wiebel 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}',
-      '  .fk-voor{transition:transform .6s ease-in,opacity .25s ease .4s}',
+      '  .fk-voor{transition:transform .7s cubic-bezier(.3,1.3,.5,1)}',
       '  .fk-kan::after{animation:fk-puls 1.8s ease-in-out infinite}',
       '  .fb-kerst:not(.fb-stil) .fk-kan .fk-voor{animation:fb-wiebel 2.6s ease-in-out infinite;transform-origin:50% 100%}',
       '  .fk-nieuw svg{animation:fb-inhoud .6s cubic-bezier(.2,1.4,.4,1) both}',
       '}',
       '@keyframes fk-val{from{transform:translateY(0)}to{transform:translateY(312px)}}',
       '@keyframes fk-brand{0%,100%{opacity:1}50%{opacity:.4}}',
+      '@keyframes fk-rook{0%{transform:translateY(0);opacity:.4}50%{opacity:1}100%{transform:translateY(-8px);opacity:0}}',
       '@keyframes fk-puls{0%,100%{opacity:.55}50%{opacity:1}}'
     ].join('\n');
     document.head.appendChild(st);

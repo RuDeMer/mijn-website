@@ -183,6 +183,10 @@ body { margin: 0; min-height: 100vh; color: var(--inkt); line-height: 1.5; posit
 .nog-leeg { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: .2rem 0 0; background: var(--manila); border-radius: 12px; padding: .6rem .8rem; box-shadow: 0 3px 0 rgba(0,0,0,.2); }
 .nog-leeg a { display: inline-flex; align-items: center; gap: .3rem; background: var(--papier); color: var(--inkt); text-decoration: none; font-weight: 700; font-size: .85rem; border-radius: 999px; padding: .2rem .65rem .2rem .25rem; }
 .nog-leeg a svg { width: 1.3rem; height: 1.3rem; } .nog-leeg .klein { color: var(--zacht); }
+.kp-knopje { display: none !important; }   /* koppelen staat bij Doe mee (.ik-koppel) */
+.ik-koppel { margin: .6rem 0 0 !important; font-size: .9rem; }
+.ik-koppel-knop { font: inherit; font-weight: 800; color: inherit; background: none; border: 0; padding: .3rem 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ik-koppel-knop:focus-visible { outline: 3px solid var(--tg-focus, #2F4C8F); outline-offset: 2px; border-radius: 4px; }
 .juridisch { display: flex; gap: .4rem 1rem; flex-wrap: wrap; justify-content: center; margin: 2rem 0 4.5rem; font-size: .85rem; position: relative; z-index: 1; }
 .juridisch a { color: var(--tg-zacht, #5A4A3C); font-weight: 600; text-underline-offset: 3px; }
 .juridisch a:hover, .juridisch a:focus-visible { color: var(--tg-accent, #A82A35); }
@@ -248,7 +252,7 @@ body[data-pagina="rommelrecht"] #menu-voortgang { color: #6E5236 !important; }
       <ul>
         <li>Kies bovenaan een naam en doe mee. Daarna sturen de spellen je beste score vanzelf naar het scorebord. Je hoeft zelf niets in te sturen.</li>
         <li>Op het scorebord staan alleen je naam en je scores. Gebruik daarom een bijnaam of je voornaam, geen achternaam. Je kunt je naam altijd veranderen, of stoppen en je scores weghalen.</li>
-        <li>Speel je op meer apparaten? Kies dan Koppel je apparaten (rechtsonder). Dan heb je overal dezelfde naam en telt overal je beste score.</li>
+        <li>Speel je op meer apparaten? Kies dan Koppel je apparaten (bovenaan, bij Doe mee). Dan heb je overal dezelfde naam en telt overal je beste score.</li>
         <li>Niet elk spel heeft een scorebord. Bij de rustige spellen, zoals Kruisjeswerk en Frunnik, gaat het juist niet om punten.</li>
       </ul>
       <p><b>Wat telt er per spel?</b></p>
@@ -1796,6 +1800,10 @@ body[data-pagina="rommelrecht"] #menu-voortgang { color: #6E5236 !important; }
       el.innerHTML = `<p>Kies een naam en doe mee! Je beste scores komen dan vanzelf op deze borden. Gebruik een bijnaam of je voornaam, geen achternaam.</p>
         <form id="f-naam"><input id="i-naam" maxlength="16" placeholder="Je naam (2 tot 16 tekens)" aria-label="Je naam"><button class="knop hoofd" type="submit">Doe mee</button></form>`;
     }
+    // koppelen staat hier in de pagina (tot 11 december 2026 een zwevende knop rechtsonder, maar die lag op een telefoon over het zoekveld)
+    let gekoppeld = false; try { gekoppeld = !!(JSON.parse(localStorage.getItem('rommelhoekje-koppel') || 'null') || {}).code; } catch (x) {}
+    el.insertAdjacentHTML('beforeend', `<p class="ik-koppel">Speel je op meer apparaten? <button type="button" class="ik-koppel-knop">${gekoppeld ? 'Apparaten gekoppeld' : 'Koppel je apparaten'}</button></p>`);
+    el.querySelector('.ik-koppel-knop').addEventListener('click', () => { if (window.Scorebord && Scorebord.koppel) Scorebord.koppel(); });
     $('f-naam').addEventListener('submit', async e => {
       e.preventDefault();
       const n = $('i-naam').value.trim();
@@ -1989,6 +1997,8 @@ body[data-pagina="rommelrecht"] #menu-voortgang { color: #6E5236 !important; }
   const snap = v => Math.round((v - OFF) / G) * G + OFF;
   const GRAAD = 180 / Math.PI;
   const breedte = () => document.documentElement.clientWidth;
+  // sinds versie 0.6 is het gereedschap overal verborgen (.muurlaag staat uit): dan meet en bouwt dit script niets meer (scheelt rekenwerk)
+  const verborgen = () => getComputedStyle(laag).display === 'none';
   const hoogte = () => Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
 
   function hindernissen() {
@@ -2026,6 +2036,7 @@ body[data-pagina="rommelrecht"] #menu-voortgang { color: #6E5236 !important; }
   }
 
   function bouw() {
+    if (verborgen()) { laag.innerHTML = ''; stukken.length = 0; actief.clear(); return; }
     laag.innerHTML = ''; stukken.length = 0; actief.clear();
     laag.style.height = hoogte() + 'px';
     const lijst = hindernissen(), W = breedte(), midden = W / 2;
@@ -2166,6 +2177,7 @@ body[data-pagina="rommelrecht"] #menu-voortgang { color: #6E5236 !important; }
   }
   // als de pagina verandert (bijvoorbeeld een nieuw paneel), schuift gereedschap opzij
   function ruimOp() {
+    if (verborgen()) return;
     laag.style.height = hoogte() + 'px';
     const lijst = hindernissen();
     for (const s of stukken) {
@@ -2178,8 +2190,8 @@ body[data-pagina="rommelrecht"] #menu-voortgang { color: #6E5236 !important; }
   }
   setInterval(ruimOp, 1500);
 
-  let wachtR = null, oudeB = breedte();
-  window.addEventListener('resize', () => { if (breedte() === oudeB) return; oudeB = breedte(); clearTimeout(wachtR); wachtR = setTimeout(bouw, 200); });
+  let wachtR = null, oudeB = window.innerWidth;   // innerWidth: dit vraagt geen nieuwe opmaak van de pagina bij het laden
+  window.addEventListener('resize', () => { if (window.innerWidth === oudeB) return; oudeB = window.innerWidth; clearTimeout(wachtR); wachtR = setTimeout(bouw, 200); });
   window.gereedschapBouw = () => bouw();
   window.gereedschapTerug = () => { delete opgeslagen[PAGINA]; bewaar(); bouw(); stukken.forEach(s => duw(s, (Math.random() - .5) * 60)); };
   bouw();
@@ -2275,7 +2287,7 @@ body[data-pagina="rommelrecht"] #menu-voortgang { color: #6E5236 !important; }
   });
 
   // binnenkomst: labels zwaaien even als de pagina opent
-  if (window.name !== 'voorbeeld') document.querySelectorAll('.label').forEach((l, i) => setTimeout(() => duw(l, 'zwaai', i % 2 ? 1 : -1, 1.6), 250 + i * 160));
+  if (window.name !== 'voorbeeld') document.querySelectorAll('.label').forEach((l, i) => setTimeout(() => { if (l.offsetParent !== null) duw(l, 'zwaai', i % 2 ? 1 : -1, 1.6); }, 250 + i * 160));   // alleen labels die je ziet (op de homepage zijn ze sinds 0.6 tegels)
 })();
 
 </script>

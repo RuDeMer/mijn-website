@@ -1718,6 +1718,8 @@ document.querySelectorAll('.label:not(.leeg) .label-kaart').forEach(a => {
   const snap = v => Math.round((v - OFF) / G) * G + OFF;
   const GRAAD = 180 / Math.PI;
   const breedte = () => document.documentElement.clientWidth;
+  // sinds versie 0.6 is het gereedschap overal verborgen (.muurlaag staat uit): dan meet en bouwt dit script niets meer (scheelt rekenwerk)
+  const verborgen = () => getComputedStyle(laag).display === 'none';
   const hoogte = () => Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
 
   function hindernissen() {
@@ -1755,6 +1757,7 @@ document.querySelectorAll('.label:not(.leeg) .label-kaart').forEach(a => {
   }
 
   function bouw() {
+    if (verborgen()) { laag.innerHTML = ''; stukken.length = 0; actief.clear(); return; }
     laag.innerHTML = ''; stukken.length = 0; actief.clear();
     laag.style.height = hoogte() + 'px';
     const lijst = hindernissen(), W = breedte(), midden = W / 2;
@@ -1895,6 +1898,7 @@ document.querySelectorAll('.label:not(.leeg) .label-kaart').forEach(a => {
   }
   // als de pagina verandert (bijvoorbeeld een nieuw paneel), schuift gereedschap opzij
   function ruimOp() {
+    if (verborgen()) return;
     laag.style.height = hoogte() + 'px';
     const lijst = hindernissen();
     for (const s of stukken) {
@@ -1907,8 +1911,8 @@ document.querySelectorAll('.label:not(.leeg) .label-kaart').forEach(a => {
   }
   setInterval(ruimOp, 1500);
 
-  let wachtR = null, oudeB = breedte();
-  window.addEventListener('resize', () => { if (breedte() === oudeB) return; oudeB = breedte(); clearTimeout(wachtR); wachtR = setTimeout(bouw, 200); });
+  let wachtR = null, oudeB = window.innerWidth;   // innerWidth: dit vraagt geen nieuwe opmaak van de pagina bij het laden
+  window.addEventListener('resize', () => { if (window.innerWidth === oudeB) return; oudeB = window.innerWidth; clearTimeout(wachtR); wachtR = setTimeout(bouw, 200); });
   window.gereedschapBouw = () => bouw();
   window.gereedschapTerug = () => { delete opgeslagen[PAGINA]; bewaar(); bouw(); stukken.forEach(s => duw(s, (Math.random() - .5) * 60)); };
   bouw();
@@ -2004,7 +2008,7 @@ document.querySelectorAll('.label:not(.leeg) .label-kaart').forEach(a => {
   });
 
   // binnenkomst: labels zwaaien even als de pagina opent
-  if (window.name !== 'voorbeeld') document.querySelectorAll('.label').forEach((l, i) => setTimeout(() => duw(l, 'zwaai', i % 2 ? 1 : -1, 1.6), 250 + i * 160));
+  if (window.name !== 'voorbeeld') document.querySelectorAll('.label').forEach((l, i) => setTimeout(() => { if (l.offsetParent !== null) duw(l, 'zwaai', i % 2 ? 1 : -1, 1.6); }, 250 + i * 160));   // alleen labels die je ziet (op de homepage zijn ze sinds 0.6 tegels)
 })();
 
 })();
@@ -3042,7 +3046,23 @@ html:not([data-thema="donker"]) .cl-zzz:not(.hart) { color: #8FA2C8; text-shadow
     }
 
     if (window.__clProef) { window.__clProef(bouw); return; }   // de proefpagina bouwt hem zelf
-    bouw(sec => { const rij = document.querySelector('.haak-rij'), main = document.querySelector('main'); if (rij) rij.after(sec); else if (main) main.appendChild(sec); else document.body.appendChild(sec); });
+    const plaatsIn = sec => { const rij = document.querySelector('.haak-rij'), main = document.querySelector('main'); if (rij) rij.after(sec); else if (main) main.appendChild(sec); else document.body.appendChild(sec); };
+    // Sinds 11 december 2026 wordt het theater pas gebouwd als het bijna in beeld komt (1500 pixels ervoor): het staat onderaan de
+    // homepage, en bouwen kostte op een trage telefoon ruim een halve seconde bij het laden. Tot dan houdt een lege plek (.cl-wacht)
+    // ongeveer zijn ruimte vrij; die plek schuift home_v6 net als het theater onder de tegels.
+    if (!('IntersectionObserver' in window)) { bouw(plaatsIn); return; }
+    const wacht = document.createElement('section'); wacht.className = 'coulissen cl-wacht'; wacht.setAttribute('aria-hidden', 'true'); wacht.style.minHeight = '650px';
+    plaatsIn(wacht);
+    let gebouwd = false;
+    const io = new IntersectionObserver(lijst => {
+      if (gebouwd || !lijst.some(e => e.isIntersecting)) return;
+      gebouwd = true; io.disconnect();
+      bouw(sec => wacht.replaceWith(sec));
+      const R = window.__rommeltjes; if (R && R.bouwWereld) { try { R.bouwWereld(); } catch (e) {} }
+      // de voet kan iets zijn verschoven: wat zich naar de voet richt (zoals het muizengaatje uit de grapjes) zet zichzelf opnieuw neer bij resize
+      requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+    }, { rootMargin: '1500px 0px' });
+    io.observe(wacht);
   })();
   // ==== COULISSEN eind
 
@@ -3487,7 +3507,8 @@ html[data-neon] #nn-bord button { background: #2DE2E6; color: #12051F; text-shad
   }
   // banners.json (de advertenties en wanneer een spel erbij kwam): één keer ophalen, voor het stickertje Nieuw en het kaartje Nieuw
   let bannerBelofte = null;
-  const bannerData = () => bannerBelofte || (bannerBelofte = window.__rbData ? Promise.resolve(window.__rbData) : fetch('banners.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null));
+  // banners.js gebruikt dezelfde belofte (window.__rbDataP), zodat banners.json maar één keer wordt opgehaald
+  const bannerData = () => bannerBelofte || (bannerBelofte = window.__rbDataP = window.__rbData ? Promise.resolve(window.__rbData) : fetch('banners.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null));
   const dagVanIso = s => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ''); return m ? Math.floor(Date.UTC(+m[1], m[2] - 1, +m[3]) / 864e5) : null; };
   const vandaagNr = () => { const fv = window.__feestVoorbeeld, nu = fv && fv.moment ? new Date(String(fv.moment).replace(' ', 'T')) : new Date(); return Math.floor((nu.getTime() - nu.getTimezoneOffset() * 60000) / 864e5); };
   const KLEUREN = ['#FFD9C7', '#CDE7D8', '#D5E3F7', '#FBE3A1', '#E9D7F2', '#FFD3DF', '#CFEDEE', '#F4DCC2', '#DDE8C4', '#F8CFC4', '#E2DDF7'];
@@ -3705,7 +3726,7 @@ html[data-thema="donker"] .rm-bel, html[data-thema="donker"] .rm-toast { backgro
 @media (max-width: 700px) {
   .tg-balk { flex-direction: column; gap: .8rem; display: grid; grid-template-columns: minmax(0, 1fr) auto; } .tg-rommelknop { grid-row: 1; grid-column: 1; justify-self: start; } .tg-balk .tg-weergave { grid-row: 1; grid-column: 2; } .tg-balk .tg-filters { grid-row: 2; grid-column: 1 / -1; min-width: 0; } .tg-weergave { order: -1; align-self: flex-end; } .tg-weergave button { padding: 0 12px; } .tg-weergave .tg-woord { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .tg-filters { flex-wrap: nowrap; overflow-x: auto; padding-bottom: .3rem; scrollbar-width: none; } .tg-filters::-webkit-scrollbar { display: none; }
-  .tg-raster { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem .75rem; } .tg-vlak { border-radius: 1.1rem; } .tg-tegel { gap: .45rem; } .tg-naam { font-size: .9rem; overflow-wrap: anywhere; hyphens: auto; } .tg-zin, .tg-vg-tekst { display: none; } .tg-nieuw { top: 6px; right: 6px; font-size: .68rem; padding: 3px 7px; }
+  .tg-raster { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem .75rem; } .tg-vlak { border-radius: 1.1rem; } .tg-tegel { gap: .45rem; } .tg-naam { font-size: .9rem; overflow-wrap: anywhere; -webkit-hyphens: manual; hyphens: manual; } .tg-zin, .tg-vg-tekst { display: none; } .tg-nieuw { top: 6px; right: 6px; font-size: .68rem; padding: 3px 7px; }
   .tg-groep { padding-top: 1.8rem; } .tg-groep + .tg-groep { margin-top: 2rem; } .tg-groep-kop { margin-bottom: 1rem; } .tg-rond { padding: .9rem; }
 }
 @media (prefers-reduced-motion: reduce) { .tg-vlak, body.v6-body { transition: none; } .tg-tegel:hover .tg-vlak { transform: none; } }
@@ -3807,13 +3828,14 @@ html[data-thema="donker"] .tg-filters button:not([aria-pressed="true"]):hover, h
 .tg-zbalk .tg-zoek { flex: 1 1 260px; min-width: 0; max-width: 420px; margin: 0 0 0 auto; min-height: 40px; background: var(--tg-glas-licht); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 0 0 1px var(--tg-glas-rand); }
 .tg-zbalk .tg-zoek:focus-within { box-shadow: inset 0 0 0 1px var(--tg-glas-rand), 0 0 0 3px var(--tg-focus); }
 /* de knop Achtergrond en het paneel met alle kleurverlopen */
-.tg-kiezer { position: fixed; z-index: 25; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); border-radius: 999px; padding: 4px; }
-.tg-kiezer-knop { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 16px 0 3px; border: 0; border-radius: 999px; background: transparent; color: var(--tg-tekst); font: inherit; font-size: 14px; white-space: nowrap; cursor: pointer; }
+.tg-kiezer { position: relative; flex: none; border-radius: 999px; padding: 3px; }
+.tg-instel { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-left: auto; }
+.tg-kiezer-knop { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 13px 0 1px; border: 0; border-radius: 999px; background: transparent; color: var(--tg-tekst); font: inherit; font-size: 14px; white-space: nowrap; cursor: pointer; }
 .tg-kiezer-knop b { font-weight: 800; }
 .tg-kiezer-knop:focus-visible, .tg-paneel button:focus-visible { outline: 3px solid var(--tg-focus); outline-offset: 2px; }
-.tg-kiezer-knop .tg-staal { width: 36px; height: 36px; }
+.tg-kiezer-knop .tg-staal { width: 28px; height: 28px; }
 .tg-staal { display: block; flex: none; border-radius: 50%; border: 2px solid var(--tg-rand); box-shadow: var(--tg-zachtschaduw); }
-.tg-paneel { position: fixed; z-index: 26; right: 16px; bottom: calc(74px + env(safe-area-inset-bottom, 0px)); width: min(500px, calc(100vw - 24px)); max-height: calc(100vh - 100px); max-height: calc(100dvh - 100px); overflow-y: auto; box-sizing: border-box; border-radius: 24px; padding: 14px 14px 12px; color: var(--tg-tekst); }
+.tg-paneel { position: fixed; z-index: 26; right: 16px; top: 80px; width: min(500px, calc(100vw - 24px)); max-height: calc(100vh - 100px); max-height: calc(100dvh - 100px); overflow-y: auto; box-sizing: border-box; border-radius: 24px; padding: 14px 14px 12px; color: var(--tg-tekst); }
 .tg-paneel[hidden] { display: none; }
 .tg-paneel-kop { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px; margin: 0 2px 12px; }
 .tg-paneel-titel { margin: 0; font-size: 16px; font-weight: 800; line-height: 1.2; }
@@ -3892,9 +3914,9 @@ html[data-thema="donker"] .tg-tegel[data-cat="snel"] { --vlak: linear-gradient(1
   .tg-naam, .tg-voortgang { padding: 0 2px; }
   .tg-zbalk { padding: 6px 8px 6px 10px; gap: 8px; border-radius: 18px; flex-wrap: nowrap; } .tg-mini { font-size: 12px; gap: 3px; } .tg-mini span { padding: 2px 5px; }
   .tg-zbalk .tg-zoek { flex: 1 1 120px; min-height: 38px; padding: 0 10px 0 12px; }
-  .tg-kiezer-knop { min-height: 36px; gap: 8px; padding-right: 14px; font-size: 13.5px; } .tg-kiezer-knop .tg-staal { width: 30px; height: 30px; }
-  .tg-kiezer { left: 50%; right: auto; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
-  .tg-paneel { left: 50%; right: auto; transform: translateX(-50%); bottom: calc(66px + env(safe-area-inset-bottom, 0px)); }
+  .tg-kiezer-knop { gap: 7px; padding-right: 12px; font-size: 13px; } .tg-kiezer-knop .tg-staal { width: 26px; height: 26px; }
+  .tg-instel { order: -1; width: 100%; justify-content: space-between; } .tg-instel .tg-weergave { order: 1; }
+  .tg-paneel { left: 50%; right: auto; transform: translateX(-50%); }
   .tg-pkeuzes { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 7px; }
   .tg-pkeus { font-size: 12px; gap: 6px; } .tg-vb-naam { padding: 2px 4px; } .tg-vb { border-radius: 12px; } .tg-vb .tg-vb-vink { width: 19px; height: 19px; } .tg-vb-vink svg { width: 10px; height: 10px; }
   .v6-body footer { width: calc(100% - 1.5rem); padding: .9rem 1rem; }
@@ -4171,9 +4193,12 @@ html[data-thema="donker"] .tg-tegel[data-cat="snel"] { --vlak: linear-gradient(1
   try { achterId = verloop(localStorage.getItem(ACHTERGROND) || '').id; } catch (e) {}
 
   // De achtergrond beweegt: de vlekken zweven heel langzaam rond, draaien een beetje en ademen (groter en kleiner). Getekend op een
-  // doekje dat half zo scherp is als het scherm (hooguit 700.000 pixels) en zacht wordt uitvergroot, dertig keer per seconde; bij een ander verloop vloeien de kleuren
+  // doekje dat half zo scherp is als het scherm (hooguit 700.000 pixels) en zacht wordt uitvergroot, vijftien keer per seconde (sinds 11 december 2026;
+  // eerst dertig: de vlekken bewegen zo langzaam dat je het verschil niet ziet, en het scheelt de helft rekenwerk); bij een ander verloop vloeien de kleuren
   // in ruim een seconde in elkaar over. In een verborgen tabblad en op een neondag tekent het niets, en bij minder beweging staat alles
-  // stil (één keer getekend). Zonder doekje blijft de gewone, stilstaande achtergrond (--tg-verloop).
+  // stil (één keer getekend). Na een minuut niets doen (geen muis, toets, tik of scrollen) staat hij ook stil, net als de sneeuw, en bij
+  // de volgende aanraking gaat hij verder waar hij was (de tijd van de beweging, klok, loopt alleen als er getekend wordt).
+  // Zonder doekje blijft de gewone, stilstaande achtergrond (--tg-verloop).
   // BAAN: per vlek de plek (x, y, als deel van het scherm), de straal (rx, ry), hoe ver hij zwerft (ax, ay), in hoeveel seconden (px, py),
   // waar hij begint (f), welke kleur (k) en waar hij helemaal doorzichtig is (tot). De laatste twee zijn kleinere zwervers.
   const BAAN = [
@@ -4186,8 +4211,8 @@ html[data-thema="donker"] .tg-tegel[data-cat="snel"] { --vlak: linear-gradient(1
     { x: .36, y: .72, rx: .34, ry: .3, ax: .3, ay: .2, px: 101, py: 73, f: .9, k: 4, tot: .72, a: .8 }
   ];
   const VELD = (() => {
-    const DUUR = 1100, TUSSEN = 30, begin0 = performance.now();
-    let cv = null, cx = null, W = 0, H = 0, van = null, naar = null, sinds = 0, raf = 0, laatst = 0, begin = begin0;
+    const DUUR = 1100, TUSSEN = 64, RUST = 60000;
+    let cv = null, cx = null, W = 0, H = 0, van = null, naar = null, sinds = 0, raf = 0, laatst = 0, klok = 0, actief = Date.now();
     const rgb = hex => { const n = parseInt(hex.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
     const neon = () => document.documentElement.hasAttribute('data-neon');
     const meng = (nu) => { let e = van && !minder ? Math.min(1, (nu - sinds) / DUUR) : 1; e = e * e * (3 - 2 * e); return { e, k: naar.map((c, i) => van && e < 1 ? [0, 1, 2].map(j => van[i][j] + (c[j] - van[i][j]) * e) : c) }; };
@@ -4200,7 +4225,7 @@ html[data-thema="donker"] .tg-tegel[data-cat="snel"] { --vlak: linear-gradient(1
     }
     function teken(nu) {
       if (!cx || !naar) return;
-      const m = meng(nu), k = m.k, t = minder ? 0 : (nu - begin) / 1000, PI2 = Math.PI * 2;
+      const m = meng(nu), k = m.k, t = minder ? 0 : klok / 1000, PI2 = Math.PI * 2;
       cx.globalAlpha = 1; cx.fillStyle = 'rgb(' + k[5].map(Math.round) + ')'; cx.fillRect(0, 0, W, H);
       for (const b of BAAN) {
         const c = k[b.k].map(Math.round).join(','), s = 1 + .09 * Math.sin(PI2 * t / (b.px * 1.37) + b.f);
@@ -4215,24 +4240,28 @@ html[data-thema="donker"] .tg-tegel[data-cat="snel"] { --vlak: linear-gradient(1
     }
     function tik(nu) {
       raf = 0; if (document.hidden || neon()) return;
-      if (van || nu - laatst >= TUSSEN) { laatst = nu; teken(nu); }
+      const rust = !van && Date.now() - actief > RUST;
+      if (rust) { laatst = 0; return; }   // stil na een minuut niets doen: weer verder bij de volgende aanraking (wek)
+      if (van || nu - laatst >= TUSSEN) { if (laatst) klok += Math.min(250, nu - laatst); laatst = nu; teken(nu); }
       if (!minder || van) raf = requestAnimationFrame(tik);
     }
-    const verder = () => { if (!raf && cv && !document.hidden && !neon()) raf = requestAnimationFrame(tik); };
+    const verder = () => { if (!raf && cv && !document.hidden && !neon()) { laatst = 0; raf = requestAnimationFrame(tik); } };
+    const wek = () => { actief = Date.now(); verder(); };
     return {
       start(el) {
         if (!el || !el.getContext) return;
         cv = el; cx = el.getContext('2d'); if (!cx) { cv = null; return; }
         maat();
         window.addEventListener('resize', () => { maat(); teken(performance.now()); verder(); });
-        document.addEventListener('visibilitychange', verder);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) actief = Date.now(); verder(); });
+        ['pointerdown', 'pointermove', 'keydown', 'scroll', 'wheel', 'touchstart'].forEach(e => window.addEventListener(e, wek, { passive: true }));
       },
       zet(kleuren) {
         const nieuw = kleuren.map(rgb), nu = performance.now();
         if (naar && !minder) { van = meng(nu).k; sinds = nu; }   // vanaf waar de kleuren nu zijn, ook midden in een vorige overgang
         naar = nieuw; teken(nu); verder();
       },
-      tijd(s) { begin -= s * 1000; teken(performance.now()); }   // testhaak: de tijd vooruit zetten
+      tijd(s) { klok += s * 1000; teken(performance.now()); }   // testhaak: de tijd vooruit zetten
     };
   })();
   window.__zonVeld = VELD;
@@ -4256,25 +4285,47 @@ html[data-thema="donker"] .tg-tegel[data-cat="snel"] { --vlak: linear-gradient(1
     try { new MutationObserver(zetAchter).observe(document.documentElement, { attributes: true, attributeFilter: ['data-thema', 'data-neon'] }); } catch (e) {}
   }
 
-  // ---------- de knop Achtergrond (van glas, rechtsonder; op een telefoon onderin het midden) met een paneel met alle kleurverlopen
+  // ---------- de knop Achtergrond (van glas, naast Licht en donker boven Alle spellen; tot 11 december 2026 zwevend rechtsonder, maar daar lag hij
+  // over tegels, de voet en de knop Donker) met een paneel met alle kleurverlopen, vlak onder (of boven) de knop
   let kiezer = null, paneel = null;
   // elk voorbeeldje is een klein plaatje van de homepage: het logo (rood en zwart), drie tegeltjes en, bij wat je koos, een vinkje
   const STAAL_HTML = '<span class="tg-staal tg-vb" aria-hidden="true"><i class="tg-vb-logo"><b></b><b></b></i><i class="tg-vb-rij"><b></b><b></b><b></b></i><i class="tg-vb-vink"><svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></span>';
   function maakKiezer() {
     if (kiezer) return;
     kiezer = document.createElement('div'); kiezer.className = 'tg-kiezer';
-    kiezer.innerHTML = '<button type="button" class="tg-kiezer-knop" aria-expanded="false" aria-controls="tg-paneel"><span class="tg-staal" aria-hidden="true"></span><span>Achtergrond: <b aria-live="polite"></b></span></button>';
+    kiezer.innerHTML = '<button type="button" class="tg-kiezer-knop" aria-expanded="false" aria-controls="tg-paneel"><span class="tg-staal" aria-hidden="true"></span><span><span class="tg-kw">Achtergrond: </span><b aria-live="polite"></b></span></button>';
     paneel = document.createElement('div'); paneel.className = 'tg-paneel'; paneel.id = 'tg-paneel'; paneel.hidden = true;
     paneel.setAttribute('role', 'dialog'); paneel.setAttribute('aria-label', 'Kies een achtergrond');
     paneel.innerHTML = '<div class="tg-paneel-kop"><p class="tg-paneel-titel" role="heading" aria-level="2">Kies een achtergrond</p><div><button type="button" data-doe="verras">Verras me</button><button type="button" data-doe="klaar">Klaar</button></div></div>'
       + '<div class="tg-pkeuzes">' + VERLOPEN.map(v => '<button type="button" class="tg-pkeus" data-verloop="' + v.id + '" aria-pressed="false">' + STAAL_HTML + '<span class="tg-vb-naam">' + veilig(v.naam) + '</span></button>').join('') + '</div>'
       + '<p class="tg-paneel-voet">Elk kleurverloop heeft een lichte en een donkere kant: die volgt Licht of donker. Dit apparaat onthoudt je keuze.</p>';
-    document.body.appendChild(kiezer); document.body.appendChild(paneel);
+    document.body.appendChild(kiezer); document.body.appendChild(paneel);   // de knop gaat daarna naar de balk boven Alle spellen (bouw)
     const knop = kiezer.querySelector('button');
+    // het paneel ligt vast op het scherm, vlak onder de knop (of erboven als daar meer plek is); op een breed scherm rechts uitgelijnd met de knop
+    // Past hij nergens helemaal, dan wordt hij lager (en kun je erin scrollen). De balk bovenin (zoeken) blijft vrij.
+    const BOVEN = 92;
+    const plaats = () => {
+      if (paneel.hidden) return;
+      paneel.style.maxHeight = '';
+      const r = knop.getBoundingClientRect(), H = window.innerHeight, h = paneel.offsetHeight;
+      const onder = H - r.bottom - 22, boven = r.top - 10 - BOVEN;
+      let top;
+      if (h <= onder) top = r.bottom + 10;
+      else if (h <= boven) top = r.top - 10 - h;
+      else if (onder >= boven) { paneel.style.maxHeight = Math.max(240, onder) + 'px'; top = r.bottom + 10; }
+      else { const m = Math.max(240, boven); paneel.style.maxHeight = m + 'px'; top = r.top - 10 - m; }
+      paneel.style.top = Math.round(Math.max(12, Math.min(top, H - 12 - paneel.offsetHeight))) + 'px';
+      if (window.innerWidth > 700) paneel.style.right = Math.round(Math.max(12, window.innerWidth - r.right)) + 'px'; else paneel.style.right = '';
+    };
     const open = aan => {
       paneel.hidden = !aan; knop.setAttribute('aria-expanded', String(aan));
-      if (aan) { const k = paneel.querySelector('[aria-pressed="true"]'); if (k) k.focus(); }
+      if (!aan) return;
+      // is er onder en boven de knop weinig plek, schuif de pagina dan zo dat de knop bovenin staat, met het paneel eronder
+      const r = knop.getBoundingClientRect(), H = window.innerHeight;
+      if (H - r.bottom - 22 < 380 && r.top - 10 - BOVEN < 380) window.scrollBy(0, r.top - BOVEN);
+      plaats(); const k = paneel.querySelector('[aria-pressed="true"]'); if (k) k.focus({ preventScroll: true });
     };
+    window.addEventListener('scroll', plaats, { passive: true }); window.addEventListener('resize', plaats);
     knop.addEventListener('click', () => open(paneel.hidden));
     paneel.addEventListener('click', e => {
       const b = e.target.closest && e.target.closest('button'); if (!b) return;
@@ -4422,13 +4473,25 @@ html[data-thema="donker"] .tg-tegel[data-cat="snel"] { --vlak: linear-gradient(1
     const spellen = tegels.filter(x => !ROND[x.href]).map((x, i) => Object.assign(x, { groep: groepVan(x), volg: i }));
     const plekIn = (g, x) => { const k = g.paginas.indexOf(String(x.href).split('#')[0]); return k < 0 ? 1000 + x.volg : k; };
     const per = GROEPEN.map(g => ({ g, lijst: spellen.filter(x => x.groep === g.id).sort((a, b) => plekIn(g, a) - plekIn(g, b)) })).filter(x => x.lijst.length);
+    // Lange namen breken op een telefoon (drie tegels naast elkaar) netjes af tussen de delen van het woord, met een onzichtbaar afbreekstreepje
+    // (U+00AD), en niet waar de browser zelf wil (dat gaf Brokkenpi-loot en Klinkermij-nen). Namen met Rommel ervoor gaan vanzelf goed.
+    const AFBREEK = { raadwoord: 'Raad|woord', kroonjacht: 'Kroon|jacht', woordkwartet: 'Woord|kwartet', klinkermijnen: 'Klinker|mijnen', letterval: 'Letter|val',
+      cryptisch: 'Cryp|tisch', lichtraam: 'Licht|raam', proefwerk: 'Proef|werk', stedenvlucht: 'Steden|vlucht', blokkenrijk: 'Blokken|rijk', snuisterpoker: 'Snuister|poker',
+      vlaaienbakker: 'Vlaaien|bakker', mengelmoes: 'Mengel|moes', vouwvlieger: 'Vouw|vlieger', springmaat: 'Spring|maat', brokkenpiloot: 'Brokken|piloot',
+      productiefiets: 'PRODUC|TIE|FIETS', helpdesk: 'Help|desk', hopeloos: 'Hope|loos', coulissenkoor: 'Coulissen|koor', kruisjeswerk: 'Kruisjes|werk', knalbel: 'Knal|bel',
+      scorebord: 'Score|bord', 'ideeënbox': 'Ideeën|box', speelgracht: 'Speel|gracht' };
+    const afbreek = naam => naam.replace(/[\p{L}]{9,}/gu, w => {
+      const a = AFBREEK[w.toLowerCase()];
+      if (a && a.replace(/\|/g, '').toLowerCase() === w.toLowerCase()) { let uit = '', i = 0; a.split('|').forEach((d, j) => { uit += (j ? '\u00AD' : '') + w.substr(i, d.length); i += d.length; }); return uit; }
+      return w.replace(/^Rommel(?=\S{5})/, 'Rommel\u00AD');
+    });
     const tegelHTML = (t, i, g) => {
       const vg = voortgang[t.href], zin = ONDERSCHRIFT[t.href] || kort(t.uitleg);
       const label = t.naam + (t.uitleg ? ': ' + t.uitleg : '');
       const zoek = [t.naam, zin, t.uitleg, t.soort, g.naam].join(' ').toLowerCase();
       return `<a class="tg-tegel" href="${veilig(t.href)}" data-cat="${veilig(g.id)}" data-zoek="${veilig(zoek)}" aria-label="${veilig(label)}">
         <span class="tg-vlak ${VORMEN[i % VORMEN.length]}" aria-hidden="true">${t.icoon}</span>
-        <span class="tg-naam" aria-hidden="true">${veilig(t.naam)}</span>
+        <span class="tg-naam" aria-hidden="true">${veilig(afbreek(t.naam))}</span>
         <span class="tg-zin" aria-hidden="true">${veilig(zin)}</span>
         ${vg && vg.tekst ? `<span class="tg-voortgang" aria-hidden="true"><span class="tg-vg-tekst">${veilig(vg.tekst)}</span>${vg.f != null && !isNaN(vg.f) ? `<i><em style="width:${Math.max(3, Math.min(100, vg.f))}%"></em></i>` : ''}</span>` : ''}
       </a>`;
@@ -4502,7 +4565,10 @@ html[data-thema="donker"] .tg-tegel[data-cat="snel"] { --vlak: linear-gradient(1
         <button type="button" data-thema="licht"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="tg-woord">Licht</span></button>
         <button type="button" data-thema="donker"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/></svg><span class="tg-woord">Donker</span></button>
         <button type="button" data-thema="neon" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M4.5 13a7.5 7.5 0 0 1 15 0z M5.2 9.6h13.6v1.1H5.2z M4.6 11.7h14.8v1.1H4.6z"/><path d="M3 16.2h18M6 19.4h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="tg-woord">Neon</span></button>`;
-      balk.appendChild(w);
+      // de knop Achtergrond en Licht of donker samen rechts in de balk (op een telefoon samen op één rij boven Alle spellen)
+      const instel = document.createElement('div'); instel.className = 'tg-instel';
+      if (kiezer) instel.appendChild(kiezer);
+      instel.appendChild(w); balk.appendChild(instel);
       w.addEventListener('click', e => {
         const b = e.target.closest('button[data-thema]'); if (!b) return;
         if (b.dataset.thema === 'neon') { zetNeon(true); return; }

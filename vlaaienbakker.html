@@ -4235,6 +4235,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = VB;
   const snap = v => Math.round((v - OFF) / G) * G + OFF;
   const GRAAD = 180 / Math.PI;
   const breedte = () => document.documentElement.clientWidth;
+  // sinds versie 0.6 is het gereedschap overal verborgen (.muurlaag staat uit): dan meet en bouwt dit script niets meer (scheelt rekenwerk)
+  const verborgen = () => getComputedStyle(laag).display === 'none';
   const hoogte = () => Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
 
   function hindernissen() {
@@ -4272,6 +4274,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = VB;
   }
 
   function bouw() {
+    if (verborgen()) { laag.innerHTML = ''; stukken.length = 0; actief.clear(); return; }
     laag.innerHTML = ''; stukken.length = 0; actief.clear();
     laag.style.height = hoogte() + 'px';
     const lijst = hindernissen(), W = breedte(), midden = W / 2;
@@ -4412,6 +4415,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = VB;
   }
   // als de pagina verandert (bijvoorbeeld een nieuw paneel), schuift gereedschap opzij
   function ruimOp() {
+    if (verborgen()) return;
     laag.style.height = hoogte() + 'px';
     const lijst = hindernissen();
     for (const s of stukken) {
@@ -4424,8 +4428,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = VB;
   }
   setInterval(ruimOp, 1500);
 
-  let wachtR = null, oudeB = breedte();
-  window.addEventListener('resize', () => { if (breedte() === oudeB) return; oudeB = breedte(); clearTimeout(wachtR); wachtR = setTimeout(bouw, 200); });
+  let wachtR = null, oudeB = window.innerWidth;   // innerWidth: dit vraagt geen nieuwe opmaak van de pagina bij het laden
+  window.addEventListener('resize', () => { if (window.innerWidth === oudeB) return; oudeB = window.innerWidth; clearTimeout(wachtR); wachtR = setTimeout(bouw, 200); });
   window.gereedschapBouw = () => bouw();
   window.gereedschapTerug = () => { delete opgeslagen[PAGINA]; bewaar(); bouw(); stukken.forEach(s => duw(s, (Math.random() - .5) * 60)); };
   bouw();
@@ -4521,7 +4525,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = VB;
   });
 
   // binnenkomst: labels zwaaien even als de pagina opent
-  if (window.name !== 'voorbeeld') document.querySelectorAll('.label').forEach((l, i) => setTimeout(() => duw(l, 'zwaai', i % 2 ? 1 : -1, 1.6), 250 + i * 160));
+  if (window.name !== 'voorbeeld') document.querySelectorAll('.label').forEach((l, i) => setTimeout(() => { if (l.offsetParent !== null) duw(l, 'zwaai', i % 2 ? 1 : -1, 1.6); }, 250 + i * 160));   // alleen labels die je ziet (op de homepage zijn ze sinds 0.6 tegels)
 })();
 
 </script>

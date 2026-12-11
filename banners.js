@@ -139,7 +139,7 @@
   // ================= de data
   var dataP = null;
   // de werkplaats (voorbeeld) kan de gegevens zelf meegeven: window.__rbData
-  function data() { if (window.__rbData) return Promise.resolve(window.__rbData); if (!dataP) dataP = fetch(BASIS + 'banners.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); return dataP; }
+  function data() { if (window.__rbData) return Promise.resolve(window.__rbData); if (!dataP) dataP = window.__rbDataP || fetch(BASIS + 'banners.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); return dataP; }
 
   // ================= licht of donker: de keuze van de site (data-thema), anders de keuze op de homepage, anders het apparaat
   function isDonker(o) {

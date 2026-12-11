@@ -376,7 +376,7 @@
   var STIJL = '.fs-slinger,.fs-lichtjes{position:absolute;left:0;right:0;top:0;z-index:-1;overflow:hidden;pointer-events:none}.fs-slinger{height:34px}.fs-slinger svg,.fs-lichtjes svg{display:block;width:100%}'
     + '.fs-lichtjes{height:44px}.fs-lamp{pointer-events:auto;cursor:pointer}'
     + '@media (prefers-reduced-motion:no-preference){.fs-lichtjes .fs-a{animation:fs-brand 2.6s ease-in-out infinite}.fs-lichtjes .fs-b{animation:fs-brand 2.6s ease-in-out -1.3s infinite}}'
-    + '@keyframes fs-brand{0%,100%{opacity:1}50%{opacity:.42}}'
+    + '@keyframes fs-brand{0%,100%{opacity:1}50%{opacity:.42}}.fs-lichtjes.fs-rust .fs-lamp{animation-play-state:paused!important}'
     + '.fs-sneeuw{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}'
     + '.fs-melding{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);z-index:60;max-width:min(26rem,calc(100% - 2rem));padding:.7rem 1rem;border-radius:12px;background:#23252B;color:#FBF6E9;font:600 .92rem/1.35 "Bricolage Grotesque",system-ui,sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.25)}';
   STIJL += '.fs-vuur{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}'
@@ -423,6 +423,28 @@
       melding(opHome() ? 'De versiering is uit. Aanzetten kan bij het feestbord.' : 'De lichtjes en de sneeuw zijn uit, op de hele site. Aanzetten kan op de homepage, bij het feestbord.');
     });
     document.body.appendChild(lichtEl);
+    lichtRust();
+  }
+  // De lampjes branden om de beurt zolang je ze ziet en iets doet. Uit beeld (naar beneden gescrold), in een verborgen tabblad en na een
+  // minuut niets doen staan ze stil (net als de sneeuw); bij de volgende beweging, toets, tik of scroll gaan ze verder (sinds 11 december 2026).
+  var LR = { inBeeld: true, actief: Date.now(), klok: 0, io: null, wacht: false };
+  function lichtZet() {
+    if (!lichtEl) return;
+    clearTimeout(LR.klok);
+    var weg = Date.now() - LR.actief, stil = !LR.inBeeld || document.hidden || weg > 60000;
+    lichtEl.classList.toggle('fs-rust', stil);
+    if (!stil) LR.klok = setTimeout(lichtZet, 60000 - weg + 100);
+  }
+  function lichtRust() {
+    if (LR.io) LR.io.disconnect();
+    if ('IntersectionObserver' in window) { LR.io = new IntersectionObserver(function (l) { LR.inBeeld = l[l.length - 1].isIntersecting; lichtZet(); }); LR.io.observe(lichtEl); }
+    if (!LR.wacht) {
+      LR.wacht = true;
+      var wek = function () { LR.actief = Date.now(); if (lichtEl && lichtEl.classList.contains('fs-rust')) lichtZet(); };
+      ['pointerdown', 'pointermove', 'keydown', 'scroll', 'wheel', 'touchstart'].forEach(function (e) { window.addEventListener(e, wek, { passive: true }); });
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) LR.actief = Date.now(); lichtZet(); });
+    }
+    lichtZet();
   }
   // de sneeuw: hooguit 40 vlokjes op een klein doekje achter de inhoud. Stil als het tabblad niet in beeld is, en na een minuut niets
   // doen (dan blijven de vlokjes hangen tot je weer iets doet). Bij minder beweging geen sneeuw.

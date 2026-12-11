@@ -713,6 +713,8 @@
       'html[data-thema="donker"]{--fb-l1:#0E1838;--fb-l2:#33467C;--fb-w1:#20406E;--fb-w2:#0F2140;--fb-golf:#5C7DB0;--fb-glas:#F6CB2F;--fb-rook:#8A8794;--fb-ver:#24335C;--fb-meeuw:#C9D3E6;--fb-vloer:#6E4A30;--fb-papier:#2B2733}',
       '.tg-feest-bord{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 330px;grid-template-areas:"scene scene" "tekst schoen";background:var(--fb-papier);color:var(--tg-tekst);border:3px solid #231A26;border-radius:18px;box-shadow:6px 7px 0 rgba(35,26,38,.22);overflow:hidden}',
       'html[data-thema="donker"] .tg-feest-bord{border-color:#F6F2EA;box-shadow:6px 7px 0 rgba(0,0,0,.4)}',
+      // rust (zie rustWacht): alles wat beweegt staat even stil
+      '#feest.fb-rust *,#feest.fb-rust *::before,#feest.fb-rust *::after{animation-play-state:paused!important}',
       '.fb-scene{grid-area:scene;position:relative;aspect-ratio:960/300;border-bottom:3px solid #231A26;overflow:hidden;background:var(--fb-l2)}',
       'html[data-thema="donker"] .fb-scene{border-bottom-color:#F6F2EA}',
       '.fb-svg{position:absolute;inset:0;width:100%;height:100%;display:block}',
@@ -1762,6 +1764,29 @@
     }
   }
 
+  // ================= rust (sinds 11 december 2026)
+  // Wat op het bord beweegt (de lampjes in de boom, de rook, de sneeuw in de tekening, de golven, de boot) staat stil zolang de homepage
+  // nog laadt (tot hp-klaar), als het bord niet in beeld is, als het tabblad verborgen is, en na een minuut niets doen (net als de sneeuw
+  // van feest.js). Bij de volgende beweging, toets, tik of scroll gaat het verder. Dat scheelt veel rekenwerk: elk bewegend deeltje laat
+  // de browser elk beeldje de hele tekening opnieuw tekenen.
+  var RUST = 60000, inBeeld = true, actief = Date.now(), rustKlok = 0;
+  function zetRust() {
+    if (!sec) return;
+    clearTimeout(rustKlok);
+    var klaar = document.body.classList.contains('hp-klaar') || !document.getElementById('hp-wacht'), weg = Date.now() - actief;
+    var stil = !klaar || !inBeeld || document.hidden || weg > RUST;
+    sec.classList.toggle('fb-rust', stil);
+    if (!klaar) rustKlok = setTimeout(zetRust, 250);
+    else if (!stil) rustKlok = setTimeout(zetRust, RUST - weg + 100);
+  }
+  function rustWacht() {
+    zetRust();
+    var wek = function () { actief = Date.now(); if (sec.classList.contains('fb-rust')) zetRust(); };
+    ['pointerdown', 'pointermove', 'keydown', 'scroll', 'wheel', 'touchstart'].forEach(function (e) { addEventListener(e, wek, { passive: true }); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) actief = Date.now(); zetRust(); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (l) { inBeeld = l[l.length - 1].isIntersecting; zetRust(); }).observe(sec);
+  }
+
   // ================= starten (feest.js roept dit aan, zodra de stand bekend is)
   function start(RF) {
     if (F) return; F = RF; minder = F.minder;
@@ -1769,6 +1794,7 @@
     (function zoek() {
       sec = document.getElementById('feest');
       if (!sec) { if (++wacht < 50) setTimeout(zoek, 100); return; }
+      rustWacht();
       F.klaar(function () { teken(); });
       addEventListener('resize', function () { kijkhoek(); });
     })();

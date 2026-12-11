@@ -39,6 +39,8 @@ body {
 .dag b { font-size: 1.1rem; }
 .bord { display: grid; gap: .4rem; justify-content: center; margin: 0 auto; }
 .bord { --n: 5; --gap: .4rem; --tegel: min(3.7rem, calc((100vw - 2.6rem - (var(--n) - 1) * var(--gap)) / var(--n)), calc((32rem - (var(--n) - 1) * var(--gap)) / var(--n))); gap: var(--gap); }
+/* het bord, de kleuren, het bericht en het toetsenbord passen samen op één scherm: op een laag scherm worden de tegels kleiner (hooguit tot 2.4rem) */
+.bord { --tegel: min(3.7rem, calc((100vw - 2.6rem - (var(--n) - 1) * var(--gap)) / var(--n)), calc((32rem - (var(--n) - 1) * var(--gap)) / var(--n)), max(2.4rem, calc((100svh - 16.4rem) / 6 - var(--gap)))); }
 .rij { display: grid; grid-template-columns: repeat(var(--n), var(--tegel)); gap: var(--gap); }
 .tegel {
   width: var(--tegel); height: var(--tegel); display: flex; align-items: center; justify-content: center;
@@ -138,6 +140,9 @@ body { position: relative; }
 .lengte { position: relative; font: inherit; font-weight: 800; font-size: 1.05rem; min-width: 2.7rem; height: 2.7rem; padding: 0 .5rem; border-radius: 6px; cursor: pointer;
   background: var(--papier); color: var(--inkt); border: 2px solid var(--manila-d); box-shadow: 0 3px 0 rgba(0,0,0,.28); touch-action: manipulation; }
 .lengte.nu { background: var(--tape); color: #F4F1EC; border-color: var(--tape); transform: rotate(-2deg); }
+/* in licht hebben de toetsen een witte kleur en een randje: in de kleur van het papier waren ze bijna onzichtbaar */
+html[data-thema="licht"] .toets:not(.goed):not(.elders):not(.niet) { background: #FFFFFF; box-shadow: inset 0 0 0 1.5px rgba(31,35,51,.22), 0 3px 0 rgba(0,0,0,.22); }
+@media (max-width: 420px) { .legenda { gap: .3rem .75rem; font-size: .78rem; margin-top: .7rem; } .legenda i { width: .85rem; height: .85rem; } }
 html[data-thema="donker"] .lengte.nu { background: var(--manila); color: var(--inkt); border-color: var(--manila); }
 .lengte small { position: absolute; top: -.45rem; right: -.4rem; font-size: .75rem; line-height: 1; background: var(--goed); color: #fff; border-radius: 999px; padding: .12rem .26rem; }
 .lengte small:empty { display: none; }
@@ -1920,6 +1925,19 @@ const WS = (() => {
     }
     bouwBord(); bouwToetsen(); toonBord(); toonLengtes(); toonUitslag(); terugblik();
     WS.strook($('bundel'), 'woord');
+    const altijd = !eersteKeer; eersteKeer = false;
+    requestAnimationFrame(() => speelInBeeld(altijd));
+  }
+  // Is het woord nog niet geraden en past het toetsenbord niet op het scherm (een telefoon, of een laptop met een laag scherm)? Schuif de pagina
+  // dan zo dat het bord en het toetsenbord samen in beeld staan; de bovenkant van het bord blijft altijd zichtbaar. Bij het openen alleen als je
+  // nog niet zelf naar beneden scrolde.
+  let eersteKeer = true;
+  function speelInBeeld(altijd) {
+    if (!staat || staat.klaar || !woord) return;
+    if (!altijd && window.scrollY > 40) return;
+    const t = $('toetsen').getBoundingClientRect(), b = $('bord').getBoundingClientRect();
+    const nodig = Math.min(t.bottom + 12 - window.innerHeight, b.top - 8);
+    if (nodig > 0) window.scrollTo({ top: window.scrollY + nodig, behavior: 'auto' });
   }
 
   // ---------- beoordelen (met dubbele letters)
@@ -2201,6 +2219,8 @@ const WS = (() => {
   const snap = v => Math.round((v - OFF) / G) * G + OFF;
   const GRAAD = 180 / Math.PI;
   const breedte = () => document.documentElement.clientWidth;
+  // sinds versie 0.6 is het gereedschap overal verborgen (.muurlaag staat uit): dan meet en bouwt dit script niets meer (scheelt rekenwerk)
+  const verborgen = () => getComputedStyle(laag).display === 'none';
   const hoogte = () => Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
 
   function hindernissen() {
@@ -2238,6 +2258,7 @@ const WS = (() => {
   }
 
   function bouw() {
+    if (verborgen()) { laag.innerHTML = ''; stukken.length = 0; actief.clear(); return; }
     laag.innerHTML = ''; stukken.length = 0; actief.clear();
     laag.style.height = hoogte() + 'px';
     const lijst = hindernissen(), W = breedte(), midden = W / 2;
@@ -2378,6 +2399,7 @@ const WS = (() => {
   }
   // als de pagina verandert (bijvoorbeeld een nieuw paneel), schuift gereedschap opzij
   function ruimOp() {
+    if (verborgen()) return;
     laag.style.height = hoogte() + 'px';
     const lijst = hindernissen();
     for (const s of stukken) {
@@ -2390,8 +2412,8 @@ const WS = (() => {
   }
   setInterval(ruimOp, 1500);
 
-  let wachtR = null, oudeB = breedte();
-  window.addEventListener('resize', () => { if (breedte() === oudeB) return; oudeB = breedte(); clearTimeout(wachtR); wachtR = setTimeout(bouw, 200); });
+  let wachtR = null, oudeB = window.innerWidth;   // innerWidth: dit vraagt geen nieuwe opmaak van de pagina bij het laden
+  window.addEventListener('resize', () => { if (window.innerWidth === oudeB) return; oudeB = window.innerWidth; clearTimeout(wachtR); wachtR = setTimeout(bouw, 200); });
   window.gereedschapBouw = () => bouw();
   window.gereedschapTerug = () => { delete opgeslagen[PAGINA]; bewaar(); bouw(); stukken.forEach(s => duw(s, (Math.random() - .5) * 60)); };
   bouw();
@@ -2487,7 +2509,7 @@ const WS = (() => {
   });
 
   // binnenkomst: labels zwaaien even als de pagina opent
-  if (window.name !== 'voorbeeld') document.querySelectorAll('.label').forEach((l, i) => setTimeout(() => duw(l, 'zwaai', i % 2 ? 1 : -1, 1.6), 250 + i * 160));
+  if (window.name !== 'voorbeeld') document.querySelectorAll('.label').forEach((l, i) => setTimeout(() => { if (l.offsetParent !== null) duw(l, 'zwaai', i % 2 ? 1 : -1, 1.6); }, 250 + i * 160));   // alleen labels die je ziet (op de homepage zijn ze sinds 0.6 tegels)
 })();
 
 </script>

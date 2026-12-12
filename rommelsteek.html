@@ -86,8 +86,17 @@ main { max-width: 980px; margin: 0 auto; display: grid; grid-template-columns: m
 (function () {
   // rommelhoekje-speler: gedeeld door alle pagina's van de site (zelfde adres = zelfde opslag)
   const SKEY = 'rommelhoekje-speler';
+  // Op het scorebord: { geheim, naam }. Sinds 12 december 2026 kan je naam ook alleen bewaard worden (niet op het scorebord): { prive }.
+  // Zo'n naam staat bewust nooit in naam: dan kan geen enkele (oudere) pagina hem op het scorebord zetten. Hij gaat wel mee met
+  // koppelen, zodat Ruben hem in de werkplaats ziet.
+  const netjesSpeler = s => {
+    if (!s || typeof s !== 'object') return null;
+    const n = x => String(x || '').replace(/\s+/g, ' ').trim().slice(0, 16);
+    if (n(s.naam) && s.geheim) return { geheim: String(s.geheim), naam: n(s.naam) };
+    const p = n(s.prive) || n(s.naam); return p ? { prive: p } : null;
+  };
   let speler = null;
-  try { speler = JSON.parse(localStorage.getItem(SKEY) || 'null'); } catch (e) { speler = null; }
+  try { speler = netjesSpeler(JSON.parse(localStorage.getItem(SKEY) || 'null')); } catch (e) { speler = null; }
   const bewaar = () => { try { if (speler) localStorage.setItem(SKEY, JSON.stringify(speler)); else localStorage.removeItem(SKEY); } catch (e) {} };
 
   // instellingen.json staat in de map van de site en wordt door de werkplaats beheerd
@@ -185,11 +194,21 @@ main { max-width: 980px; margin: 0 auto; display: grid; grid-template-columns: m
     actief: () => klaar.then(inst => !!adres(inst)),
     doetMee: () => !!(speler && speler.naam),
     naam: () => (speler && speler.naam) || '',
+    // je naam, ook als hij alleen bewaard wordt: { naam, bord } (bord: false = niet op het scorebord), of null
+    mijnNaam: () => (speler && (speler.naam || speler.prive) ? { naam: speler.naam || speler.prive, bord: !!speler.naam } : null),
     mijnId,
-    // meedoen of je naam veranderen; een lege naam = stoppen
-    async zetNaam(naam) {
+    // meedoen of je naam veranderen; een lege naam = stoppen. Met { bord: false } wordt de naam alleen bewaard (niet op het scorebord):
+    // stond je erop, dan gaan je naam en scores er eerst af, net als bij stoppen.
+    async zetNaam(naam, opties) {
       naam = String(naam || '').replace(/\s+/g, ' ').trim().slice(0, 16);
       if (!naam) { speler = null; bewaar(); return { ok: true }; }
+      if (opties && opties.bord === false) {
+        const inst = await klaar;
+        if (speler && speler.geheim && adres(inst)) { try { await metTijd(adres(inst) + '/verwijder', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ geheim: speler.geheim }) }); } catch (e) {} }
+        speler = { prive: naam }; bewaar();
+        document.dispatchEvent(new CustomEvent('scorebord-naam'));
+        return { ok: true };
+      }
       const bestond = !!(speler && speler.geheim);
       speler = { geheim: (speler && speler.geheim) || nieuwGeheim(), naam };
       bewaar();
@@ -226,7 +245,7 @@ main { max-width: 980px; margin: 0 auto; display: grid; grid-template-columns: m
     },
     async stopEnVerwijder() {
       const inst = await klaar;
-      if (speler && adres(inst)) { try { await metTijd(adres(inst) + '/verwijder', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ geheim: speler.geheim }) }); } catch (e) {} }
+      if (speler && speler.geheim && adres(inst)) { try { await metTijd(adres(inst) + '/verwijder', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ geheim: speler.geheim }) }); } catch (e) {} }
       speler = null; bewaar();
       document.dispatchEvent(new CustomEvent('scorebord-naam'));
     },
@@ -277,6 +296,15 @@ main { max-width: 980px; margin: 0 auto; display: grid; grid-template-columns: m
       el.appendChild(p);
       return;
     }
+    if (speler && speler.prive) {
+      p.innerHTML = 'Je naam <b></b> staat niet op het scorebord. ';
+      p.querySelector('b').textContent = speler.prive;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'sb-knop'; b.textContent = 'Zet ' + el.dataset.sbWat + ' erop';
+      b.addEventListener('click', () => { b.disabled = true; API.zetNaam(speler.prive); });
+      const k = document.createElement('small'); k.textContent = 'Dan staat je naam bij je scores. Je kunt altijd stoppen op de scorebordpagina.';
+      el.appendChild(p); el.appendChild(b); el.appendChild(k);
+      return;
+    }
     p.textContent = 'Zet ' + el.dataset.sbWat + ' op het scorebord van het rommelhoekje. Kies een naam:';
     const f = document.createElement('form'); f.className = 'sb-mee';
     f.innerHTML = '<input maxlength="16" placeholder="Je naam" aria-label="Je naam voor het scorebord" autocomplete="nickname"><button type="submit">Doe mee</button>';
@@ -285,9 +313,57 @@ main { max-width: 980px; margin: 0 auto; display: grid; grid-template-columns: m
     el.appendChild(p); el.appendChild(f); el.appendChild(k);
   }
   document.addEventListener('scorebord-naam', () => document.querySelectorAll('[data-sb-wat]').forEach(el => { if (!el.hidden) tekenBlok(el); }));
+  // ---------- je naam kiezen (sinds 12 december 2026): op het scorebord, of alleen bewaard. Voor de welkomstkaart op de homepage en het
+  // venster Je account. opties.klaar(u) krijgt { naam, bord } of null (naam weggehaald). Een naam van 2 tot 16 tekens, met een letter of cijfer.
+  let nmTeller = 0;
+  API.naamForm = function (el, opties) {
+    if (!el) return;
+    opties = opties || {};
+    const nu = API.mijnNaam(), id = 'sb-nm-' + (++nmTeller), K = leesK(), uit = !!(K && K.uit);
+    const f = document.createElement('form'); f.className = 'sb-nm'; f.noValidate = true;
+    f.innerHTML = `<label class="sb-nm-label" for="${id}">Je naam</label>
+      <input class="sb-nm-in" id="${id}" maxlength="16" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="next" placeholder="Je bijnaam of voornaam">
+      <p class="sb-nm-tip">Een bijnaam of je voornaam. Geen achternaam.</p>
+      <p class="sb-nm-vraag" id="${id}-v">Mag je naam op het scorebord?</p>
+      <div class="sb-nm-keus" role="group" aria-labelledby="${id}-v">
+        <button type="button" class="sb-nm-knop" data-bord="1"><b>🏆 Ja, zet mij op het scorebord</b><span>Iedereen ziet je naam bij je scores.</span></button>
+        <button type="button" class="sb-nm-knop" data-bord="0"><b>🔒 Nee, alleen bewaren</b><span>${uit ? 'Niet op het scorebord. Hij blijft alleen op dit apparaat.' : 'Niet op het scorebord. Alleen Ruben ziet hem, als hij je helpt.'}</span></button>
+      </div>
+      <p class="sb-nm-fout" role="alert"></p>${nu && opties.weg !== false ? '<p class="sb-nm-tip"><button type="button" class="sb-nm-weg">Haal mijn naam weg</button></p>' : ''}`;
+    const inv = f.querySelector('input'), fout = f.querySelector('.sb-nm-fout'), knoppen = [...f.querySelectorAll('.sb-nm-knop')];
+    if (nu) { inv.value = nu.naam; const b = knoppen[nu.bord ? 0 : 1]; b.classList.add('sb-nm-nu'); b.querySelector('b').insertAdjacentHTML('beforeend', ' <i>nu</i>'); }
+    const goed = () => { const n = inv.value.replace(/\s+/g, ' ').trim(); if (n.length < 2 || !/[\p{L}\p{N}]/u.test(n)) { fout.textContent = 'Kies een naam van minstens 2 letters.'; inv.focus(); return ''; } fout.textContent = ''; return n; };
+    const bezig = aan => { knoppen.forEach(b => { b.disabled = aan; }); inv.disabled = aan; if (aan) fout.textContent = 'Even bezig...'; };
+    // Enter in het invulveld kiest nog niets: dan ga je naar de vraag of je naam op het scorebord mag
+    f.addEventListener('submit', e => { e.preventDefault(); if (goed()) knoppen[0].focus(); });
+    inv.addEventListener('input', () => { if (fout.textContent) fout.textContent = ''; });
+    knoppen.forEach(b => b.addEventListener('click', async () => {
+      const n = goed(); if (!n) return;
+      const bord = b.dataset.bord === '1', was = API.mijnNaam();
+      if (!bord && was && was.bord && !confirm('Je naam en je scores gaan dan van het scorebord af. Je voortgang in de spellen blijft gewoon staan.\n\nDoorgaan?')) return;
+      bezig(true);
+      let u = { ok: true };
+      if (!was || was.naam !== n || was.bord !== bord) u = (await API.zetNaam(n, { bord })) || { ok: true };
+      bezig(false);
+      if (!u.ok) { fout.textContent = u.fout || 'Dat lukte niet. Probeer het zo nog eens.'; return; }
+      fout.textContent = '';
+      if (opties.klaar) opties.klaar({ naam: n, bord });
+    }));
+    const weg = f.querySelector('.sb-nm-weg');
+    if (weg) weg.addEventListener('click', async () => {
+      const was = API.mijnNaam(); if (!was) return;
+      if (!confirm(was.bord ? 'Je naam en je scores van het scorebord halen?' : 'Je bewaarde naam weghalen?')) return;
+      bezig(true);
+      if (was.bord) await API.stopEnVerwijder(); else { await API.zetNaam(''); document.dispatchEvent(new CustomEvent('scorebord-naam')); }
+      bezig(false);
+      if (opties.klaar) opties.klaar(null);
+    });
+    el.innerHTML = ''; el.appendChild(f);
+    return f;
+  };
   // stijl voor het blokje, met de kleuren van de site
   const st = document.createElement('style');
-  st.textContent = '.sb-blok{background:var(--papier,#FBF6E9);color:var(--inkt,#1F2333);border-radius:8px;padding:.6rem .8rem;margin-top:.8rem;font-size:.92rem;line-height:1.4;text-align:left}.sb-blok p{margin:0 0 .4rem}.sb-blok p:last-child{margin:0}.sb-blok a{color:var(--rood-d,#9E2430);font-weight:700}.sb-mee{display:flex;gap:.4rem;flex-wrap:wrap}.sb-mee input{flex:1 1 8rem;min-width:0;font:inherit;padding:.4rem .6rem;border-radius:6px;border:2px solid var(--manila-d,#D9BE78);background:#fff}.sb-mee button{font:inherit;font-weight:700;border:0;border-radius:6px;padding:.4rem .8rem;background:var(--rood,#C8323C);color:#fff;cursor:pointer}.sb-blok small{display:block;color:var(--zacht,#5E5643);margin-top:.35rem;font-size:.78rem}';
+  st.textContent = '.sb-blok{background:var(--papier,#FBF6E9);color:var(--inkt,#1F2333);border-radius:8px;padding:.6rem .8rem;margin-top:.8rem;font-size:.92rem;line-height:1.4;text-align:left}.sb-blok p{margin:0 0 .4rem}.sb-blok p:last-child{margin:0}.sb-blok a{color:var(--rood-d,#9E2430);font-weight:700}.sb-mee{display:flex;gap:.4rem;flex-wrap:wrap}.sb-mee input{flex:1 1 8rem;min-width:0;font:inherit;padding:.4rem .6rem;border-radius:6px;border:2px solid var(--manila-d,#D9BE78);background:#fff}.sb-mee button{font:inherit;font-weight:700;border:0;border-radius:6px;padding:.4rem .8rem;background:var(--rood,#C8323C);color:#fff;cursor:pointer}.sb-blok small{display:block;color:var(--zacht,#5E5643);margin-top:.35rem;font-size:.78rem}.sb-blok .sb-knop{font:inherit;font-weight:700;border:0;border-radius:6px;padding:.4rem .8rem;background:var(--rood,#C8323C);color:#fff;cursor:pointer}.sb-nm{display:grid;gap:.35rem;text-align:left}.sb-nm p{margin:0}.sb-nm-label{font-weight:800}.sb-nm-in{font:inherit;font-size:max(16px,1rem);padding:.6rem .75rem;border-radius:10px;border:2.5px solid #231A26;background:#fff;color:#231A26;width:100%;max-width:22rem;box-sizing:border-box}.sb-nm-tip{font-size:.84rem;opacity:.8}.sb-nm-vraag{font-weight:800;margin-top:.45rem!important}.sb-nm-keus{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.5rem}.sb-nm-knop{font:inherit;text-align:left;display:grid;align-content:start;gap:.15rem;padding:.65rem .8rem;border-radius:12px;border:2.5px solid #231A26;background:#FBF6E9;color:#231A26;cursor:pointer;box-shadow:0 3px 0 rgba(35,26,38,.25);min-height:44px}.sb-nm-knop span{font-size:.84rem;color:#5E5643;line-height:1.35}.sb-nm-knop:hover{background:#fff}.sb-nm-knop:disabled{opacity:.6;cursor:default}.sb-nm-knop.sb-nm-nu{background:#FFF1C9}.sb-nm-knop i{font-style:normal;font-size:.72rem;font-weight:800;background:#C8323C;color:#fff;border-radius:999px;padding:.05rem .45rem;margin-left:.2rem;vertical-align:.1em}.sb-nm-fout{color:#C8323C;font-weight:700;min-height:1.2em}.sb-nm-weg{font:inherit;font-weight:700;background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer}.sb-nm :focus-visible{outline:3px solid #C8323C;outline-offset:2px}';
   document.head.appendChild(st);
 
   // ==== REGELS begin
@@ -725,7 +801,7 @@ main { max-width: 980px; margin: 0 auto; display: grid; grid-template-columns: m
       K.staat = K.staat || {}; K.groot = groot;
       const H = leesH(); H.ontvangen = H.ontvangen.filter(n => !H0.ontvangen.includes(n)); H.gezien = H.gezien.filter(n => !H0.gezien.includes(n));
       const lees = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-      const naamOpnieuw = () => { try { speler = JSON.parse(localStorage.getItem(SKEY) || 'null'); } catch (e) {} document.dispatchEvent(new CustomEvent('scorebord-naam')); };
+      const naamOpnieuw = () => { try { speler = netjesSpeler(JSON.parse(localStorage.getItem(SKEY) || 'null')); } catch (e) {} document.dispatchEvent(new CustomEvent('scorebord-naam')); };
       // wat de server van dit apparaat aannam: dat is nu de gezamenlijke versie
       for (const [k, t] of Object.entries(j.gezet || {})) if (k in verstuurd && !(j.vervangen && j.vervangen[k])) { K.staat[k] = { h: hash(verstuurd[k]), t }; if (K.hulpUit && items[k].hulp) delete K.hulpUit[k]; }
       if (K.hulpUit && !Object.keys(K.hulpUit).length) delete K.hulpUit;
@@ -875,7 +951,7 @@ main { max-width: 980px; margin: 0 auto; display: grid; grid-template-columns: m
     K.staat = K.staat || {}; K.groot = groot;
     const H = leesH(); H.ontvangen = H.ontvangen.filter(n => !H0.ontvangen.includes(n)); H.gezien = H.gezien.filter(n => !H0.gezien.includes(n));
     const lees = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-    const naamOpnieuw = () => { try { speler = JSON.parse(localStorage.getItem(SKEY) || 'null'); } catch (e) {} document.dispatchEvent(new CustomEvent('scorebord-naam')); };
+    const naamOpnieuw = () => { try { speler = netjesSpeler(JSON.parse(localStorage.getItem(SKEY) || 'null')); } catch (e) {} document.dispatchEvent(new CustomEvent('scorebord-naam')); };
     const wacht = [];
     // wat de server van dit apparaat aannam: dat is nu de gezamenlijke versie
     for (const [k, g] of Object.entries(j.gezet || {})) if (k in verstuurd && !(j.vervangen && j.vervangen[k]) && g && g.h) {
@@ -1362,6 +1438,7 @@ main { max-width: 980px; margin: 0 auto; display: grid; grid-template-columns: m
     .kp-melding { position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); z-index: 9999; background: #FBF6E9; color: #231A26; font: 700 .92rem 'Bricolage Grotesque', system-ui, sans-serif; padding: .6rem .9rem; border-radius: 10px; box-shadow: 0 0 0 3px #231A26, 0 6px 0 3px rgba(0,0,0,.3); display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; justify-content: center; max-width: 92vw; }
     .kp-qr { display: block; width: min(15rem, 70vw); height: auto; margin: .5rem auto .3rem; border-radius: 10px; box-shadow: 0 0 0 3px #231A26; background: #fff; } .kp-bewijs { font-size: 1.7rem; letter-spacing: .14em; font-variant-numeric: tabular-nums; padding: .35rem .6rem; }
     .kp-goed { background: #DCEBCB; border-radius: 8px; padding: .5rem .7rem; font-weight: 700; } .kp-pk { margin: .8rem 0 .2rem; padding-top: .7rem; border-top: 2px dashed #C9A24E; } .kp-midden { text-align: center; }
+    .kp-naam { background: #FBF6E9; border-radius: 8px; padding: .5rem .7rem; margin: .5rem 0 .7rem; } .kp-naam p { margin: 0; }
     .kp-knopje { position: fixed; right: .9rem; bottom: .9rem; z-index: 50; font: 800 .88rem 'Bricolage Grotesque', system-ui, sans-serif; border: 0; border-radius: 999px; padding: .55rem .9rem; cursor: pointer; background: #FBF6E9; color: #231A26; box-shadow: 0 0 0 3px #231A26, 0 4px 0 3px rgba(0,0,0,.3); }`; document.head.appendChild(st); }
   function toonKoppelMelding(tekst, knop, doe) { stijl(); const m = document.createElement('div'); m.className = 'kp-melding'; m.setAttribute('role', 'status'); m.innerHTML = `<span>${tekst}</span>${knop ? `<button class="kp-knop kp-hoofd" type="button">${knop}</button>` : ''}`; if (knop) m.querySelector('button').onclick = () => { m.remove(); doe(); }; document.body.appendChild(m); setTimeout(() => m.remove(), knop ? 20000 : 4000); }
   function maakDlg() { stijl(); if (!dlg) { dlg = document.createElement('dialog'); dlg.className = 'kp-dlg'; document.body.appendChild(dlg); dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); }); } }
@@ -1372,10 +1449,12 @@ main { max-width: 980px; margin: 0 auto; display: grid; grid-template-columns: m
     if (!('qr' in kpStatus())) klaar.then(inst => serverV3(inst)).then(() => { if (dlg.open && dlg.dataset.scherm === 'account' && 'qr' in kpStatus()) openKoppel(melding); }).catch(() => {});
     const geleden = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'net' : m < 60 ? m + ' minuten geleden' : Math.round(m / 60) + ' uur geleden'; };
     dlg.dataset.scherm = 'account';
-    dlg.innerHTML = K && K.code ? `<div class="kp-in"><h2>Je account</h2>${melding ? `<p class="kp-goed" role="status">${tmEsc(melding)}</p>` : ''}<p>Je voortgang staat veilig op de server. Met deze code haal je hem op een ander apparaat op, of terug als je browser leeg is gemaakt. Bewaar hem goed:</p><div class="kp-code">${K.code}</div><p class="kp-klein">Vul deze code in op een ander apparaat om ook daar verder te spelen. ${K.laatst ? 'Laatst gelijkgezet: ' + geleden(K.laatst) + '.' : ''}</p>${qrKan() ? '<div class="kp-rij"><button class="kp-knop kp-hoofd" id="kp-qr" type="button">📱 Koppel een ander apparaat</button></div>' : ''}${pkKan() ? '<div class="kp-pk" id="kp-pk"></div>' : ''}${qrKan() ? `<details class="kp-pk" id="kp-ander"><summary class="kp-klein" style="cursor:pointer"><b>Al een account op een ander apparaat?</b></summary><p class="kp-klein">Vul hier de koppelcode in, of de 8 tekens onder de QR-code op je andere apparaat. Dan gebruikt dit apparaat voortaan dat account; wat hier al staat, gaat mee.</p><div class="kp-rij"><input id="kp-invoer" placeholder="bijvoorbeeld rode-vlaai-raket-123" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Koppelcode of de 8 tekens onder de QR-code"><button class="kp-knop" id="kp-koppel" type="button">Koppelen</button></div>${pkKan() ? '<div class="kp-rij"><button class="kp-knop" id="kp-pk-terug" type="button">🔑 Haal je account terug met een passkey</button></div>' : ''}</details>` : ''}<p class="kp-fout" id="kp-fout"></p><div class="kp-rij"><button class="kp-knop${qrKan() ? '' : ' kp-hoofd'}" id="kp-nu" type="button">Nu gelijkzetten</button>${tmKan() ? '<button class="kp-knop" id="kp-tijd" type="button">⏪ Tijdmachine</button>' : ''}<button class="kp-knop" id="kp-los" type="button">Ontkoppelen</button><button class="kp-knop" id="kp-dicht" type="button">Sluiten</button></div><p class="kp-klein" style="margin-top:1rem">Wil je niet dat je voortgang op de server staat? <button class="kp-link" id="kp-weg" type="button">Verwijder mijn gegevens van de server</button>. Lees ook de <a href="privacy.html">privacyverklaring</a>.</p></div>`
-      : `<div class="kp-in"><h2>Koppel je apparaten</h2>${K && K.uit ? '<p><b>Je voortgang staat nu alleen op dit apparaat.</b> Er gaat niets naar de server, tot je zelf een koppelcode maakt.</p>' : ''}<p>Speel je op een computer én op een telefoon of tablet? Koppel ze, dan gaat je voortgang in alle spellen mee: je vlaaien, je Rommelbeesten, het hotel, je records en meer.</p><div class="kp-rij"><button class="kp-knop kp-hoofd" id="kp-maak" type="button">Maak een koppelcode</button></div><p style="margin-top:1rem"><b>${qrKan() ? 'Al een account op een ander apparaat?' : 'Heb je al een code?'}</b> Vul hier je koppelcode in${qrKan() ? ', of de code van 8 tekens onder de QR-code op je andere apparaat' : ''}:</p><div class="kp-rij"><input id="kp-invoer" placeholder="bijvoorbeeld rode-vlaai-raket-123" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Koppelcode"><button class="kp-knop" id="kp-koppel" type="button">Koppelen</button></div>${qrKan() ? '<p class="kp-klein">Heeft je andere apparaat al een account? Kies daar <b>📱 Koppel een ander apparaat</b>, en scan de QR-code met de camera van dit apparaat.</p>' : ''}${pkKan() ? '<p style="margin-top:1rem"><b>Je account bewaard met een passkey?</b> Haal het terug met Face ID, Touch ID of je pincode:</p><div class="kp-rij"><button class="kp-knop" id="kp-pk-terug" type="button">🔑 Haal je account terug</button></div>' : ''}<p class="kp-fout" id="kp-fout"></p><p class="kp-klein">Je voortgang wordt zonder naam bewaard, alleen bij een versleutelde vorm van je code. Iedereen met je code kan je voortgang overnemen, dus deel hem alleen met je eigen apparaten.</p><div class="kp-rij"><button class="kp-knop" id="kp-dicht" type="button">Sluiten</button></div></div>`;
+    const mn = API.mijnNaam(), naamBlok = `<div class="kp-naam">${mn ? `<p>👤 Je naam: <b>${tmEsc(mn.naam)}</b> <span class="kp-klein">· ${mn.bord ? 'op het scorebord' : 'alleen bewaard, niet op het scorebord'}</span> <button class="kp-link" id="kp-naam" type="button">Verander</button></p>` : `<p><b>👋 Je hebt nog geen naam.</b> <span class="kp-klein">Kies er een, dan weet Ruben wie je bent als je hulp vraagt. Op het scorebord hoeft niet.</span></p><div class="kp-rij" style="margin-top:.3rem"><button class="kp-knop kp-hoofd" id="kp-naam" type="button">Kies een naam</button></div>`}</div>`;
+    dlg.innerHTML = K && K.code ? `<div class="kp-in"><h2>Je account</h2>${melding ? `<p class="kp-goed" role="status">${tmEsc(melding)}</p>` : ''}${naamBlok}<p>Je voortgang staat veilig op de server. Met deze code haal je hem op een ander apparaat op, of terug als je browser leeg is gemaakt. Bewaar hem goed:</p><div class="kp-code">${K.code}</div><p class="kp-klein">Vul deze code in op een ander apparaat om ook daar verder te spelen. ${K.laatst ? 'Laatst gelijkgezet: ' + geleden(K.laatst) + '.' : ''}</p>${qrKan() ? '<div class="kp-rij"><button class="kp-knop kp-hoofd" id="kp-qr" type="button">📱 Koppel een ander apparaat</button></div>' : ''}${pkKan() ? '<div class="kp-pk" id="kp-pk"></div>' : ''}${qrKan() ? `<details class="kp-pk" id="kp-ander"><summary class="kp-klein" style="cursor:pointer"><b>Al een account op een ander apparaat?</b></summary><p class="kp-klein">Vul hier de koppelcode in, of de 8 tekens onder de QR-code op je andere apparaat. Dan gebruikt dit apparaat voortaan dat account; wat hier al staat, gaat mee.</p><div class="kp-rij"><input id="kp-invoer" placeholder="bijvoorbeeld rode-vlaai-raket-123" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Koppelcode of de 8 tekens onder de QR-code"><button class="kp-knop" id="kp-koppel" type="button">Koppelen</button></div>${pkKan() ? '<div class="kp-rij"><button class="kp-knop" id="kp-pk-terug" type="button">🔑 Haal je account terug met een passkey</button></div>' : ''}</details>` : ''}<p class="kp-fout" id="kp-fout"></p><div class="kp-rij"><button class="kp-knop${qrKan() ? '' : ' kp-hoofd'}" id="kp-nu" type="button">Nu gelijkzetten</button>${tmKan() ? '<button class="kp-knop" id="kp-tijd" type="button">⏪ Tijdmachine</button>' : ''}<button class="kp-knop" id="kp-los" type="button">Ontkoppelen</button><button class="kp-knop" id="kp-dicht" type="button">Sluiten</button></div><p class="kp-klein" style="margin-top:1rem">Wil je niet dat je voortgang op de server staat? <button class="kp-link" id="kp-weg" type="button">Verwijder mijn gegevens van de server</button>. Lees ook de <a href="privacy.html">privacyverklaring</a>.</p></div>`
+      : `<div class="kp-in"><h2>Koppel je apparaten</h2>${melding ? `<p class="kp-goed" role="status">${tmEsc(melding)}</p>` : ''}${naamBlok}${K && K.uit ? '<p><b>Je voortgang staat nu alleen op dit apparaat.</b> Er gaat niets naar de server, tot je zelf een koppelcode maakt.</p>' : ''}<p>Speel je op een computer én op een telefoon of tablet? Koppel ze, dan gaat je voortgang in alle spellen mee: je vlaaien, je Rommelbeesten, het hotel, je records en meer.</p><div class="kp-rij"><button class="kp-knop kp-hoofd" id="kp-maak" type="button">Maak een koppelcode</button></div><p style="margin-top:1rem"><b>${qrKan() ? 'Al een account op een ander apparaat?' : 'Heb je al een code?'}</b> Vul hier je koppelcode in${qrKan() ? ', of de code van 8 tekens onder de QR-code op je andere apparaat' : ''}:</p><div class="kp-rij"><input id="kp-invoer" placeholder="bijvoorbeeld rode-vlaai-raket-123" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Koppelcode"><button class="kp-knop" id="kp-koppel" type="button">Koppelen</button></div>${qrKan() ? '<p class="kp-klein">Heeft je andere apparaat al een account? Kies daar <b>📱 Koppel een ander apparaat</b>, en scan de QR-code met de camera van dit apparaat.</p>' : ''}${pkKan() ? '<p style="margin-top:1rem"><b>Je account bewaard met een passkey?</b> Haal het terug met Face ID, Touch ID of je pincode:</p><div class="kp-rij"><button class="kp-knop" id="kp-pk-terug" type="button">🔑 Haal je account terug</button></div>' : ''}<p class="kp-fout" id="kp-fout"></p><p class="kp-klein">Je voortgang wordt zonder naam bewaard, alleen bij een versleutelde vorm van je code. Iedereen met je code kan je voortgang overnemen, dus deel hem alleen met je eigen apparaten.</p><div class="kp-rij"><button class="kp-knop" id="kp-dicht" type="button">Sluiten</button></div></div>`;
     const q = id => dlg.querySelector('#' + id); dlg.onclick = null;
     q('kp-dicht').onclick = () => dlg.close();
+    if (q('kp-naam')) q('kp-naam').onclick = () => naamScherm();
     if (q('kp-tijd')) q('kp-tijd').onclick = () => tijdmachine('');
     if (q('kp-maak')) q('kp-maak').onclick = async () => { q('kp-maak').disabled = true; q('kp-fout').textContent = 'Even bezig...'; await maakKoppeling(); openKoppel(); };
     // een koppelcode, of de 8 tekens onder een QR-code
@@ -1389,6 +1468,16 @@ main { max-width: 980px; margin: 0 auto; display: grid; grid-template-columns: m
     if (q('kp-los')) q('kp-los').onclick = () => { if (!confirm('Ontkoppelen? Je voortgang blijft op dit apparaat staan, maar gaat niet meer mee naar je andere apparaten.')) return; schrijfK(null); IDB.leeg(); openKoppel(); };
     if (!dlg.open) dlg.showModal();
   }
+  // je naam kiezen of veranderen, in het venster (ook Scorebord.naamKiezen())
+  function naamScherm() {
+    maakDlg(); qrSessie = null; dlg.onclick = null; dlg.dataset.scherm = 'naam';
+    dlg.innerHTML = '<div class="kp-in"><h2>Je naam</h2><p class="kp-klein">Met een naam weet Ruben wie je bent als je hulp vraagt. Op het scorebord zetten mag, maar hoeft niet.</p><div id="kp-nm"></div><div class="kp-rij"><button class="kp-knop" id="kp-terug" type="button">Terug</button></div></div>';
+    const f = API.naamForm(dlg.querySelector('#kp-nm'), { klaar: u => openKoppel(!u ? 'Je naam is weggehaald.' : u.bord ? 'Je naam staat op het scorebord: ' + u.naam + '.' : 'Je naam is bewaard: ' + u.naam + '. Hij staat niet op het scorebord.') });
+    dlg.querySelector('#kp-terug').onclick = () => openKoppel();
+    if (!dlg.open) dlg.showModal();
+    if (f) f.querySelector('input').focus();
+  }
+  API.naamKiezen = naamScherm;
   // ---------- de tijdmachine: eerdere versies van je spellen (30 dagen) bekijken en terugzetten, op al je apparaten tegelijk
   const TM_SOORT = { botsing: 'van je andere apparaat', samen: 'van vóór het samenvoegen', opnieuw: 'van vóór opnieuw beginnen', weg: 'van vóór weghalen', hulp: 'van vóór hulp van Ruben', terug: 'van vóór terugzetten', dag: 'reservekopie' };
   const tmKan = () => { try { const c = JSON.parse(localStorage.getItem(KV) || 'null'); return !!(c && c.tm); } catch (e) { return false; } };

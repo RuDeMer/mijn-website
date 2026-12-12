@@ -3947,6 +3947,11 @@ html[data-thema="donker"] .tg-filters button:not([aria-pressed="true"]):hover, h
 .tg-mini:focus-visible { outline: 3px solid var(--tg-focus); outline-offset: 3px; }
 .tg-zbalk .tg-zoek { flex: 1 1 260px; min-width: 0; max-width: 420px; margin: 0 0 0 auto; min-height: 40px; background: var(--tg-glas-licht); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 0 0 1px var(--tg-glas-rand); }
 .tg-zbalk .tg-zoek:focus-within { box-shadow: inset 0 0 0 1px var(--tg-glas-rand), 0 0 0 3px var(--tg-focus); }
+/* naast het zoekveld een knop naar het scorebord (sinds 12 december 2026); op een telefoon alleen de beker */
+.tg-zbord { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 15px 0 11px; border-radius: 999px; background: var(--tg-glas-licht); box-shadow: inset 0 0 0 1px var(--tg-glas-rand); color: var(--tg-tekst); font-weight: 800; font-size: 14px; text-decoration: none; white-space: nowrap; }
+.tg-zbord svg { width: 22px; height: 22px; flex: none; }
+.tg-zbord:hover { background: var(--tg-actief); color: var(--tg-actief-tekst); }
+.tg-zbord:focus-visible { outline: 3px solid var(--tg-focus); outline-offset: 2px; }
 /* de knop Achtergrond en het paneel met alle kleurverlopen */
 .tg-kiezer { position: relative; flex: none; border-radius: 999px; padding: 3px; }
 .tg-instel { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-left: auto; }
@@ -4034,6 +4039,7 @@ html[data-thema="donker"] .tg-tegel[data-cat="snel"] { --vlak: linear-gradient(1
   .tg-naam, .tg-voortgang { padding: 0 2px; }
   .tg-zbalk { padding: 6px 8px 6px 10px; gap: 8px; border-radius: 18px; flex-wrap: nowrap; } .tg-mini { font-size: 12px; gap: 3px; } .tg-mini span { padding: 2px 5px; }
   .tg-zbalk .tg-zoek { flex: 1 1 120px; min-height: 38px; padding: 0 10px 0 12px; }
+  .tg-zbord { min-height: 38px; width: 38px; padding: 0; justify-content: center; } .tg-zbord span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .tg-kiezer-knop { gap: 7px; padding-right: 12px; font-size: 13px; } .tg-kiezer-knop .tg-staal { width: 26px; height: 26px; }
   .tg-instel { order: -1; width: 100%; justify-content: space-between; } .tg-instel .tg-weergave { order: 1; }
   .tg-paneel { left: 50%; right: auto; transform: translateX(-50%); }
@@ -4041,6 +4047,8 @@ html[data-thema="donker"] .tg-tegel[data-cat="snel"] { --vlak: linear-gradient(1
   .tg-pkeus { font-size: 12px; gap: 6px; } .tg-vb-naam { padding: 2px 4px; } .tg-vb { border-radius: 12px; } .tg-vb .tg-vb-vink { width: 19px; height: 19px; } .tg-vb-vink svg { width: 10px; height: 10px; }
   .v6-body footer { width: calc(100% - 1.5rem); padding: .9rem 1rem; }
 }
+/* op een smalle telefoon staan de twee tapes van het logootje onder elkaar (zoals het echte logo), dan heeft het zoekveld ruimte */
+@media (max-width: 520px) { .tg-mini { flex-direction: column; align-items: flex-start; gap: 2px; font-size: 11px; line-height: 1.15; } .tg-mini span { padding: 1px 5px; } }
 `;
 
   // ================= de puzzels van vandaag: elke dag nieuw, met je reeks
@@ -4519,18 +4527,19 @@ html[data-thema="donker"] .tg-tegel[data-cat="snel"] { --vlak: linear-gradient(1
   // ⌘K, Ctrl+K of / (niet terwijl je in een invulveld typt) zet je meteen in het zoekveld. Enter opent het eerste spel, Esc wist.
   const ZOEK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg>';
   const TOETS = /Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘K' : 'Ctrl K';
+  const BEKER_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10v5.2a5 5 0 0 1-10 0z" fill="#E9B949" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M7 5.5H4.2v1.2A3.3 3.3 0 0 0 7.4 10M17 5.5h2.8v1.2a3.3 3.3 0 0 1-3.2 3.3M12 13.7v3.6M8.2 20.5h7.6M9.6 17.3h4.8v3.2H9.6z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.6 5.8v2.6" stroke="#FFF6DA" stroke-width="1.5" stroke-linecap="round"/></svg>';
   const zoekHTML = extra => '<label class="tg-zoek">' + ZOEK_SVG + '<input type="search" placeholder="Zoek een spel" aria-label="Zoek een spel" autocomplete="off" spellcheck="false" enterkeyhint="go"' + (extra || '') + '><kbd aria-hidden="true">' + TOETS + '</kbd></label>';
   function maakZoeken(blok, pasToe) {
     const veld = blok.querySelector('.tg-zoek input');
     const zb = document.createElement('div'); zb.className = 'tg-zbalk'; zb.setAttribute('aria-hidden', 'true');
-    zb.innerHTML = '<a class="tg-mini" href="#" tabindex="-1" aria-label="Naar boven"><span>Ruben\'s</span><span>Rommelhoekje</span></a>' + zoekHTML(' tabindex="-1"');
+    zb.innerHTML = '<a class="tg-mini" href="#" tabindex="-1" aria-label="Naar boven"><span>Ruben\'s</span><span>Rommelhoekje</span></a>' + zoekHTML(' tabindex="-1"') + '<a class="tg-zbord" href="scorebord.html" tabindex="-1" aria-label="Scorebord" title="Scorebord">' + BEKER_SVG + '<span>Scorebord</span></a>';
     document.body.appendChild(zb);
-    const veld2 = zb.querySelector('input'), mini = zb.querySelector('.tg-mini'), velden = [veld, veld2];
+    const veld2 = zb.querySelector('input'), mini = zb.querySelector('.tg-mini'), bord = zb.querySelector('.tg-zbord'), velden = [veld, veld2];
     let zicht = false, gedwongen = false;
     const toon = aan => {
       if (aan === zicht) return; zicht = aan; zb.classList.toggle('zicht', aan);
       if (aan) zb.removeAttribute('aria-hidden'); else zb.setAttribute('aria-hidden', 'true');
-      mini.tabIndex = veld2.tabIndex = aan ? 0 : -1;
+      mini.tabIndex = veld2.tabIndex = bord.tabIndex = aan ? 0 : -1;
     };
     const kijk = () => toon(gedwongen || document.activeElement === veld2 || window.scrollY > 300);
     window.addEventListener('scroll', kijk, { passive: true }); kijk();

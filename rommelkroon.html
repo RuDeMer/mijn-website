@@ -548,7 +548,7 @@ body > .kop :focus-visible, .ar-kop :focus-visible, .rl-kop :focus-visible, .rr-
     bel: () => { const s = lees('rommelbel-v1'); return s && s.eindeloos ? [s.eindeloos, Object.values(s.sterren || {}).reduce((a, b) => a + b, 0)] : null; },
     rob: () => { const s = lees('rommelrob-v1'); return s && s.best ? [s.best, s.totaal || 0] : null; },
     arend: () => { const s = lees('rommelarend-v1'); if (!s) return null; const p = (s.ontdekt || []).length * 100 + (s.veren || []).length * 25 + Object.values(s.races || {}).reduce((a, r) => a + ({ goud: 300, zilver: 200, brons: 100 }[r.medaille] || 0), 0); return p ? [p, (s.ontdekt || []).length] : null; },
-    kroon: () => { const s = lees('rommelkroon-v1'); if (!s || !s.opgelost) return null; const o = Object.values(s.opgelost); return o.length ? [Math.min(1000, o.length), o.reduce((a, x) => a + x.tijd, 0)] : null; },
+    kroon: () => { const s = lees('rommelkroon-v1'); if (!s || !s.opgelost) return null; const o = Object.values(s.opgelost); return o.length ? [Math.min(2000, o.length), o.reduce((a, x) => a + x.tijd, 0)] : null; },
     kroonklok: () => { const s = lees('rommelkroon-v1'), k = s && s.klok; return k && k.b > 0 ? [Math.min(200, k.b), k.n || 0] : null; },
     ritme: () => { const s = lees('rommelritme-v1'); if (!s || !s.best) return null; const som = Object.values(s.best).reduce((a, b) => a + b, 0); return som > 0 ? [som, Object.values(s.pogingen || {}).reduce((a, b) => a + b, 0)] : null; },
     vlieger: () => { const s = lees('vouwvlieger-v1'); return s && s.best > 0 ? [s.best, s.sterren || 0] : null; },
@@ -4280,12 +4280,13 @@ const KM2 = (() => {
   $('m-deel').addEventListener('click', () => { const c = mkCode(); if (!c) return; bewaarEigen(c); lkDeel(c); });
   $('m-terug').addEventListener('click', () => { $('maker').hidden = true; tab = 'samen'; try { sessionStorage.setItem('kroon-tab', tab); } catch (e) {} naarOverzicht(); });
 
-  // ---------------- scorebord (score = aantal opgeloste puzzels, net als altijd; nooit meer dan 500)
-  let serverNieuw = false;
-  if (window.Scorebord && Scorebord.klaar) Scorebord.klaar.then(inst => { const u = String((inst && inst.scoreUrl) || '').replace(/\/+$/, ''); if (!u) return; return fetch(u + '/status', { cache: 'no-store' }).then(r => r.json()).then(j => { if (j && j.versie && String(j.versie) >= '2026-11-03') { serverNieuw = true; stuurScore(); } if (j && j.kroon) saKlaar(u); }); }).catch(() => {});
+  // ---------------- scorebord (score = aantal opgeloste puzzels, net als altijd; hooguit wat de scoreserver aankan: tot 2026-11-03 500,
+  // tot 2026-12-13 1000, daarna 2000)
+  let serverNieuw = false, serverGrens = 500;
+  if (window.Scorebord && Scorebord.klaar) Scorebord.klaar.then(inst => { const u = String((inst && inst.scoreUrl) || '').replace(/\/+$/, ''); if (!u) return; return fetch(u + '/status', { cache: 'no-store' }).then(r => r.json()).then(j => { if (j && j.versie && String(j.versie) >= '2026-11-03') { serverNieuw = true; serverGrens = String(j.versie) >= '2026-12-13' ? 2000 : 1000; stuurScore(); } if (j && j.kroon) saKlaar(u); }); }).catch(() => {});
   function stuurScore() {
     if (!window.Scorebord) return;
-    Scorebord.stuur('kroon', Math.min(serverNieuw ? 1000 : 500, aantalKlaar()), Object.values(opslag.opgelost).reduce((a, o) => a + ((o && +o.tijd) || 0), 0));
+    Scorebord.stuur('kroon', Math.min(serverGrens, aantalKlaar()), Object.values(opslag.opgelost).reduce((a, o) => a + ((o && +o.tijd) || 0), 0));
     if (serverNieuw && opslag.klok.b) Scorebord.stuur('kroonklok', Math.min(200, opslag.klok.b), opslag.klok.n || 0);
   }
   tekenOverzicht();

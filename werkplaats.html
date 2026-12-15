@@ -1481,18 +1481,31 @@ body[data-pagina="rommelrecht"] #menu-voortgang { color: #6E5236 !important; }
   const aantal = o => (o && typeof o === 'object' ? Object.keys(o).length : 0);
   const som = o => Object.values(o || {}).reduce((a, b) => a + n0(b), 0);
   const tot = (s, n) => (s && s.voortgangTotaal > 0 ? s.voortgangTotaal : n);
-  // ---------------- de feestdagen: gemiste schoendagen (voor de samenvatting en het herstel "Gemiste schoendag inhalen")
-  // De schoendagen komen uit feestdagen.json op de site (zoals bij de spelers), anders uit de vaste kalender van feest.js (KALENDER).
+  // ---------------- de feestdagen: gemiste schoendagen en kerstdeurtjes (voor de samenvatting en de herstellen "Gemiste schoendag
+  // inhalen" en "Gemist kerstdeurtje inhalen")
+  // De dagen komen uit feestdagen.json op de site (zoals bij de spelers), anders uit de vaste kalender van feest.js (KALENDER).
   // In de verzameling (rommelhoekje-feest-v1) is d.sint26 één cijfer per dag, dag 0 is 1 november: 0 niets, 1 schoen gezet,
   // 2 cadeautje uit de schoen, 3 uitgepakt. Inhalen zet een gemiste dag op 1: dan zit het cadeautje van die dag in de schoen.
-  const FH_STANDAARD = { jaren: [{ jaar: '2026', schoenVan: '2026-11-14', schoenTot: '2026-12-04', uitpakkenTot: '2027-01-06' }] };
-  let fhKal = FH_STANDAARD, fhBezig = null;
+  // Bij de kerst (d.kerst26, ook dag 0 is 1 november) is 1 een open deurtje, en wat erachter zit staat in st (zoals K.openDeur doet).
+  // Wat er achter de deurtjes zit, leest de werkplaats uit DEURTJES in feest.js op de site; anders FH_DEURTJES (een kopie).
+  const FH_STANDAARD = { jaren: [{ jaar: '2026', schoenVan: '2026-11-14', schoenTot: '2026-12-04', uitpakkenTot: '2027-01-06', kalenderVan: '2026-12-06', kalenderTot: '2026-12-24', versieringTot: '2027-01-06' }] };
+  const FH_DEURTJES = { '2026': ['hp-kerstbal', 'vb-kerstschort', 'ck-tezamen', 'rk-kerstbal', 'rb-kerstbalbeest', 'rc-kerstfiches', 'rs-kerstster',
+    'rd-kerstdiner', 'rp-sneeuwrug', 'hs-kerstboom', 'vb-kerstmarkt', 'ck-engelen', 'rk-sneeuwvlok', 'rb-sneeuwvlokkat', 'rc-kerstmutsen',
+    'rs-sneeuwpop', 'rd-kerstboompje', 'vb-sneeuwkorst', 'ck-roos'] };
+  let fhKal = FH_STANDAARD, fhDeur = FH_DEURTJES, fhBezig = null;
+  const fhIsDag = v => /^\d{4}-\d{2}-\d{2}/.test(String(v || ''));
   function fhLaad() {
-    if (!fhBezig) fhBezig = fetch('feestdagen.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(D => {
-      const dag = v => /^\d{4}-\d{2}-\d{2}/.test(String(v || ''));
-      const l = D && Array.isArray(D.jaren) ? D.jaren.filter(J => J && /^\d{4}$/.test(String(J.jaar)) && dag(J.schoenVan) && dag(J.schoenTot)) : [];
-      if (l.length) fhKal = { jaren: l }; else fhBezig = null;
-    }).catch(() => { fhBezig = null; }).then(() => fhKal);
+    if (!fhBezig) fhBezig = Promise.all([
+      fetch('feestdagen.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(D => {
+        const l = D && Array.isArray(D.jaren) ? D.jaren.filter(J => J && /^\d{4}$/.test(String(J.jaar)) && fhIsDag(J.schoenVan) && fhIsDag(J.schoenTot)) : [];
+        if (l.length) fhKal = { jaren: l }; else fhBezig = null;
+      }).catch(() => { fhBezig = null; }),
+      fetch('feest.js', { cache: 'no-cache' }).then(r => (r.ok ? r.text() : '')).then(t => {
+        const m = /var DEURTJES = (\{[\s\S]*?\});/.exec(t || ''); if (!m) return;
+        const D = JSON.parse(m[1].replace(/'/g, '"').replace(/([{,]\s*)(\d{4})\s*:/g, '$1"$2":'));
+        if (D && typeof D === 'object' && Object.values(D).every(l => Array.isArray(l) && l.every(x => typeof x === 'string'))) fhDeur = D;
+      }).catch(() => {})
+    ]).then(() => fhKal);
     return fhBezig;
   }
   const FH_NL = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Amsterdam', year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -1506,6 +1519,22 @@ body[data-pagina="rommelrecht"] #menu-voortgang { color: #6E5236 !important; }
       const nul = fhDagNr(J.jaar + '-11-01'), van = fhDagNr(J.schoenVan) - nul, totI = Math.min(fhDagNr(J.schoenTot) - nul, vandaag - nul - 1);
       const sz = 'sint' + String(J.jaar).slice(2), x = typeof d[sz] === 'string' ? d[sz] : '';
       for (let i = van; i <= totI; i++) if (!(+x[i] >= 1)) uit.push({ waarde: sz + ':' + i, sz, i, label: fhDatum(nul + i, true), kort: fhDatum(nul + i) });
+    }
+    return uit;
+  }
+  // de deurtjes van de kerstkalender vóór vandaag (Nederlandse tijd) die nog dicht zijn, zolang de kerstversiering er is (tot en met
+  // versieringTot: zolang kun je het bijzondere kerstcadeau ophalen). Het deurtje van vandaag opent de speler zelf.
+  function fhGemistKerst(s) {
+    const vandaag = fhDagNr(FH_NL.format(new Date())), d = (s && s.d && typeof s.d === 'object') ? s.d : {}, uit = [];
+    for (const J of fhKal.jaren) {
+      if (!fhIsDag(J.kalenderVan) || !fhIsDag(J.kalenderTot)) continue;
+      if (fhIsDag(J.versieringTot) && vandaag > fhDagNr(J.versieringTot)) continue;
+      const nul = fhDagNr(J.jaar + '-11-01'), van = fhDagNr(J.kalenderVan) - nul, totI = Math.min(fhDagNr(J.kalenderTot) - nul, vandaag - nul - 1);
+      const sz = 'kerst' + String(J.jaar).slice(2), x = typeof d[sz] === 'string' ? d[sz] : '', l = fhDeur[J.jaar] || [], nr0 = +String(J.kalenderVan).slice(8, 10);
+      for (let i = van; i <= totI; i++) if (!(+x[i] >= 1)) {
+        const nr = nr0 + (i - van), id = l[i - van] || null;
+        uit.push({ waarde: sz + ':' + i, sz, i, id, nr, label: 'Deurtje ' + nr + ', ' + fhDatum(nul + i, true) + (id ? ' (' + id + ')' : ''), kort: fhDatum(nul + i), deur: 'deurtje ' + nr });
+      }
     }
     return uit;
   }
@@ -1609,13 +1638,19 @@ body[data-pagina="rommelrecht"] #menu-voortgang { color: #6E5236 !important; }
     'rommelhoekje-feest-v1': { naam: 'Feestdagen (Sinterklaas, kerst, oud en nieuw)', overig: true, icoon: 'pakje', laad: fhLaad, kort: s => {
       const d = s.d || {}, tel = (x, w) => String(x || '').split('').filter(c => +c >= w).length, st = Array.isArray(s.st) ? s.st : [];
       const gemist = fhGemist(s), sint = [...new Set(Object.keys(d).filter(k => /^sint/.test(k)).concat(gemist.map(g => g.sz)))];
+      const gemistK = fhGemistKerst(s), kerst = [...new Set(Object.keys(d).filter(k => /^kerst/.test(k)).concat(gemistK.map(g => g.sz)))];
+      const nogMeer = g => (g.length > 5 ? g.slice(0, 5).join(', ') + ' en nog ' + (g.length - 5) : fhLijst(g));
       return [st.length + (st.length === 1 ? ' ding' : ' dingen') + ' gekregen' + (st.length ? ': ' + st.slice(0, 6).join(', ') + (st.length > 6 ? ', …' : '') : ''),
         ...sint.map(k => { const g = gemist.filter(x => x.sz === k).map(x => x.kort); return 'Sinterklaas 20' + k.slice(4) + ': schoen ' + tel(d[k], 1) + ' keer gezet, ' + tel(d[k], 3) + ' uitgepakt' + (g.length ? ' · gemist: ' + (g.length > 5 ? g.slice(0, 5).join(', ') + ' en nog ' + (g.length - 5) : fhLijst(g)) : ''); }),
-        ...Object.keys(d).filter(k => /^kerst/.test(k)).map(k => 'Kerst 20' + k.slice(5) + ': ' + tel(d[k], 1) + ' deurtjes open')]; },
+        ...kerst.map(k => { const g = gemistK.filter(x => x.sz === k).map(x => x.kort); return 'Kerst 20' + k.slice(5) + ': ' + tel(d[k], 1) + (tel(d[k], 1) === 1 ? ' deurtje' : ' deurtjes') + ' open' + (g.length ? ' · gemist: ' + nogMeer(g) : ''); })]; },
       herstel: [{ naam: 'Gemiste schoendag inhalen', uitleg: 'Zet de schoen alsnog op de dagen die je hieronder kiest (alleen dagen vóór vandaag). Het cadeautje van die dag zit dan in de schoen: met een tik op de homepage gaat het naar de stapel, en de dag telt weer mee voor de Gouden Mijter. De schoen van vandaag zet de speler zelf.',
         kies: s => fhGemist(s), leeg: 'Er is geen schoendag in te halen: de schoen stond op elke schoendag tot en met gisteren.',
         doe: (s, g) => { if (!s.d || typeof s.d !== 'object') s.d = {}; for (const x of g || []) { let t = typeof s.d[x.sz] === 'string' ? s.d[x.sz] : ''; while (t.length <= x.i) t += '0'; if (!(+t[x.i] >= 1)) t = t.slice(0, x.i) + '1' + t.slice(x.i + 1); s.d[x.sz] = t.replace(/0+$/, ''); } if (!s.v) s.v = 1; return s; },
-        bericht: g => (g.length ? `Ruben heeft je schoen alsnog gezet op ${fhLijst(g.map(x => x.kort))}. Het cadeautje zit in je schoen: haal het eruit op de homepage.` : 'Ruben heeft je schoen alsnog gezet.') }] },
+        bericht: g => (g.length ? `Ruben heeft je schoen alsnog gezet op ${fhLijst(g.map(x => x.kort))}. Het cadeautje zit in je schoen: haal het eruit op de homepage.` : 'Ruben heeft je schoen alsnog gezet.') },
+        { naam: 'Gemist kerstdeurtje inhalen', uitleg: 'Maakt de deurtjes van de kerstkalender alsnog open op de dagen die je hieronder kiest (alleen dagen vóór vandaag, zolang de kerstversiering er is). Wat erachter zit, komt in de verzameling, en het deurtje telt weer mee voor het bijzondere kerstcadeau. Het deurtje van vandaag opent de speler zelf.',
+        kies: s => fhGemistKerst(s), leeg: 'Er is geen kerstdeurtje in te halen: alle deurtjes tot en met gisteren zijn open.',
+        doe: (s, g) => { if (!s.d || typeof s.d !== 'object') s.d = {}; if (!Array.isArray(s.st)) s.st = []; for (const x of g || []) { let t = typeof s.d[x.sz] === 'string' ? s.d[x.sz] : ''; while (t.length <= x.i) t += '0'; if (!(+t[x.i] >= 1)) t = t.slice(0, x.i) + '1' + t.slice(x.i + 1); s.d[x.sz] = t.replace(/0+$/, ''); if (x.id && s.st.indexOf(x.id) < 0) s.st.push(x.id); } if (!s.v) s.v = 1; return s; },
+        bericht: g => (g.length ? `Ruben heeft ${g.length === 1 ? 'deurtje ' + g[0].nr : 'de deurtjes ' + fhLijst(g.map(x => String(x.nr)))} van je kerstkalender alsnog opengemaakt. Wat erachter zat, staat in je verzameling: tik op het deurtje op de homepage om het te zien. Zo telt het weer mee voor het bijzondere kerstcadeau.` : 'Ruben heeft je kerstkalender bijgewerkt.') }] },
     'gereedschap-v2': { naam: 'Gereedschap op de homepage', overig: true },
   };
   function samenvatting(sleutel, data) {
@@ -2072,9 +2107,11 @@ body[data-pagina="rommelrecht"] #menu-voortgang { color: #6E5236 !important; }
         const zet = () => zetBericht('Een cadeautje van Ruben: ' + I.cadeau.map((c, i) => getal(+det.querySelector(`[data-cadeau="${i}"]`).value || 0) + ' ' + c.label.replace(/ erbij.*$/, '').toLowerCase()).join(' en ') + '. Veel plezier!');
         det.querySelectorAll('input').forEach(x => x.addEventListener('input', zet)); zet();
       } else if (s === 'herstel') {
-        det.innerHTML = '<div class="keuzes">' + I.herstel.map((h, i) => `<label class="keuze"><input type="radio" name="h-recept" value="${i}"${i ? '' : ' checked'}><span><b>${esc(h.naam)}</b><br><small class="zacht">${esc(h.uitleg)}</small></span></label>`).join('') + '</div><div id="h-kies"></div>';
         // een recept met kies(opslag) geeft een lijst { waarde, label }: de beheerder vinkt aan wat er moet gebeuren (doe(opslag, gekozen))
         let st = null; try { st = JSON.parse(huidig); } catch (e) {}
+        // eerst gekozen: het eerste recept waar iets te doen is (bij de feestdagen in de kersttijd dus het kerstdeurtje, niet de schoen)
+        let eerste = I.herstel.findIndex(h => { try { return !h.kies || (st && h.kies(st).length > 0); } catch (e) { return false; } }); if (eerste < 0) eerste = 0;
+        det.innerHTML = '<div class="keuzes">' + I.herstel.map((h, i) => `<label class="keuze"><input type="radio" name="h-recept" value="${i}"${i === eerste ? ' checked' : ''}><span><b>${esc(h.naam)}</b><br><small class="zacht">${esc(h.uitleg)}</small></span></label>`).join('') + '</div><div id="h-kies"></div>';
         const recept = () => {
           const h = I.herstel[+(det.querySelector('input[name="h-recept"]:checked') || {}).value || 0], plek = det.querySelector('#h-kies');
           if (!h.kies) { plek.innerHTML = ''; zetBericht(h.bericht ? h.bericht([]) : `Ruben heeft je spel ${I.naam} gerepareerd. Je kunt weer verder spelen!`); return; }

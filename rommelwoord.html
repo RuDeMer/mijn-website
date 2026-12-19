@@ -151,6 +151,19 @@ html[data-thema="donker"] .lengte.nu { background: var(--manila); color: var(--i
 .moeilijk input { width: 1.15rem; height: 1.15rem; accent-color: var(--rood); }
 .moeilijk small { font-weight: 400; color: var(--tg-zacht, var(--manila)); }
 .moeilijk:has(input:disabled) { cursor: default; }
+/* het woord van de dag of vrij spelen */
+.modus { display: flex; justify-content: center; gap: .45rem; flex-wrap: wrap; margin: .9rem 0 0; }
+.modus-knop { font: inherit; font-weight: 800; font-size: .95rem; line-height: 1.2; padding: .55rem .9rem; border-radius: 6px; cursor: pointer;
+  background: var(--papier); color: var(--inkt); border: 2px solid var(--manila-d); box-shadow: 0 3px 0 rgba(0,0,0,.28); touch-action: manipulation; }
+.modus-knop[aria-pressed="true"] { background: var(--rood); color: #fff; border-color: var(--rood); }
+.modus-knop:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,.28); }
+.modus + .dag { margin-top: .7rem; }
+.modus-uitleg { text-align: center; font-size: .86rem; margin: -.35rem 0 .7rem; color: var(--tg-zacht, var(--manila)); }
+.modus-uitleg[hidden] { display: none; }
+.knop.tweede { background: var(--papier); color: var(--inkt); box-shadow: inset 0 0 0 2px var(--manila-d), 0 3px 0 rgba(0,0,0,.2); }
+.zoekop { font-size: .9rem; margin: .5rem 0 0; }
+.zoekop a { color: var(--rood-d); font-weight: 700; }
+@media (prefers-reduced-motion: no-preference) { .modus-knop[aria-pressed="true"] { transform: rotate(-1.5deg); } }
 /* na het raden */
 .betekenis { background: var(--papier); border-radius: 6px; padding: .6rem .75rem; margin: .6rem 0; }
 .betekenis:empty, .vgl:empty { display: none; }
@@ -205,7 +218,12 @@ body[data-pagina="rommelrecht"] #menu-voortgang { color: #6E5236 !important; }
     <a class="terug" href="./">Terug naar het rommelhoekje</a>
     <h1><span class="kop-icoon" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false"><g transform="rotate(-8 18 34)"><rect x="5" y="20" width="24" height="24" rx="4" fill="#5F6470" stroke="#1F2333" stroke-width="2"/><path d="M12 27h10M17 27v11" stroke="#E6E3DA" stroke-width="3" stroke-linecap="round"/></g><g transform="rotate(6 46 30)"><rect x="35" y="16" width="24" height="24" rx="4" fill="#F2DDA0" stroke="#C8323C" stroke-width="2.4" stroke-dasharray="4 2.4"/><path d="M41 34l6-12 6 12M43.2 29.6h7.6" stroke="#9E2430" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="20" y="30" width="26" height="26" rx="4" fill="#2E8B62" stroke="#1F2333" stroke-width="2"/><circle cx="41" cy="35" r="2" fill="#fff"/><path d="M25 37l3 12 5-8 5 8 3-12" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="tape">Raadwoord</span></h1>
   </header>
+  <nav class="modus" id="modus" aria-label="Wat wil je spelen?">
+    <button class="modus-knop" data-modus="dag" aria-pressed="true">Woord van de dag</button>
+    <button class="modus-knop" data-modus="vrij" aria-pressed="false">Vrij spelen</button>
+  </nav>
   <p class="dag" id="dag"></p>
+  <p class="modus-uitleg" id="modus-uitleg" hidden>Raad zoveel woorden als je wilt. Dit telt niet mee voor je reeks of het scorebord.</p>
   <nav class="lengtes" id="lengtes" aria-label="Hoeveel letters?" hidden></nav>
   <label class="moeilijk"><input type="checkbox" id="moeilijk"> Moeilijke stand <small id="m-uitleg"></small></label>
   <div class="bord" id="bord" role="group" aria-label="Speelbord"></div>
@@ -229,6 +247,7 @@ body[data-pagina="rommelrecht"] #menu-voortgang { color: #6E5236 !important; }
       <li>IJ telt als twee letters: een i en een j.</li>
       <li>In de moeilijke stand moet je gebruiken wat je al weet: een groene letter blijft op zijn plek, en een letter die erin zit, moet in je volgende woord. Wisselen kan alleen vóór je eerste poging. In je uitslag staat dan een sterretje.</li>
       <li>Na het raden zie je wat het woord betekent. Onder Terugblik staan de woorden van de afgelopen week.</li>
+      <li>Nog niet genoeg? Kies bovenaan <b>Vrij spelen</b>. Dan raad je zoveel woorden als je wilt, van vier tot acht letters. Vrij spelen telt niet mee voor je reeks of het scorebord, en er komt nooit een woord voorbij dat later het woord van de dag wordt.</li>
       <li>Om middernacht staan er nieuwe woorden klaar. Iedereen raadt op dezelfde dag dezelfde woorden. Het woord van vijf letters is hetzelfde als altijd; je reeks en je cijfers daarvan blijven gewoon staan.</li>
     </ul>
   </details>
@@ -1920,6 +1939,8 @@ const WS = (() => {
   const motion = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const $ = id => document.getElementById(id);
   let LENGTE = 5;
+  // 'dag': het woord van de dag (zoals altijd). 'vrij': vrij spelen, zoveel woorden als je wilt (adres met #vrij)
+  let MODUS = location.hash === '#vrij' ? 'vrij' : 'dag';
 
   // ---------- dag en woord van de dag (vijf letters: precies zoals altijd)
   function vandaag() { return WS.vandaag(); }
@@ -1965,7 +1986,7 @@ const WS = (() => {
   let dag, woord, uitleg = '', staat, stats, X = leesX(), invoer = '', bezig = false, geldig = GELDIG, laadNr = 0;
   const moeilijk = () => !!X.inst.moeilijk;
   // koppelen 2.0: wat je op een ander apparaat speelde, staat meteen ook hier (niet terwijl er net een rij omdraait)
-  const vanElders = () => { if (bezig) return false; setTimeout(() => { if (bezig) return; const inv = invoer; X = leesX(); laadDag(); if (!staat.klaar) { invoer = inv; toonBord(); } }, 0); return true; };
+  const vanElders = () => { if (bezig) return false; setTimeout(() => { if (bezig) return; if (MODUS === 'vrij') return vrijVanElders(); const inv = invoer; X = leesX(); laadDag(); if (!staat.klaar) { invoer = inv; toonBord(); } }, 0); return true; };
   try { if (window.Scorebord && Scorebord.live) { Scorebord.live(SKEY, vanElders); Scorebord.live(STKEY, vanElders); Scorebord.live(XKEY, vanElders); } } catch (e) {}
 
   // de geschiedenis van vijf letters (voor de woordreeks): de eerste keer de lopende reeks als '0', en vandaag als hij al klaar is
@@ -1990,8 +2011,9 @@ const WS = (() => {
   }
 
   async function laadDag() {
+    if (MODUS === 'vrij') return laadVrij();
     const mijn = ++laadNr;
-    dag = vandaag(); X = leesX(); vulVijf(); invoer = ''; uitleg = '';
+    dag = vandaag(); X = leesX(); vulVijf(); invoer = ''; uitleg = ''; toonModus();
     if (dag < EERSTE && LENGTE !== 5) LENGTE = 5;
     const d = new Date();
     $('dag').innerHTML = `<b>Woord ${dag + 1}${LENGTE !== 5 ? ' · ' + LENGTE + ' letters' : ''}</b><br>${d.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' })}`;
@@ -2074,9 +2096,9 @@ const WS = (() => {
     const b = X.bezig[n]; return b && b.dag === dag && (b.pogingen || []).length ? 'bezig' : 'open';
   }
   function toonLengtes() {
-    const er = dag >= EERSTE;
+    const er = dag >= EERSTE || MODUS === 'vrij';
     $('lengtes').hidden = !er;
-    $('lengtes').innerHTML = LENGTES.map(n => { const s = standVan(n); return `<button class="lengte${n === LENGTE ? ' nu' : ''}" data-n="${n}" aria-pressed="${n === LENGTE}" aria-label="${n} letters${s === 'klaar' ? ', vandaag gedaan' : s === 'bezig' ? ', bezig' : ''}">${n}<small aria-hidden="true">${s === 'klaar' ? '✓' : s === 'bezig' ? '◐' : ''}</small></button>`; }).join('');
+    $('lengtes').innerHTML = LENGTES.map(n => { const s = MODUS === 'vrij' ? vrijStand(n) : standVan(n); return `<button class="lengte${n === LENGTE ? ' nu' : ''}" data-n="${n}" aria-pressed="${n === LENGTE}" aria-label="${n} letters${s === 'klaar' ? ', vandaag gedaan' : s === 'bezig' ? ', bezig' : ''}">${n}<small aria-hidden="true">${s === 'klaar' ? '✓' : s === 'bezig' ? '◐' : ''}</small></button>`; }).join('');
     const m = $('moeilijk'); m.checked = moeilijk(); m.disabled = staat.pogingen.length > 0 && !staat.klaar;
     $('m-uitleg').textContent = m.disabled ? 'Wisselen kan weer bij je volgende woord.' : 'Wat je al weet, moet je gebruiken.';
   }
@@ -2100,8 +2122,9 @@ const WS = (() => {
 
   // ---------- invoer
   function druk(t) {
-    if (bezig || !woord || staat.klaar) return;
-    if (vandaag() !== dag) return laadDag();
+    if (bezig || !woord) return;
+    if (staat.klaar) { if (MODUS === 'vrij' && t === 'enter') volgendVrij(); return; }
+    if (MODUS === 'dag' && vandaag() !== dag) return laadDag();
     if (t === 'enter') return raad();
     if (t === 'wis') { invoer = invoer.slice(0, -1); toonBord(); return; }
     if (/^[a-z]$/.test(t) && invoer.length < LENGTE) {
@@ -2134,17 +2157,21 @@ const WS = (() => {
     }
     if (gok === woord) { staat.klaar = true; staat.gewonnen = true; }
     else if (staat.pogingen.length >= POGINGEN) { staat.klaar = true; }
-    if (n === 5) { if (staat.klaar) werkStatsBij(); schrijf(SKEY, staat); }
-    X = leesX();
-    if (staat.klaar) { X.d[n] = WS.zet(X.d[n], dag, teken(staat.gewonnen, staat.pogingen.length)); if (n !== 5) X.bezig[n] = { dag, pogingen: staat.pogingen.slice() }; }
-    else if (n !== 5) X.bezig[n] = { dag, pogingen: staat.pogingen.slice() };
-    schrijf(XKEY, X);
+    if (MODUS === 'vrij') {
+      vrijNaRaden(n);
+    } else {
+      if (n === 5) { if (staat.klaar) werkStatsBij(); schrijf(SKEY, staat); }
+      X = leesX();
+      if (staat.klaar) { X.d[n] = WS.zet(X.d[n], dag, teken(staat.gewonnen, staat.pogingen.length)); if (n !== 5) X.bezig[n] = { dag, pogingen: staat.pogingen.slice() }; }
+      else if (n !== 5) X.bezig[n] = { dag, pogingen: staat.pogingen.slice() };
+      schrijf(XKEY, X);
+    }
     toonBord(); kleurToetsen(); toonLengtes();
     if (staat.gewonnen) $('bericht').textContent = ['Geniaal!', 'Prachtig!', 'Knap gedaan!', 'Goed zo!', 'Net op tijd!', 'Pfoe, gelukt!'][staat.pogingen.length - 1];
-    else if (staat.klaar) $('bericht').textContent = 'Helaas. Morgen een nieuwe kans.';
+    else if (staat.klaar) $('bericht').textContent = MODUS === 'vrij' ? 'Helaas. Op naar het volgende woord!' : 'Helaas. Morgen een nieuwe kans.';
     bezig = false;
     toonUitslag(true);
-    if (staat.klaar) WS.strook($('bundel'), 'woord');
+    if (staat.klaar && MODUS === 'dag') WS.strook($('bundel'), 'woord');
   }
 
   function werkStatsBij() {
@@ -2179,6 +2206,7 @@ const WS = (() => {
     if (teller) { clearInterval(teller); teller = null; }
     $('eind-reclame').innerHTML = '';
     if (!woord || !staat.klaar) { $('uitslag').innerHTML = ''; return; }
+    if (MODUS === 'vrij') return toonVrijUitslag(focus);
     const z = cijfersVan(LENGTE), max = Math.max(1, ...z.verdeling);
     $('uitslag').innerHTML = `<section class="paneel" aria-labelledby="u-titel">
       <h2 id="u-titel" tabindex="-1">${staat.gewonnen ? 'Gevonden in ' + staat.pogingen.length + (staat.pogingen.length === 1 ? ' poging' : ' pogingen') : 'Niet gevonden'}</h2>
@@ -2192,10 +2220,11 @@ const WS = (() => {
         <div><b>${z.beste}</b><span>Beste reeks</span></div>
       </div>
       <ul class="verdeling" aria-label="Aantal pogingen per gewonnen spel">${z.verdeling.map((v, i) => `<li class="${staat.gewonnen && staat.pogingen.length === i + 1 ? 'nu' : ''}"><span>${i + 1}</span><div style="width:${Math.max(8, v / max * 100)}%">${v}</div></li>`).join('')}</ul>
-      <div class="knoppen"><button class="knop" id="b-deel">Deel je uitslag</button><span class="aftellen">Nieuwe woorden over <b id="aftel"></b></span></div>
+      <div class="knoppen"><button class="knop" id="b-deel">Deel je uitslag</button><button class="knop tweede" id="b-vrij">Speel vrij verder</button><span class="aftellen">Nieuwe woorden over <b id="aftel"></b></span></div>
       <div id="sb-woord" hidden></div>
     </section>`;
     $('b-deel').addEventListener('click', deel);
+    $('b-vrij').addEventListener('click', () => zetModus('vrij'));
     const zet = t => { const b = $('betekenis'); if (b && t) b.innerHTML = '<b>Wat betekent het?</b> ' + String(t).replace(/[&<>]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[x]); };
     if (LENGTE === 5) uitleg5(woord).then(zet); else zet(uitleg);
     if (staat.gewonnen) WS.vergelijk('w' + LENGTE, dag, staat.pogingen.length).then(x => { const t = WS.vergelijkTekst(x, true, true); if (t && $('vgl')) $('vgl').textContent = t; });
@@ -2241,22 +2270,152 @@ const WS = (() => {
   }
   $('terugblik').addEventListener('toggle', terugblik);
 
+  // ---------- vrij spelen: zoveel woorden als je wilt, naast het woord van de dag
+  // De woorden staan in rommelwoord-vrij.txt (pas geladen als je vrij gaat spelen). Daar staat nooit een woord dat ooit het woord
+  // van de dag is, dus vrij spelen verklapt de dagpuzzel niet. Elk account heeft een eigen volgorde (het zaadje z), en een woord
+  // komt pas terug als je alle woorden van die lengte hebt gehad.
+  // Opslag in rommelwoord-extra-v1, onder vrij (gaat mee met koppelen; in de REGELS valt vrij onder keuze, de scoreserver hoeft niet te veranderen):
+  // { z: zaadje, i: { lengte: hoeveel woorden er al begonnen zijn }, b: { lengte: { w: volgnummer, x: het woord, p: pogingen, k: 1 niet geraden, 2 geraden } },
+  //   s: { lengte: [gespeeld, geraden, reeks, beste reeks, geraden in 1 ... in 6 pogingen] } }
+  const VRIJ_V = '1.20261219';
+  let VRIJ = null, V = null;
+  const laadVrijLijst = () => VRIJ || (VRIJ = fetch('rommelwoord-vrij.txt?v=' + VRIJ_V).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(tx => {
+    const L = {}; for (const r of tx.split('\n')) { const d = r.trim().split(/\s+/); if (/^[4-8]$/.test(d[0])) L[d[0]] = d.slice(1).filter(w => /^[a-z]+$/.test(w) && w.length === +d[0]); } return L;
+  }).catch(e => { VRIJ = null; throw e; }));
+  const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+  function nieuwZaad() { try { return crypto.getRandomValues(new Uint32Array(1))[0] % 2147483646 + 1; } catch (e) { return Math.floor(Math.random() * 2147483646) + 1; } }
+  function vrijLees() {
+    const v = isObj(X.vrij) ? X.vrij : {};
+    for (const k of ['i', 'b', 's']) if (!isObj(v[k])) v[k] = {};
+    if (!(Number.isInteger(v.z) && v.z > 0)) v.z = nieuwZaad();
+    return v;
+  }
+  const vrijBewaar = () => { X = leesX(); X.vrij = V; schrijf(XKEY, X); };
+  // het woord met volgnummer w: de lijst geschud met het zaadje van dit account, elke ronde anders
+  const geschud = new Map();
+  function vrijWoord(lijst, n, w) {
+    const ronde = Math.floor(w / lijst.length), sl = n + ':' + ronde + ':' + V.z + ':' + lijst.length;
+    if (!geschud.has(sl)) {
+      const r = rng(V.z + n * 7919 + ronde * 104729), l = lijst.slice().sort();
+      for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; }
+      geschud.set(sl, l);
+    }
+    return geschud.get(sl)[w % lijst.length];
+  }
+  function vrijRij(n) {
+    const s = Array.isArray(V.s[n]) ? V.s[n] : [];
+    return (V.s[n] = Array.from({ length: 10 }, (x, k) => (Number.isFinite(+s[k]) && +s[k] > 0 ? Math.floor(+s[k]) : 0)));
+  }
+  function vrijStand(n) { const v = V || vrijLees(), b = v.b[n]; return isObj(b) && !b.k && Array.isArray(b.p) && b.p.length ? 'bezig' : 'open'; }
+  function toonModus() {
+    document.querySelectorAll('#modus [data-modus]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.modus === MODUS)));
+    $('modus-uitleg').hidden = MODUS !== 'vrij';
+  }
+  // terug naar het bord (de knoppen van de uitslag staan verder naar beneden)
+  function naarBord() {
+    const r = $('modus').getBoundingClientRect();
+    if (r.top < 0 || r.top > window.innerHeight * 0.6) window.scrollTo({ top: Math.max(0, window.scrollY + r.top - 10), behavior: 'auto' });
+  }
+  function zetModus(m) {
+    if (bezig || (m !== 'dag' && m !== 'vrij')) return;
+    if (m === MODUS) return naarBord();
+    MODUS = m; invoer = '';
+    try { history.replaceState(null, '', m === 'vrij' ? '#vrij' : location.pathname + location.search); } catch (e) {}
+    laadDag(); naarBord();
+  }
+  async function laadVrij() {
+    const mijn = ++laadNr, n = LENGTE;
+    dag = vandaag(); X = leesX(); V = vrijLees(); invoer = ''; uitleg = ''; woord = null;
+    staat = { dag, pogingen: [], klaar: false, gewonnen: false };
+    stats = lees(STKEY, { gespeeld: 0, gewonnen: 0, reeks: 0, besteReeks: 0, verdeling: [0, 0, 0, 0, 0, 0], laatsteWinst: -2 });
+    const kop = w => { $('dag').innerHTML = `<b>Vrij spelen · ${n} letters</b><br>Vrij woord ${w + 1}`; };
+    toonModus(); kop(isObj(V.b[n]) && V.b[n].w >= 0 ? V.b[n].w : (+V.i[n] || 0));
+    $('bord').style.setProperty('--n', n); bouwBord(); toonLengtes(); toonUitslag();
+    $('bericht').textContent = 'Het woord wordt opgehaald…';
+    let L, g;
+    try { [L, g] = await Promise.all([laadVrijLijst(), n === 5 ? GELDIG : laadGeldig(n)]); }
+    catch (e) { if (mijn === laadNr) $('bericht').textContent = 'De woorden konden niet worden opgehaald. Probeer het later nog eens.'; return; }
+    if (mijn !== laadNr) return;
+    const lijst = (L[n] || []).filter(w => g.has(w));
+    if (!lijst.length) { $('bericht').textContent = 'De woorden konden niet worden opgehaald. Probeer het later nog eens.'; return; }
+    let b = V.b[n];
+    if (!isObj(b) || typeof b.x !== 'string' || b.x.length !== n || !/^[a-z]+$/.test(b.x)) {
+      const w = Math.max(0, Math.floor(+V.i[n] || 0));
+      b = V.b[n] = { w, x: vrijWoord(lijst, n, w), p: [] }; V.i[n] = w + 1; vrijBewaar();
+    }
+    woord = b.x; geldig = g.has(woord) ? g : new Set(g).add(woord);
+    const p = (Array.isArray(b.p) ? b.p : []).filter(x => typeof x === 'string' && x.length === n && /^[a-z]+$/.test(x)).slice(0, POGINGEN);
+    staat = { dag, pogingen: p, klaar: b.k === 1 || b.k === 2, gewonnen: b.k === 2 };
+    $('bericht').textContent = ''; kop(Math.max(0, Math.floor(+b.w || 0)));
+    bouwBord(); bouwToetsen(); toonBord(); toonLengtes(); toonUitslag(); terugblik();
+    WS.strook($('bundel'), 'woord');
+    const altijd = !eersteKeer; eersteKeer = false;
+    requestAnimationFrame(() => speelInBeeld(altijd));
+  }
+  function vrijNaRaden(n) {
+    const b = isObj(V.b[n]) ? V.b[n] : (V.b[n] = { w: Math.max(0, (+V.i[n] || 1) - 1), x: woord, p: [] });
+    b.p = staat.pogingen.slice();
+    if (staat.klaar && !b.k) {
+      b.k = staat.gewonnen ? 2 : 1;
+      const s = vrijRij(n); s[0]++;
+      if (staat.gewonnen) { s[1]++; s[2]++; s[3] = Math.max(s[3], s[2]); s[3 + staat.pogingen.length]++; } else s[2] = 0;
+    }
+    vrijBewaar();
+  }
+  function volgendVrij() {
+    if (bezig || MODUS !== 'vrij' || !staat.klaar) return;
+    delete V.b[LENGTE]; vrijBewaar();
+    laadVrij(); naarBord();
+  }
+  // een ander apparaat speelde ook (koppelen): neem dat over, maar laat het woord dat hier loopt staan
+  function vrijVanElders() {
+    const mijn = V && V.b[LENGTE], i = V ? (+V.i[LENGTE] || 0) : 0;
+    X = leesX(); V = vrijLees();
+    if (mijn) { V.b[LENGTE] = mijn; V.i[LENGTE] = Math.max(+V.i[LENGTE] || 0, i); }
+    toonLengtes();
+  }
+  function toonVrijUitslag(focus) {
+    const s = vrijRij(LENGTE), v = s.slice(4), max = Math.max(1, ...v), n = staat.pogingen.length;
+    const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    $('uitslag').innerHTML = `<section class="paneel" aria-labelledby="u-titel">
+      <h2 id="u-titel" tabindex="-1">${staat.gewonnen ? 'Gevonden in ' + n + (n === 1 ? ' poging' : ' pogingen') : 'Niet gevonden'}</h2>
+      <p>Het woord was <span class="antwoord">${esc(woord)}</span>.</p>
+      <p class="zoekop"><a href="https://nl.wiktionary.org/wiki/${encodeURIComponent(woord)}" target="_blank" rel="noopener">Wat betekent het? Zoek het op in het WikiWoordenboek</a></p>
+      <div class="cijfers">
+        <div><b>${s[0]}</b><span>Gespeeld</span></div>
+        <div><b>${s[0] ? Math.round(s[1] / s[0] * 100) : 0}%</b><span>Geraden</span></div>
+        <div><b>${s[2]}</b><span>Reeks</span></div>
+        <div><b>${s[3]}</b><span>Beste reeks</span></div>
+      </div>
+      <ul class="verdeling" aria-label="Aantal pogingen per geraden woord, vrij spelen met ${LENGTE} letters">${v.map((x, i) => `<li class="${staat.gewonnen && n === i + 1 ? 'nu' : ''}"><span>${i + 1}</span><div style="width:${Math.max(8, x / max * 100)}%">${x}</div></li>`).join('')}</ul>
+      <div class="knoppen"><button class="knop" id="b-volgend">Nog een woord</button><button class="knop tweede" id="b-dag">Naar het woord van de dag</button></div>
+      <p class="zoekop">Vrij spelen met ${LENGTE} letters telt niet mee voor je reeks of het scorebord.</p>
+    </section>`;
+    $('b-volgend').addEventListener('click', volgendVrij);
+    $('b-dag').addEventListener('click', () => zetModus('dag'));
+    // af en toe een nep-advertentie voor een ander spel (hooguit eens per tien minuten)
+    const rk = document.createElement('div'); $('eind-reclame').appendChild(rk);
+    if (window.Scorebord && Scorebord.banner) { Scorebord.banner(rk, { vorm: 'blok', soms: true, niet: ['rommelwoord.html', 'cryptisch.html', 'letterval.html', 'klinkermijnen.html'] }); if (rk.style.minHeight) rk.style.marginTop = '1rem'; }
+    if (focus) { $('uitslag').scrollIntoView({ behavior: motion ? 'smooth' : 'auto', block: 'start' }); $('u-titel').focus({ preventScroll: true }); }
+  }
+
   // ---------- events
   $('toetsen').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) { druk(b.dataset.t); b.blur(); } });
   $('lengtes').addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (!b || bezig) return; const n = +b.dataset.n; if (n === LENGTE) return; LENGTE = n; X = leesX(); X.inst.lengte = n; schrijf(XKEY, X); laadDag(); });
   $('moeilijk').addEventListener('change', e => { X = leesX(); X.inst.moeilijk = e.target.checked ? 1 : 0; schrijf(XKEY, X); toonLengtes(); $('bericht').textContent = e.target.checked ? 'Moeilijke stand: wat je al weet, moet je gebruiken.' : 'Moeilijke stand staat uit.'; });
   document.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.target.closest && e.target.closest('summary, a, .knop, input:not([type="checkbox"]), textarea, button.lengte, dialog')) return;
+    if (e.target.closest && e.target.closest('summary, a, .knop, input:not([type="checkbox"]), textarea, button.lengte, button.modus-knop, dialog')) return;
     const k = e.key.toLowerCase();
     if (k === 'enter') { e.preventDefault(); druk('enter'); }
     else if (k === 'backspace') { e.preventDefault(); druk('wis'); }
     else if (/^[a-z]$/.test(k)) druk(k);
   });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && vandaag() !== dag) laadDag(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && MODUS === 'dag' && vandaag() !== dag) laadDag(); });
+  $('modus').addEventListener('click', e => { const b = e.target.closest('[data-modus]'); if (b) { b.blur(); zetModus(b.dataset.modus); } });
 
   if (LENGTES.includes(+X.inst.lengte) && vandaag() >= EERSTE) LENGTE = +X.inst.lengte;
-  window.__woord = { get staat() { return staat; }, get woord() { return woord; }, get X() { return X; }, get LENGTE() { return LENGTE; }, laadDag, dagWoorden, EERSTE };
+  window.__woord = { get staat() { return staat; }, get woord() { return woord; }, get X() { return X; }, get LENGTE() { return LENGTE; }, get MODUS() { return MODUS; }, laadDag, dagWoorden, EERSTE, zetModus, volgendVrij, laadVrijLijst, vrijWoord };
   laadDag();
 })();
 </script>

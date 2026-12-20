@@ -342,14 +342,51 @@
     var fiche = function (y, k) { var c = KL[k], g = '<ellipse cx="60" cy="' + (y + 6) + '" rx="34" ry="13" fill="' + c[1] + '" stroke="' + I + '" stroke-width="3"/><ellipse cx="60" cy="' + y + '" rx="34" ry="13" fill="' + c[0] + '" stroke="' + I + '" stroke-width="3"/>'; for (var j = 0; j < 8; j++) { var a = j * Math.PI / 4; g += '<rect x="' + r1(60 + Math.cos(a) * 28 - 3) + '" y="' + r1(y + Math.sin(a) * 10.5 - 2) + '" width="6" height="4" rx="1" fill="' + (k === 2 ? ROOD : WIT) + '" transform="rotate(' + r1(a * 57.3) + ' ' + r1(60 + Math.cos(a) * 28) + ' ' + r1(y + Math.sin(a) * 10.5) + ')"/>'; } return g + '<ellipse cx="60" cy="' + y + '" rx="20" ry="7.5" fill="none" stroke="' + GOUD + '" stroke-width="2"/>'; };
     return fiche(88, 1) + fiche(70, 2) + fiche(52, 0) + '<g transform="translate(60 52) scale(1 .38)">' + pd(sterPad(0, 0, 13), GOUD, 'stroke="' + I + '" stroke-width="3"') + '</g>' + fonkel(98, 24);
   }
-  // twee kerstmutsen op de oren van twee katten
+  // Moeki en Floortje, de portiers van het casino, met hun kerstmutsen: Moeki (grijs gestreept) links, Floortje (donker met
+  // oranje vlekken) rechts. De bol van de muts hangt van de ander af (Moeki naar links, Floortje naar rechts), net als in het casino.
   function icMutsen() {
-    var muts = function (x, y, kl, k) {
-      return '<g transform="translate(' + x + ' ' + y + ') scale(' + k + ')">' + p3('M-20 26L-16 8L-8 18Z', kl, 2.2) + p3('M20 26L16 8L8 18Z', kl, 2.2) + p3('M-24 30Q-24 4 0 -2Q22 -6 34 14Q26 12 20 16Q14 4 0 6Q-16 8 -16 30Z', ROOD, 2.6) +
-        '<circle cx="34" cy="16" r="6" fill="' + WIT + '" stroke="' + I + '" stroke-width="2"/>' + p3('M-27 26Q0 20 27 26L26 35Q0 29 -26 35Z', WIT, 2.4) + '<path d="M-26 40Q0 34 26 40Q22 56 0 58Q-22 56 -26 40Z" fill="' + kl + '" stroke="' + I + '" stroke-width="2.4"/>' +
-        '<circle cx="-9" cy="46" r="2.6" fill="' + I + '"/><circle cx="9" cy="46" r="2.6" fill="' + I + '"/>' + p3('M-2 51h4l-2 2.4z', '#F49AB0', 1.2) + '</g>';
+    var r = function (v) { return r1(v); };
+    var kat = function (x, y, k, s, K) {
+      var g = '<g transform="translate(' + x + ' ' + y + ') rotate(' + (-s * 3) + ') scale(' + k + ')">', X = function (v) { return r(s * v); };
+      // het lijf (een borstbeeld) met een gouden strikje: het zijn portiers
+      g += p3('M-15 9Q-25 26 -23 44H23Q25 26 15 9Z', K.lijf, 2.4);
+      if (K.borst) g += pd('M-9 12Q-12 30 -10 44H10Q12 30 9 12Z', K.borst, '');
+      if (K.vlek) g += pd('M' + X(4) + ' 22Q' + X(14) + ' 18 ' + X(20) + ' 26Q' + X(23) + ' 36 ' + X(22) + ' 44H' + X(8) + 'Q' + X(4) + ' 32 ' + X(4) + ' 22Z', K.vlek, '');
+      if (K.streep) g += lijn('M-19 24q4 -1 7 1M-21 33q4 -1 7 1M19 24q-4 -1 -7 1M21 33q-4 -1 -7 1', K.streep, 2.2);
+      // twee voorpootjes
+      [-9, 9].forEach(function (px) { g += p3('M' + (px - 6.5) + ' 44Q' + (px - 6.5) + ' 37 ' + px + ' 37Q' + (px + 6.5) + ' 37 ' + (px + 6.5) + ' 44Z', K.poot || K.lijf, 2) + lijn('M' + (px - 2) + ' 44v-3M' + (px + 2) + ' 44v-3', I, 1.2, 'opacity=".6"'); });
+      g += lijn('M-21 44H21', I, 2.4);
+      // de oren (onder de muts uit)
+      g += p3('M-21 -1L-28 -21L-10 -12Z', K.kop, 2.4) + p3('M21 -1L28 -21L10 -12Z', K.kop, 2.4) + pd('M-19.6 -4.6L-24.6 -18L-13.6 -11.6Z', K.oor, '') + pd('M19.6 -4.6L24.6 -18L13.6 -11.6Z', K.oor, '');
+      // de kop
+      var kop = 'M-21 3Q-23 -15 0 -16Q23 -15 21 3Q19 18 0 19Q-19 18 -21 3Z';
+      g += pd(kop, K.kop, '');
+      if (K.vlekKop) g += pd('M' + X(-21) + ' 3Q' + X(-23) + ' -15 ' + X(-3) + ' -16Q' + X(-8) + ' -6 ' + X(-4) + ' 1Q' + X(-9) + ' 11 ' + X(-16) + ' 14Q' + X(-21) + ' 9 ' + X(-21) + ' 3Z', K.vlekKop, '');
+      if (K.streep) g += lijn('M-21 0l6 1.4M-20.4 5.4l5.4 .4M21 0l-6 1.4M20.4 5.4l-5.4 .4', K.streep, 2) + lijn('M-5 -14l1.6 5M5 -14l-1.6 5M0 -15v5', K.streep, 2);
+      g += pd('M-14 9Q-10 18 0 18Q10 18 14 9Q8 13 0 12Q-8 13 -14 9Z', K.kin, '');
+      g += pd(kop, 'none', 'stroke="' + I + '" stroke-width="2.4" stroke-linejoin="round"');
+      // de snuit, de ogen, de neus en de snorharen
+      g += '<ellipse cx="-4.4" cy="8" rx="5" ry="3.8" fill="' + K.snuit + '"/><ellipse cx="4.4" cy="8" rx="5" ry="3.8" fill="' + K.snuit + '"/>';
+      [-8, 8].forEach(function (ox) { g += '<ellipse cx="' + ox + '" cy="-2" rx="4.2" ry="4.6" fill="' + K.oog + '" stroke="' + I + '" stroke-width="1.5"/><ellipse cx="' + ox + '" cy="-1.8" rx="1.4" ry="3.4" fill="' + I + '"/><circle cx="' + (ox - 1.4) + '" cy="-3.8" r="1.2" fill="#FFFFFF"/>'; });
+      g += pd('M-2.8 4.6h5.6l-2.8 3.2z', K.neus, 'stroke="' + I + '" stroke-width="1" stroke-linejoin="round"') + lijn('M0 7.8v1.8M-3.6 10.2q1.8 1.6 3.6 -.6q1.8 2.2 3.6 .6', I, 1.3);
+      g += lijn('M' + X(9) + ' 7.6L' + X(29) + ' 4.6M' + X(9) + ' 9.6L' + X(29) + ' 10.6M' + X(-9) + ' 7.6L' + X(-21) + ' 5.8M' + X(-9) + ' 9.6L' + X(-21) + ' 10.2', K.snor, 1.2, 'opacity=".85"');
+      // het gouden strikje
+      g += p3('M0 18L-8.5 13.5V22.5Z', GOUD, 1.6) + p3('M0 18L8.5 13.5V22.5Z', GOUD, 1.6) + '<circle cx="0" cy="18" r="2.6" fill="' + ROOD + '" stroke="' + I + '" stroke-width="1.3"/>';
+      // de kerstmuts: een rode punt die opzij hangt, een witte bontrand en een witte bol
+      var B = -11;
+      g += p3('M' + X(-16) + ' ' + B + 'C' + X(-17) + ' ' + (B - 18) + ' ' + X(-4) + ' ' + (B - 31) + ' ' + X(8) + ' ' + (B - 31) + 'C' + X(18) + ' ' + (B - 31) + ' ' + X(25) + ' ' + (B - 27) + ' ' + X(27) + ' ' + (B - 19) +
+        'C' + X(22) + ' ' + (B - 22) + ' ' + X(17) + ' ' + (B - 23) + ' ' + X(12) + ' ' + (B - 21) + 'C' + X(14) + ' ' + (B - 14) + ' ' + X(16) + ' ' + (B - 6) + ' ' + X(16) + ' ' + B + 'Z', ROOD, 2.4);
+      g += lijn('M' + X(3) + ' ' + (B - 27.5) + 'C' + X(12) + ' ' + (B - 28) + ' ' + X(19) + ' ' + (B - 26) + ' ' + X(22.5) + ' ' + (B - 21.5), '#8E1F28', 2.6, 'opacity=".6"');
+      g += lijn('M' + X(-10) + ' ' + (B - 4) + 'C' + X(-11) + ' ' + (B - 15) + ' ' + X(-4) + ' ' + (B - 24) + ' ' + X(4) + ' ' + (B - 26), '#F07F86', 2.4, 'opacity=".75"');
+      g += '<circle cx="' + X(27.5) + '" cy="' + (B - 18) + '" r="5.6" fill="' + WIT + '" stroke="' + I + '" stroke-width="2"/><circle cx="' + X(28.9) + '" cy="' + (B - 16.4) + '" r="2" fill="#E6DED0"/>';
+      g += '<rect x="-19" y="' + (B - 4.5) + '" width="38" height="9" rx="4.5" fill="' + WIT + '" stroke="' + I + '" stroke-width="2.2"/>';
+      g += [-13, -6.5, 0, 6.5, 13].map(function (bx, i) { return '<circle cx="' + bx + '" cy="' + (B + (i % 2 ? 1.2 : -1.2)) + '" r="1.5" fill="#E2D9C8"/>'; }).join('');
+      return g + '</g>';
     };
-    return muts(36, 34, '#9A8F86', 0.95) + muts(84, 48, '#5A4436', 0.95) + lijn('M70 70q6 2 10 0', '#E07A2E', 3, 'opacity=".8"') + lijn('M90 76l6 -2', '#E07A2E', 3, 'opacity=".8"');
+    var MOEKI = { lijf: '#8F8879', kop: '#9D9687', streep: '#4E473D', borst: '#F1EEE6', poot: '#F1EEE6', kin: '#F1EEE6', snuit: '#F1EEE6', oog: '#D8D070', neus: '#E39A8A', oor: '#D9A898', snor: '#5A534A' };
+    var FLOORTJE = { lijf: '#5B4736', kop: '#644E3C', vlek: '#BE7A3E', poot: '#7A6450', vlekKop: '#B9773C', kin: '#8C7258', snuit: '#9C8468', oog: '#A8C25E', neus: '#A86A5E', oor: '#9A7466', snor: '#3A2E26' };
+    return '<ellipse cx="60" cy="106" rx="52" ry="5" fill="' + I + '" opacity=".14"/>' + kat(35, 61, 0.98, -1, MOEKI) + kat(85, 62, 0.98, 1, FLOORTJE) +
+      fonkel(60, 16);
   }
   function icSneeuwrug() {
     var s = '<rect x="28" y="10" width="64" height="100" rx="9" fill="#1F3A6A" stroke="' + I + '" stroke-width="3.2"/><rect x="34" y="16" width="52" height="88" rx="5" fill="none" stroke="#7FB3D8" stroke-width="1.6"/>';

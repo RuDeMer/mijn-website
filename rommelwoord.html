@@ -6,6 +6,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Raadwoord – Ruben's rommelhoekje</title>
 <meta name="description" content="Elke dag nieuwe Nederlandse woorden van vier tot acht letters. Raad ze in zes pogingen.">
+<!-- plaatje bij delen (WhatsApp en andere apps): zie "Een plaatje bij delen" in CLAUDE.md -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ruben's rommelhoekje">
+<meta property="og:locale" content="nl_NL">
+<meta property="og:title" content="Raadwoord">
+<meta property="og:description" content="Elke dag nieuwe Nederlandse woorden van vier tot acht letters. Raad ze in zes pogingen.">
+<meta property="og:url" content="https://www.rubensrommelhoekje.nl/rommelwoord.html">
+<meta property="og:image" content="https://www.rubensrommelhoekje.nl/deel/rommelwoord.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cg%20transform%3D%22rotate%28-8%2018%2034%29%22%3E%3Crect%20x%3D%225%22%20y%3D%2220%22%20width%3D%2224%22%20height%3D%2224%22%20rx%3D%224%22%20fill%3D%22%235F6470%22%20stroke%3D%22%231F2333%22%20stroke-width%3D%222%22/%3E%3Cpath%20d%3D%22M12%2027h10M17%2027v11%22%20stroke%3D%22%23E6E3DA%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%286%2046%2030%29%22%3E%3Crect%20x%3D%2235%22%20y%3D%2216%22%20width%3D%2224%22%20height%3D%2224%22%20rx%3D%224%22%20fill%3D%22%23F2DDA0%22%20stroke%3D%22%23C8323C%22%20stroke-width%3D%222.4%22%20stroke-dasharray%3D%224%202.4%22/%3E%3Cpath%20d%3D%22M41%2034l6-12%206%2012M43.2%2029.6h7.6%22%20stroke%3D%22%239E2430%22%20stroke-width%3D%223%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/g%3E%3Crect%20x%3D%2220%22%20y%3D%2230%22%20width%3D%2226%22%20height%3D%2226%22%20rx%3D%224%22%20fill%3D%22%232E8B62%22%20stroke%3D%22%231F2333%22%20stroke-width%3D%222%22/%3E%3Ccircle%20cx%3D%2241%22%20cy%3D%2235%22%20r%3D%222%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M25%2037l3%2012%205-8%205%208%203-12%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1983,7 +1994,7 @@ const WS = (() => {
   const schrijf = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const leesX = () => { const x = lees(XKEY, { v: 1, d: {}, bezig: {}, inst: {} }); for (const k of ['d', 'bezig', 'inst']) if (!x[k] || typeof x[k] !== 'object') x[k] = {}; return x; };
 
-  let dag, woord, uitleg = '', staat, stats, X = leesX(), invoer = '', bezig = false, geldig = GELDIG, laadNr = 0;
+  let dag, woord, uitleg = '', staat, stats, X = leesX(), invoer = '', bezig = false, straks = false, geldig = GELDIG, laadNr = 0;
   const moeilijk = () => !!X.inst.moeilijk;
   // koppelen 2.0: wat je op een ander apparaat speelde, staat meteen ook hier (niet terwijl er net een rij omdraait)
   const vanElders = () => { if (bezig) return false; setTimeout(() => { if (bezig) return; if (MODUS === 'vrij') return vrijVanElders(); const inv = invoer; X = leesX(); laadDag(); if (!staat.klaar) { invoer = inv; toonBord(); } }, 0); return true; };
@@ -2122,7 +2133,8 @@ const WS = (() => {
 
   // ---------- invoer
   function druk(t) {
-    if (bezig || !woord) return;
+    if (!woord) return;
+    if (bezig) return drukVast(t);
     if (staat.klaar) { if (MODUS === 'vrij' && t === 'enter') volgendVrij(); return; }
     if (MODUS === 'dag' && vandaag() !== dag) return laadDag();
     if (t === 'enter') return raad();
@@ -2132,6 +2144,14 @@ const WS = (() => {
       const tg = $(`t-${staat.pogingen.length}-${invoer.length - 1}`);
       if (tg) { tg.classList.remove('pop'); void tg.offsetWidth; tg.classList.add('pop'); }
     }
+  }
+  // terwijl een rij omdraait mag je al doortypen: de letters staan meteen in de volgende rij, en Raad telt zodra het omdraaien klaar is
+  function drukVast(t) {
+    const r = staat.pogingen.length; if (r >= POGINGEN) return;
+    if (t === 'enter') { straks = invoer.length === LENGTE; return; }
+    const zet = (c, l) => { const tg = $(`t-${r}-${c}`); if (tg) { tg.textContent = l; tg.className = 'tegel' + (l ? ' vol pop' : ''); } };
+    if (t === 'wis') { straks = false; if (invoer) { invoer = invoer.slice(0, -1); zet(invoer.length, ''); } return; }
+    if (/^[a-z]$/.test(t) && invoer.length < LENGTE) { invoer += t; zet(invoer.length - 1, t); }
   }
   function schud(tekst) {
     $('bericht').textContent = tekst;
@@ -2143,7 +2163,7 @@ const WS = (() => {
     if (invoer.length < LENGTE) return schud('Je woord heeft nog geen ' + TEL[LENGTE] + ' letters.');
     if (!geldig.has(invoer)) return schud('Dat woord staat niet in de woordenlijst.');
     if (moeilijk()) { const f = moeilijkFout(invoer); if (f) return schud(f); }
-    bezig = true;
+    bezig = true; straks = false;
     const r = staat.pogingen.length, n = LENGTE;
     staat.pogingen.push(invoer);
     const gok = invoer; invoer = '';
@@ -2157,6 +2177,7 @@ const WS = (() => {
     }
     if (gok === woord) { staat.klaar = true; staat.gewonnen = true; }
     else if (staat.pogingen.length >= POGINGEN) { staat.klaar = true; }
+    if (staat.klaar) { invoer = ''; straks = false; }
     if (MODUS === 'vrij') {
       vrijNaRaden(n);
     } else {
@@ -2172,6 +2193,7 @@ const WS = (() => {
     bezig = false;
     toonUitslag(true);
     if (staat.klaar && MODUS === 'dag') WS.strook($('bundel'), 'woord');
+    if (straks) { straks = false; druk('enter'); }   // Raad was al ingedrukt tijdens het omdraaien
   }
 
   function werkStatsBij() {

@@ -375,6 +375,8 @@
   function donker() { var a = document.documentElement.getAttribute('data-thema'); return a ? a === 'donker' : !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); }
   var STIJL = '.fs-slinger,.fs-lichtjes{position:absolute;left:0;right:0;top:0;z-index:-1;overflow:hidden;pointer-events:none}.fs-slinger{height:34px}.fs-slinger svg,.fs-lichtjes svg{display:block;width:100%}'
     + '.fs-lichtjes{height:44px}.fs-lamp{pointer-events:auto;cursor:pointer}'
+    // de lampjes hangen op de plek van de teruglink: dan is het even een papieren label (de rand is een schaduw, zodat er niets verspringt)
+    + 'body.fs-licht:not([data-pagina="home"]) a.terug:not(.glas){background:var(--tg-bg,#FBF6E9);border-radius:3px;text-decoration:none;box-shadow:0 0 0 4px var(--tg-bg,#FBF6E9),0 0 0 5.5px var(--tg-tekst,#231A26),0 3px 0 5.5px rgba(0,0,0,.18)}'
     + '@media (prefers-reduced-motion:no-preference){.fs-lichtjes .fs-a{animation:fs-brand 2.6s ease-in-out infinite}.fs-lichtjes .fs-b{animation:fs-brand 2.6s ease-in-out -1.3s infinite}}'
     + '@keyframes fs-brand{0%,100%{opacity:1}50%{opacity:.42}}.fs-lichtjes.fs-rust .fs-lamp{animation-play-state:paused!important}'
     + '.fs-sneeuw{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}'
@@ -402,6 +404,7 @@
   // de lichtjes: een snoer in boogjes, met lampjes die om de beurt zacht branden. Tik erop om de versiering uit te zetten.
   var lichtEl = null, lichtB = 0;
   function lichtjes(aan) {
+    document.body.classList.toggle('fs-licht', !!aan);
     if (!aan) { if (lichtEl) { lichtEl.remove(); lichtEl = null; } return; }
     var W = Math.max(320, Math.round(document.documentElement.clientWidth || innerWidth));
     if (lichtEl && Math.abs(W - lichtB) < 40) return;

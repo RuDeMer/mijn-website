@@ -2126,12 +2126,16 @@ print('kopie in de werkplaats:', 'gelijk' if json.loads(m.group(1)) == h else 'V
   - In het archief speel je eerdere dagen na; die tellen niet mee.
   - Een dag die je al speelde nog eens spelen, wordt niet bewaard.
   - Je uitslag kun je delen als rijtje: drie blokjes van vier vakjes (🟩 goed, 🟨 met hulp, 🟥 fout, ⬜ niet gespeeld) en daarna De Meestervraag. De vragen zelf staan er niet in.
-  - Vrij spelen heeft de 225 vragen van de trap, 58 extra vragen, en voor elke voorbije dag 13 erbij.
+  - Vrij spelen heeft de 225 vragen van de trap, 58 extra vragen, sinds 25 december 2026 nog eens 276 (zie "Meer vragen voor de feestshow"), en voor elke voorbije dag 13 erbij. De feestshow gebruikt dezelfde vragen, behalve De Meestervraag.
 - **De vragenbank** (6 december 2026):
   - Er zijn 1.072 nagekeken vragen. Per vraag hebben drie inschatters ingeschat welk deel van de volwassenen het antwoord weet. Die schaal is gelijkgetrokken met ijkvragen uit de trap die al live stond.
   - Trede 1 weet ongeveer 76% van de volwassenen, trede 12 ongeveer 8%, en De Meestervraag 3 tot 12%.
   - In een show komt nooit twee keer achter elkaar hetzelfde onderwerp, en hooguit drie keer hetzelfde onderwerp. Vragen die op elkaar lijken, staan minstens 10 dagen uit elkaar.
   - Pas de inhoud van een dag niet aan zonder dat Ruben het weet.
+- **Meer vragen voor de feestshow** (25 december 2026, Ruben: "meer vragen voor het spelletje met twee spelers", zonder veel limiet te gebruiken):
+  - Er staan 276 vragen bij in `VRAGEN` in de pagina (id's `qn1-`, 255 voor de trap en 21 Meestervragen). Ze gelden meteen, voor de feestshow en voor vrij spelen. De shows van de dag zijn niet veranderd.
+  - **Geen herhaling**: `nieuwFeest` zet vragen die je op dit apparaat al had achteraan (`opties.gehad`, het oudste eerst). Ze staan per apparaat in `rommelquiz-feest-gehad`, bewust niet in `SLEUTELS`. Nagerekend zonder de voorbije dagen: vroeger was in de vierde feestshow al bijna de helft van de vragen een herhaling, nu komt de eerste herhaling pas in de tiende. De moeilijkste treden (9 tot en met 12, voor Het laatste uur) raken het eerst op.
+  - Anders dan bij de eerste 1.072 vragen: één schrijver, de trede is door hem zelf geschat, en alleen de twijfelgevallen zijn opgezocht. In `b` staat daarom een zoekwoord voor Wikipedia, en geen nagekeken link.
 - **Opslag** `rommelquiz-v1` (in `SLEUTELS`):
   - De velden zijn `{ v: 1, n, best, dip, st: { onderwerp: [goed, gespeeld] }, hoog, klas, inst: { geluid, stem, rustig }, bezig, feest, fn, d, dbezig }`.
   - `bezig` is een vrije show die nog loopt, en `dbezig` een show van de dag die nog loopt.

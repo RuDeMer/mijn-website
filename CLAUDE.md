@@ -654,7 +654,7 @@ Rommelbeesten, Rommelhotel, Casino Rommelroyaal en Rommelschuiver houden hun naa
 
 | Dagpuzzel | Voorraad | Laatste dag | Waar het staat |
 |---|---|---|---|
-| Het Grote Proefwerk | 99 shows (vanaf 7 december 2026; sinds 25 december 2026, eerst 78) | maandag 15 maart 2027 | `proefwerk-dagen.json` (`dag1`, `k`) |
+| Het Grote Proefwerk | 78 shows (vanaf 7 december 2026) | maandag 22 februari 2027 | `proefwerk-dagen.json` (`dag1`, `k`) |
 | Cryptisch: de moeilijke reeks | nr 7 tot en met 106 | zaterdag 20 februari 2027 | klusje in `voorraad.json` |
 | Rommelgroepjes: nakijken | dag 122 en verder | vrijdag 26 februari 2027 | klusje in `voorraad.json` |
 | Klinkermijnen | 354 velden | dinsdag 26 oktober 2027 | `KISTJES` en `EERSTE` in de pagina |
@@ -2118,7 +2118,7 @@ print('kopie in de werkplaats:', 'gelijk' if json.loads(m.group(1)) == h else 'V
   - Elke dag krijgt iedereen dezelfde twaalf vragen en dezelfde Meestervraag. De dag is het aantal dagen sinds 1970 in Nederlandse tijd (`QM.dagNr`); om middernacht komt er een nieuwe show.
   - De vragen staan in **`proefwerk-dagen.json`**, naast de pagina: `{ v: 1, dag1, rondes: 20000, k: [kistjes] }`. Per dag is er één kistje, versleuteld met AES-GCM. De sleutel komt via PBKDF2 (20.000 rondes, zout `rommelhoekje-proefwerk`) uit `proefwerk:<nr>:<datum van dag1 + nr − 1>`. Een kistje bevat `{ d, r: de twaalf vragen, e: De Meestervraag }`.
   - Het kistje van een dag is nummer (dag − dag1) mod aantal + 1, dus na de voorraad begint hij weer bij 1.
-  - **De eerste dag is maandag 7 december 2026. De voorraad van 99 dagen loopt tot en met maandag 15 maart 2027: vul vóór die datum aan.** Nieuwe dagen komen achteraan, en worden met het gereedschap gemaakt en versleuteld (zie "Aanvulling van 25 december 2026" hieronder). Verander nooit een dag die al geweest is, en nooit `dag1`: dan verandert de sleutel van elke dag.
+  - **De eerste dag is maandag 7 december 2026. De voorraad van 78 dagen loopt tot en met 22 februari 2027: vul vóór die datum aan.** Nieuwe dagen komen achteraan, en worden met het gereedschap gemaakt en versleuteld. Verander nooit een dag die al geweest is, en nooit `dag1`: dan verandert de sleutel van elke dag.
   - Vóór `dag1` zegt de pagina wanneer de eerste show is.
   - Dagen die voorbij zijn, doen mee in vrij spelen. De pagina pakt ze op de achtergrond uit.
 - **Wat telt**:
@@ -2126,17 +2126,16 @@ print('kopie in de werkplaats:', 'gelijk' if json.loads(m.group(1)) == h else 'V
   - In het archief speel je eerdere dagen na; die tellen niet mee.
   - Een dag die je al speelde nog eens spelen, wordt niet bewaard.
   - Je uitslag kun je delen als rijtje: drie blokjes van vier vakjes (🟩 goed, 🟨 met hulp, 🟥 fout, ⬜ niet gespeeld) en daarna De Meestervraag. De vragen zelf staan er niet in.
-  - Vrij spelen heeft de 225 vragen van de trap, 58 extra vragen, en voor elke voorbije dag 13 erbij.
+  - Vrij spelen heeft de 225 vragen van de trap, 58 extra vragen, sinds 25 december 2026 nog eens 276 (zie "Meer vragen voor de feestshow"), en voor elke voorbije dag 13 erbij. De feestshow gebruikt dezelfde vragen, behalve De Meestervraag.
 - **De vragenbank** (6 december 2026):
   - Er zijn 1.072 nagekeken vragen. Per vraag hebben drie inschatters ingeschat welk deel van de volwassenen het antwoord weet. Die schaal is gelijkgetrokken met ijkvragen uit de trap die al live stond.
   - Trede 1 weet ongeveer 76% van de volwassenen, trede 12 ongeveer 8%, en De Meestervraag 3 tot 12%.
   - In een show komt nooit twee keer achter elkaar hetzelfde onderwerp, en hooguit drie keer hetzelfde onderwerp. Vragen die op elkaar lijken, staan minstens 10 dagen uit elkaar.
   - Pas de inhoud van een dag niet aan zonder dat Ruben het weet.
-- **Aanvulling van 25 december 2026** (Ruben: "breid de vragen van het Grote Proefwerk uit", zonder veel limiet te gebruiken):
-  - Er zijn 21 shows bij (dag 79 tot en met 99, 23 februari tot en met 15 maart 2027), met 273 nieuwe vragen. De id's beginnen met `qn1-`. De eerste 78 kistjes zijn letter voor letter gelijk gebleven.
-  - Dezelfde regels voor het schema: nooit twee keer achter elkaar hetzelfde onderwerp, hooguit drie keer per show, en vragen die op elkaar lijken minstens 10 dagen uit elkaar (ook ten opzichte van de laatste oude dagen). Algemene woorden zoals "rivier" en "hoofdstad" tellen daarbij niet mee.
+- **Meer vragen voor de feestshow** (25 december 2026, Ruben: "meer vragen voor het spelletje met twee spelers", zonder veel limiet te gebruiken):
+  - Er staan 276 vragen bij in `VRAGEN` in de pagina (id's `qn1-`, 255 voor de trap en 21 Meestervragen). Ze gelden meteen, voor de feestshow en voor vrij spelen. De shows van de dag zijn niet veranderd.
+  - **Geen herhaling**: `nieuwFeest` zet vragen die je op dit apparaat al had achteraan (`opties.gehad`, het oudste eerst). Ze staan per apparaat in `rommelquiz-feest-gehad`, bewust niet in `SLEUTELS`. Nagerekend zonder de voorbije dagen: vroeger was in de vierde feestshow al bijna de helft van de vragen een herhaling, nu komt de eerste herhaling pas in de tiende. De moeilijkste treden (9 tot en met 12, voor Het laatste uur) raken het eerst op.
   - Anders dan bij de eerste 1.072 vragen: één schrijver, de trede is door hem zelf geschat, en alleen de twijfelgevallen zijn opgezocht. In `b` staat daarom een zoekwoord voor Wikipedia, en geen nagekeken link.
-  - Het gereedschap (`pak-uit.js` en `voeg-toe.js`) en de leesbare vragen staan in de projectbestanden van Ruben (map `proefwerk-vragen`), niet in de repository: die is openbaar, en dan zou iedereen de antwoorden kunnen lezen.
 - **Opslag** `rommelquiz-v1` (in `SLEUTELS`):
   - De velden zijn `{ v: 1, n, best, dip, st: { onderwerp: [goed, gespeeld] }, hoog, klas, inst: { geluid, stem, rustig }, bezig, feest, fn, d, dbezig }`.
   - `bezig` is een vrije show die nog loopt, en `dbezig` een show van de dag die nog loopt.
